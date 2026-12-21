@@ -265,7 +265,6 @@ export const ClipCard = GObject.registerClass({
         else this.remove_style_class_name('ci-card-highlighted');
     }
 
-    /* Left and Right walk through the buttons, Left from the first one returns to the card */
     /* The left and right arrow keys move between the card and its buttons */
     _onKeyPress(event) {
         const key = event.get_key_symbol();

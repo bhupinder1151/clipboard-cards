@@ -301,6 +301,25 @@ class History(Base):
         self.assertTrue(body.startswith('2 / 2: long text'), body[:50])
         self.assertLess(len(body), 300)
 
+    def test_clearing_leaves_a_private_copy_on_the_clipboard(self):
+        self.copy('a')
+        shell.js('T.ind.togglePrivateMode(); 0')
+        self.copy_raw(b'private')
+        time.sleep(0.3)
+        shell.js('T.ind._clearHistory(true); 0')
+        time.sleep(0.3)
+        self.assertEqual(self.clipboard(), 'private')
+        self.assertEqual(self.history(), [])
+
+    def test_automatic_clearing_does_not_depend_on_time_awake(self):
+        self.copy('a')
+        shell.setting('clear-history-on-interval', 'true')
+        time.sleep(0.3)
+        self.assertEqual(self.history(), ['a'])
+        # As after a suspend: the clock is past the time, but a timeout would not have fired yet
+        shell.setting('next-history-clear', '1000')
+        wait(lambda: self.history() == [], 'history to be cleared', 4)
+
     def test_clear_history_keeps_pinned_items(self):
         self.copy('pinned', 'normal')
         self.pin('pinned')
@@ -568,6 +587,16 @@ class Privacy(Base):
         self.copy_raw(b'secret')
         time.sleep(0.5)
         self.assertEqual(self.history(), [])
+
+    def test_turning_on_save_only_pinned_removes_the_others_from_disk(self):
+        self.copy('keep', 'secret')
+        self.pin('keep')
+        wait(lambda: 'secret' in self.saved_text(), 'history to be saved')
+        shell.setting('cache-only-favorites', 'true')
+        wait(lambda: self.saved_text() == ['keep'], 'unpinned item to leave the disk')
+        self.assertEqual(self.history(), ['keep', 'secret'])
+        shell.setting('cache-only-favorites', 'false')
+        wait(lambda: self.saved_text() == ['keep', 'secret'], 'unpinned item to be saved again')
 
     def test_cache_only_pinned_never_writes_other_items_to_disk(self):
         shell.setting('cache-only-favorites', 'true')

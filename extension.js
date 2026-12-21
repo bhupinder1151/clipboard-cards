@@ -108,7 +108,6 @@ const ClipboardIndicator = GObject.registerClass({
         this._settingsChangedId = null;
         this._selectionOwnerChangedId = null;
         this._buttonText = null;
-        this._disableDownArrow = null;
 
         this._shortcutsBindingIds = [];
         this._changingStorage = Promise.resolve();
@@ -152,6 +151,7 @@ const ClipboardIndicator = GObject.registerClass({
         this.textServer = new TextServer();
         this._buildMenu().then(() => {
             if (this._destroyed) return;
+            this._hasLoaded = true;
             this._updateTopbarLayout();
             this._setupListener();
             this._setupHistoryIntervalClearing();
@@ -625,7 +625,8 @@ const ClipboardIndicator = GObject.registerClass({
     _removeEntry(menuItem, event) {
         let itemIdx = this.clipItemsRadioGroup.indexOf(menuItem);
 
-        if (event === 'delete' && menuItem.currentlySelected) {
+        // Not if something that is not in the history was copied since, for example in private mode
+        if (event === 'delete' && menuItem.currentlySelected && !this._clipboardHasOther) {
             this.#clearClipboard();
         }
 
@@ -742,6 +743,7 @@ const ClipboardIndicator = GObject.registerClass({
             // A read that is still going on may return what was just copied here
             this._discardRead = true;
             this._refreshAgain = false;
+            this._clipboardHasOther = true;
             return;
         }
 
@@ -757,7 +759,9 @@ const ClipboardIndicator = GObject.registerClass({
                 const entry = await this.#getClipboardContent();
                 if (this._destroyed) return;
                 // If something else was copied meanwhile, this may be a mix of both, so read again
-                if (entry && !this._discardRead && !this._refreshAgain) this.#recordCopy(entry);
+                if (this._discardRead || this._refreshAgain) continue;
+                this._clipboardHasOther = !entry;
+                if (entry) this.#recordCopy(entry);
             }
         }
         catch (e) {
@@ -812,11 +816,6 @@ const ClipboardIndicator = GObject.registerClass({
         this._updateCache();
     }
 
-    _findItem(text) {
-        return this.clipItemsRadioGroup.filter(
-            item => item.clipContents === text)[0];
-    }
-
     _getCurrentlySelectedItem() {
         return this.clipItemsRadioGroup.find(item => item.currentlySelected);
     }
@@ -839,144 +838,49 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     _setupHistoryIntervalClearing() {
-        this._fetchSettings();
+        this.extension.settings.connectObject(
+            `changed::${PrefsFields.CLEAR_HISTORY_INTERVAL}`, () => this._scheduleNextHistoryClear(),
+            `changed::${PrefsFields.CLEAR_HISTORY_ON_INTERVAL}`, () => this._scheduleNextHistoryClear(),
+            this);
 
-        if (this._intervalSettingChangedId) {
-            this.extension.settings.disconnect(this._intervalSettingChangedId);
-            this._intervalSettingChangedId = null;
-        }
-        if (this._intervalToggleChangedId) {
-            this.extension.settings.disconnect(this._intervalToggleChangedId);
-            this._intervalToggleChangedId = null;
-        }
-        if (this._historyClearTimeoutId) {
-            clearTimeout(this._historyClearTimeoutId);
-            this._historyClearTimeoutId = null;
-        }
-
-        this._intervalSettingChangedId = this.extension.settings.connect(
-            `changed::${PrefsFields.CLEAR_HISTORY_INTERVAL}`,
-            this._onHistoryIntervalClearSettingsChanged.bind(this)
-        );
-        this._intervalToggleChangedId = this.extension.settings.connect(
-            `changed::${PrefsFields.CLEAR_HISTORY_ON_INTERVAL}`,
-            this._onHistoryIntervalClearSettingsChanged.bind(this)
-        );
-
-
-
-        if (!CLEAR_HISTORY_ON_INTERVAL) {
-            this._updateIntervalTimer();
-            return;
-        }
-
-        const currentTime = Math.ceil(new Date().getTime() / 1000);
-
-        if (NEXT_HISTORY_CLEAR === -1) { //new timer
-            this._scheduleNextHistoryClear();
-        }
-        else if (NEXT_HISTORY_CLEAR < currentTime) { //timer expired
-            this._clearHistory(true);
-            this._scheduleNextHistoryClear();
-        }
-        else { //timer already set, but not expired
-            const timeoutMs = (NEXT_HISTORY_CLEAR - currentTime) * 1000;
-            this._historyClearTimeoutId = setTimeout(() => {
-                this._clearHistory(true);
-                this._scheduleNextHistoryClear();
-            }, timeoutMs);
-            this._timerIntervalId = setInterval(() => {
-                this._updateIntervalTimer();
-            }, 1000);
-        }
+        // Go on with the time from before a screen lock or restart
+        if (CLEAR_HISTORY_ON_INTERVAL && NEXT_HISTORY_CLEAR !== -1) this.#startClearTimer();
+        else this._scheduleNextHistoryClear();
     }
 
-    _onHistoryIntervalClearSettingsChanged(_settings, key) {
-        this._fetchSettings();
-        if (key === PrefsFields.CLEAR_HISTORY_INTERVAL) {
-            this._scheduleNextHistoryClear();
-        }
-        else if (key === PrefsFields.CLEAR_HISTORY_ON_INTERVAL) {
-            if (CLEAR_HISTORY_ON_INTERVAL) {
-                this._resetHistoryClearTimer();
-                this._setupHistoryIntervalClearing();
-            } else {
-                this._resetHistoryClearTimer();
-            }
-        }
-    }
-
+    /* Start the full interval again, or stop if it is turned off */
     _scheduleNextHistoryClear() {
         this._fetchSettings();
-
-        clearInterval(this._timerIntervalId);
-        if (this._historyClearTimeoutId) {
-            clearTimeout(this._historyClearTimeoutId);
-            this._historyClearTimeoutId = null;
-        }
-
-        if (!CLEAR_HISTORY_ON_INTERVAL) {
-            this._resetHistoryClearTimer();
-            return;
-        }
-
-        const currentTime = Math.ceil(new Date().getTime() / 1000);
-        NEXT_HISTORY_CLEAR = currentTime + CLEAR_HISTORY_INTERVAL * 60;
-        const timeoutMs = (NEXT_HISTORY_CLEAR - currentTime) * 1000;
-
+        NEXT_HISTORY_CLEAR = CLEAR_HISTORY_ON_INTERVAL ?
+            Math.ceil(Date.now() / 1000) + CLEAR_HISTORY_INTERVAL * 60 : -1;
         this.extension.settings.set_int(PrefsFields.NEXT_HISTORY_CLEAR, NEXT_HISTORY_CLEAR);
-
-        this._updateIntervalTimer();
-        this._timerIntervalId = setInterval(() => {
-            this._updateIntervalTimer();
-        }, 1000);
-
-        this._historyClearTimeoutId = setTimeout(() => {
-            this._clearHistory(true);
-            this._scheduleNextHistoryClear();
-        }, timeoutMs);
+        this.#startClearTimer();
     }
 
-    _resetHistoryClearTimer() {
-        //basically just reset and stop the timer
-        if (this._historyClearTimeoutId) {
-            clearTimeout(this._historyClearTimeoutId);
-            this._historyClearTimeoutId = null;
-        }
+    #startClearTimer() {
         clearInterval(this._timerIntervalId);
         this._timerIntervalId = null;
-        this._updateIntervalTimer();
-        this.extension.settings.set_int(PrefsFields.NEXT_HISTORY_CLEAR, -1);
-    }
 
-    _updateIntervalTimer() {
-        this._fetchSettings();
         this.resetTimerButton.visible = CLEAR_HISTORY_ON_INTERVAL;
         this.timerLabel.visible = CLEAR_HISTORY_ON_INTERVAL;
         if (!CLEAR_HISTORY_ON_INTERVAL) return;
 
+        // Looks at the clock every second, because one long timeout would not count time asleep
+        this._timerIntervalId = setInterval(() => this.#onClearTimerTick(), 1000);
+        this.#onClearTimerTick();
+    }
 
-        let currentTime = Math.ceil(new Date().getTime() / 1000);
-        let timeLeft = NEXT_HISTORY_CLEAR - currentTime;
-
+    #onClearTimerTick() {
+        const timeLeft = NEXT_HISTORY_CLEAR - Math.ceil(Date.now() / 1000);
         if (timeLeft <= 0) {
-            this.timerLabel.set_text('');
+            this._clearHistory(true);
+            this._scheduleNextHistoryClear();
             return;
         }
 
-        let hours = Math.floor(timeLeft / 3600);
-        let minutes = Math.floor((timeLeft % 3600) / 60);
-        let seconds = Math.floor(timeLeft % 60);
-
-        let formattedTime = '';
-        if (hours > 0) {
-            formattedTime += `${hours}h `;
-        }
-        if (minutes > 0) {
-            formattedTime += `${minutes}m `;
-        }
-        formattedTime += `${seconds}s`;
-        this.timerLabel.set_text(formattedTime);
+        const hours = Math.floor(timeLeft / 3600);
+        const minutes = Math.floor((timeLeft % 3600) / 60);
+        this.timerLabel.text = `${hours > 0 ? `${hours}h ` : ''}${minutes > 0 ? `${minutes}m ` : ''}${timeLeft % 60}s`;
     }
 
     _openSettings() {
@@ -1078,6 +982,11 @@ const ClipboardIndicator = GObject.registerClass({
         this.extension.settings.connectObject(
             `changed::${PrefsFields.USE_CUSTOM_STORAGE}`, () => this.#onStorageLocationChanged(),
             `changed::${PrefsFields.CUSTOM_STORAGE_PATH}`, () => this.#onStorageLocationChanged(),
+            // Otherwise the other items would stay on disk until something is copied
+            `changed::${PrefsFields.CACHE_ONLY_FAVORITE}`, () => {
+                this._fetchSettings();
+                if (this._hasLoaded) this._updateCache();
+            },
             this);
 
         this._fetchSettings();
@@ -1210,21 +1119,6 @@ const ClipboardIndicator = GObject.registerClass({
         this.extension.settings.disconnectObject(this);
         this.extension.settings.disconnect(this._settingsChangedId);
         this._settingsChangedId = null;
-
-        if (this._intervalSettingChangedId) {
-            this.extension.settings.disconnect(this._intervalSettingChangedId);
-            this._intervalSettingChangedId = null;
-        }
-
-        if (this._intervalToggleChangedId) {
-            this.extension.settings.disconnect(this._intervalToggleChangedId);
-            this._intervalToggleChangedId = null;
-        }
-
-        if (this._historyClearTimeoutId) {
-            clearTimeout(this._historyClearTimeoutId);
-            this._historyClearTimeoutId = null;
-        }
     }
 
     _disconnectSelectionListener() {
@@ -1324,7 +1218,6 @@ const ClipboardIndicator = GObject.registerClass({
         if (this._setFocusOnOpenTimeout) clearTimeout(this._setFocusOnOpenTimeout);
         if (this._pastingKeypressTimeout) clearTimeout(this._pastingKeypressTimeout);
         if (this._pastingResetTimeout) clearTimeout(this._pastingResetTimeout);
-        if (this._historyClearTimeoutId) clearTimeout(this._historyClearTimeoutId);
         if (this._timerIntervalId) clearInterval(this._timerIntervalId);
     }
 
@@ -1334,6 +1227,7 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     #updateClipboard(entry) {
+        this._clipboardHasOther = false;
         this.extension.clipboard.set_content(CLIPBOARD_TYPE, entry.mimetype(), entry.asBytes());
         this.#updateIndicatorContent(entry);
     }
