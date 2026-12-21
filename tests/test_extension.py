@@ -169,6 +169,11 @@ class Basics(Base):
             shell.reload()
         self.copy('still works')
 
+    def test_starts_no_other_programs(self):
+        for path in glob.glob(f'{EXT_DIR}/**/*.js', recursive=True):
+            with open(path) as f:
+                self.assertNotRegex(f.read(), r'spawn|Gio\.Subprocess', path)
+
     def test_nothing_is_left_behind_after_disabling(self):
         shell.reload()
         count = shell.js('global.stage.get_n_children()')
@@ -908,6 +913,50 @@ class Storage(Base):
                         "the user's own file was deleted from the storage folder")
 
 
+class Network(unittest.TestCase):
+    """Which of the computer's addresses the phone is sent to."""
+    HEADER = 'Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n'
+    WIFI = 'wlp2s0\t00000000\tFE01A8C0\t0003\t0\t0\t600\t00000000\t0\t0\t0\n'
+    CABLE = 'enp3s0\t00000000\t0100000A\t0003\t0\t0\t100\t00000000\t0\t0\t0\n'
+    WIFI_NETWORK = 'wlp2s0\t0001A8C0\t00000000\t0001\t0\t0\t600\t00FFFFFF\t0\t0\t0\n'
+    DOCKER = 'docker0\t000011AC\t00000000\t0001\t0\t0\t0\t0000FFFF\t0\t0\t0\n'
+    VPN = 'tun0\t00000000\t0100080A\t0003\t0\t0\t50\t00000000\t0\t0\t0\n'
+    VPN_HALF = 'tun0\t00000000\t0100080A\t0003\t0\t0\t0\t00000080\t0\t0\t0\n'
+
+    def run_js(self, code):
+        path = f'{HOME}/network-test.js'
+        with open(path, 'w') as f:
+            f.write(f'import * as Lan from "file://{EXT_DIR}/lanAddress.js";\nprint(JSON.stringify({code}));\n')
+        result = subprocess.run(['gjs', '-m', path], text=True, capture_output=True, timeout=10)
+        self.assertEqual(result.stderr, '')
+        return json.loads(result.stdout)
+
+    def routes(self, *lines):
+        return self.run_js(f'Lan.parseDefaultRoutes({json.dumps(self.HEADER + "".join(lines))})')
+
+    def test_only_default_routes_with_a_gateway_count(self):
+        self.assertEqual(self.routes(self.DOCKER, self.WIFI_NETWORK, self.VPN_HALF, self.WIFI),
+                         [{'name': 'wlp2s0', 'gateway': '192.168.1.254', 'metric': 600}])
+
+    def test_preferred_network_comes_first(self):
+        self.assertEqual([r['name'] for r in self.routes(self.WIFI, self.VPN, self.CABLE)], ['tun0', 'enp3s0', 'wlp2s0'])
+
+    def test_no_network(self):
+        self.assertEqual(self.routes(), [])
+        self.assertEqual(self.run_js('Lan.parseDefaultRoutes("")'), [])
+
+    def test_vpn_is_skipped(self):
+        routes = json.dumps(self.HEADER + self.VPN + self.WIFI)
+        picked = self.run_js(f'Lan.chooseRoutes({routes}, name => name !== "tun0").map(r => r.name)')
+        self.assertEqual(picked, ['wlp2s0'])
+
+    def test_finds_the_address_of_this_computer(self):
+        own = subprocess.run(['python3', '-c', 'import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM);'
+                              's.connect(("192.0.2.1", 9)); print(s.getsockname()[0])'],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(self.run_js('await Lan.findLanAddress()'), own)
+
+
 class Sharing(Base):
     def share(self, text):
         """Click the QR button and return the address encoded in the QR code."""
@@ -917,8 +966,10 @@ class Sharing(Base):
 
     def scan(self):
         wait(lambda: shell.js('T.dialogs().length'), 'QR dialog')
-        path = shell.js('T.dialogs()[0]._qrImagePath')
-        return subprocess.run(['zbarimg', '-q', '--raw', path], capture_output=True, text=True, check=True).stdout.strip()
+        time.sleep(0.4)  # opening animation
+        shell.screenshot('scan')
+        return subprocess.run(['zbarimg', '-q', '--raw', f'{OUTPUT}/scan.png'],
+                              capture_output=True, text=True, check=True).stdout.strip()
 
     def test_phone_can_read_shared_text(self):
         text = 'https://example.com/?a=1&b=<script>'
@@ -957,12 +1008,6 @@ class Sharing(Base):
         time.sleep(0.5)
         shell.js('T.key(T.Clutter.KEY_Escape); 0')
         wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close', 3)
-        wait(lambda: not server_up(url), 'server to stop', 3)
-
-    def test_save_to_downloads_saves_and_stops_the_server(self):
-        url = self.share('x')
-        self.press('Save to Downloads')
-        wait(lambda: [f for f in os.listdir(f'{HOME}/Downloads') if f.startswith('qrcode_')], 'saved file')
         wait(lambda: not server_up(url), 'server to stop', 3)
 
     def test_sharing_again_after_the_dialog_was_closed_by_something_else(self):

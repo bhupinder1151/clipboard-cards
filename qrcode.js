@@ -2,13 +2,16 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 
+import Cairo from 'cairo';
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Soup from 'gi://Soup';
+import St from 'gi://St';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-// Maximum text length that can fit in a QR code (conservative estimate for UTF-8)
-export const MAX_QR_TEXT_LENGTH = 1500;
+import { findLanAddress } from './lanAddress.js';
+import { qrcodegen } from './lib/qrcodegen.js';
 
 // Default port for the text server (using unique high port to avoid conflicts)
 const DEFAULT_PORT = 47531;
@@ -58,7 +61,11 @@ export class TextServer {
      * @returns {Promise<string|null>} - URL to access the text, or null on failure
      */
     async start(text, onTextReceived = null, receiveOnly = false) {
-        const token = await this.#createToken();
+        const [token, address] = await Promise.all([this.#createToken(), findLanAddress()]);
+        if (!address) {
+            console.warn('Not connected to a network that a phone could be on');
+            return null;
+        }
         if (this.#server) {
             this.stop();
         }
@@ -109,14 +116,7 @@ export class TextServer {
             }
         }
 
-        const localIp = this.#getLocalIP();
-        if (!localIp) {
-            console.error('Could not determine local IP');
-            this.stop();
-            return null;
-        }
-
-        return `http://${localIp}:${this.#port}/${this.#token}`;
+        return `http://${address}:${this.#port}/${this.#token}`;
     }
 
     // Short and without look-alike characters, because the address can be typed by hand
@@ -422,115 +422,41 @@ export class TextServer {
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
     }
-
-    #getLocalIP() {
-        try {
-            // Get local IP using hostname command
-            const [success, stdout, stderr, exitStatus] = GLib.spawn_command_line_sync('hostname -I');
-
-            if (success && exitStatus === 0) {
-                const output = new TextDecoder().decode(stdout).trim();
-                // hostname -I returns space-separated IPs, take the first one
-                const ips = output.split(/\s+/);
-                // Find first valid IPv4 address
-                for (const ip of ips) {
-                    if (ip && ip.match(/^\d+\.\d+\.\d+\.\d+$/)) {
-                        return ip;
-                    }
-                }
-            }
-
-            console.error('hostname -I failed or returned no IPs');
-            return null;
-        } catch (e) {
-            console.error('Failed to get local IP:', e);
-            return null;
-        }
-    }
 }
 
 /**
- * Check if text is too large for QR code
- * @param {string} text
- * @returns {boolean}
+ * A picture of the QR code for a text
+ * @param {number} size - In pixels, including the border
  */
-export function isTextTooLargeForQR(text) {
-    return text.length > MAX_QR_TEXT_LENGTH;
-}
+export function createQRCode(text, size) {
+    const { QrCode } = qrcodegen;
+    const code = QrCode.encodeText(text, QrCode.Ecc.MEDIUM);
 
-/**
- * Generate a QR code from text using qrencode CLI tool
- * @param {string} text - The text to encode
- * @param {string} outputDir - Directory to save the QR code
- * @returns {Promise<string|null>} - Path to generated QR image or null on failure
- */
-export async function generateQRCode(text, outputDir) {
-    return new Promise((resolve, reject) => {
-        // Create output directory if it doesn't exist
-        GLib.mkdir_with_parents(outputDir, parseInt('0775', 8));
+    // Scanners need a light border, normally four modules wide. Whole pixels keep the edges sharp.
+    const { scaleFactor } = St.ThemeContext.get_for_stage(global.stage);
+    const moduleSize = Math.max(1, Math.floor(size * scaleFactor / (code.size + 8)));
+    const actualSize = moduleSize * (code.size + 8);
 
-        // Generate unique filename based on text hash
-        const hash = GLib.compute_checksum_for_string(GLib.ChecksumType.MD5, text, -1);
-        const filename = `qr_${hash}.png`;
-        const outputPath = `${outputDir}/${filename}`;
-
-        // Check if QR already exists
-        if (GLib.file_test(outputPath, GLib.FileTest.EXISTS)) {
-            resolve(outputPath);
-            return;
-        }
-
-        // Build qrencode command
-        // -o: output file, -s: size of each module, -m: margin
-        const argv = ['qrencode', '-o', outputPath, '-s', '8', '-m', '2', text];
-
-        try {
-            const [success, pid] = GLib.spawn_async(
-                null, // working directory
-                argv,
-                null, // env
-                GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.DO_NOT_REAP_CHILD,
-                null  // child setup
-            );
-
-            if (!success) {
-                reject(new Error('Failed to spawn qrencode process'));
-                return;
-            }
-
-            // Wait for process to complete
-            GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, (pid, status) => {
-                GLib.spawn_close_pid(pid);
-
-                if (status === 0) {
-                    resolve(outputPath);
-                } else {
-                    reject(new Error(`qrencode exited with status ${status}`));
-                }
-            });
-        } catch (e) {
-            reject(new Error(`Failed to run qrencode: ${e.message}. Is qrencode installed?`));
-        }
+    const area = new St.DrawingArea({
+        width: actualSize,
+        height: actualSize,
+        x_align: Clutter.ActorAlign.CENTER,
+        accessible_name: _('QR code')
     });
-}
-
-/**
- * Check if qrencode is available on the system
- * @returns {boolean}
- */
-export function isQREncodeAvailable() {
-    try {
-        const [success] = GLib.spawn_command_line_sync('which qrencode');
-        return success;
-    } catch (e) {
-        return false;
-    }
-}
-
-/**
- * Delete a QR code file
- * @param {string} filePath - Path to the QR code file
- */
-export function deleteQRCode(filePath) {
-    GLib.unlink(filePath);
+    area.connect('repaint', () => {
+        const context = area.get_context();
+        context.setSourceRGB(1, 1, 1);
+        context.paint();
+        context.setSourceRGB(0, 0, 0);
+        context.setAntialias(Cairo.Antialias.NONE);
+        for (let y = 0; y < code.size; y++) {
+            for (let x = 0; x < code.size; x++) {
+                if (code.getModule(x, y))
+                    context.rectangle((x + 4) * moduleSize, (y + 4) * moduleSize, moduleSize, moduleSize);
+            }
+        }
+        context.fill();
+        context.$dispose();
+    });
+    return area;
 }

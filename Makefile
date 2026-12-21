@@ -1,4 +1,4 @@
-MODULES = *.js locale/*/LC_MESSAGES/*.mo metadata.json stylesheet.css LICENSE README.rst schemas/
+MODULES = *.js lib/*.js locale/*/LC_MESSAGES/*.mo metadata.json stylesheet.css LICENSE README.rst schemas/
 INSTALLPATH=~/.local/share/gnome-shell/extensions/clipboard-indicator-plus/
 
 all: compile-locales compile-settings
@@ -19,7 +19,7 @@ install: all
 	rm -rf $(INSTALLPATH)
 	mkdir -p $(INSTALLPATH)
 	cp -r *.js metadata.json stylesheet.css LICENSE README.rst schemas/ $(INSTALLPATH)/
-	cp -r locale/ $(INSTALLPATH)/
+	cp -r lib/ locale/ $(INSTALLPATH)/
 
 nested-session:
 	dbus-run-session -- env MUTTER_DEBUG_NUM_DUMMY_MONITORS=1 \

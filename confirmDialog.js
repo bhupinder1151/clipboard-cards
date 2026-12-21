@@ -5,10 +5,8 @@
 import St from 'gi://St';
 import GObject from 'gi://GObject';
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import { VERTICAL } from './compat.js';
-import { deleteQRCode } from './qrcode.js';
+import { createQRCode } from './qrcode.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -38,9 +36,9 @@ export class DialogManager {
 export class QRDialogManager {
   #openDialog;
 
-  open(qrImagePath, originalText, textServer = null) {
+  open(url, textServer) {
     if (this.#openDialog) return;
-    this.#openDialog = new QRDialog(qrImagePath, originalText, textServer);
+    this.#openDialog = new QRDialog(url, textServer);
     const dialog = this.#openDialog;
     const forget = () => {
       if (this.#openDialog === dialog) this.#openDialog = null;
@@ -110,115 +108,49 @@ const ConfirmDialog = GObject.registerClass(
 
 const QRDialog = GObject.registerClass(
   class QRDialog extends ModalDialog.ModalDialog {
-    _init(qrImagePath, originalText, textServer = null) {
+    _init(url, textServer) {
       super._init();
-
-      this._qrImagePath = qrImagePath;
       this._textServer = textServer;
-      this._isServerMode = textServer !== null;
 
       // However the dialog goes away, stop sharing
-      this.connect('destroy', () => this._cleanup());
+      this.connect('destroy', () => this._textServer.stop());
 
-      let main_box = new St.BoxLayout({
-        ...VERTICAL,
-        style: 'spacing: 12px;'
-      });
-      this.contentLayout.add_child(main_box);
+      const box = new St.BoxLayout({ ...VERTICAL, style: 'spacing: 12px;' });
+      this.contentLayout.add_child(box);
 
-      // Title
-      let title_label = new St.Label({
+      box.add_child(new St.Label({
         style: 'font-weight: bold; font-size: 14px;',
         x_align: Clutter.ActorAlign.CENTER,
-        text: this._isServerMode ? _('QR Code (URL)') : _('QR Code')
-      });
-      main_box.add_child(title_label);
+        text: _('QR Code (URL)')
+      }));
+      box.add_child(createQRCode(url, 220));
 
-      // QR Code Image
-      const gicon = Gio.icon_new_for_string(qrImagePath);
-      const qrImage = new St.Icon({
-        gicon: gicon,
-        icon_size: 200,
-        x_align: Clutter.ActorAlign.CENTER
-      });
-      main_box.add_child(qrImage);
+      // For typing it by hand
+      box.add_child(new St.Label({
+        style: 'font-size: 12px; color: #00d4ff; font-family: monospace;',
+        x_align: Clutter.ActorAlign.CENTER,
+        text: url
+      }));
+      box.add_child(new St.Label({
+        style: 'font-size: 10px; color: #888;',
+        x_align: Clutter.ActorAlign.CENTER,
+        text: _('Scan QR or type URL on same WiFi network')
+      }));
 
-      // URL or text preview
-      if (this._isServerMode) {
-        // Show the URL for manual typing
-        let url_label = new St.Label({
-          style: 'font-size: 12px; color: #00d4ff; font-family: monospace;',
-          x_align: Clutter.ActorAlign.CENTER,
-          text: originalText
-        });
-        main_box.add_child(url_label);
-
-        let hint_label = new St.Label({
-          style: 'font-size: 10px; color: #888;',
-          x_align: Clutter.ActorAlign.CENTER,
-          text: _('Scan QR or type URL on same WiFi network')
-        });
-        main_box.add_child(hint_label);
-      } else {
-        // Truncated text preview
-        const previewText = originalText.length > 50
-          ? originalText.substring(0, 50) + '...'
-          : originalText;
-        let text_label = new St.Label({
-          style: 'font-size: 11px; color: #888;',
-          x_align: Clutter.ActorAlign.CENTER,
-          text: previewText
-        });
-        main_box.add_child(text_label);
-      }
-
-      this.setButtons([
-        {
-          label: _('Close'),
-          action: () => {
-            this.close();
-            this.onFinish();
-          },
-          key: Clutter.KEY_Escape
+      this.setButtons([{
+        label: _('Close'),
+        action: () => {
+          this.close();
+          this.onFinish();
         },
-        {
-          label: _('Save to Downloads'),
-          action: () => {
-            this._saveToDownloads();
-          }
-        }
-      ]);
+        key: Clutter.KEY_Escape
+      }]);
     }
 
     close(timestamp) {
       // Right away, not after the closing animation
-      this._cleanup();
+      this._textServer.stop();
       super.close(timestamp);
-    }
-
-    _cleanup() {
-      if (this._cleanedUp) return;
-      this._cleanedUp = true;
-      this._textServer?.stop();
-      deleteQRCode(this._qrImagePath);
-    }
-
-    _saveToDownloads() {
-      const downloadsPath = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD);
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const destPath = `${downloadsPath}/qrcode_${timestamp}.png`;
-
-      try {
-        const sourceFile = Gio.file_new_for_path(this._qrImagePath);
-        const destFile = Gio.file_new_for_path(destPath);
-        sourceFile.copy(destFile, Gio.FileCopyFlags.NONE, null, null);
-
-        // Show notification or just close
-        this.close();
-        this.onFinish();
-      } catch (e) {
-        console.error('Failed to save QR code:', e);
-      }
     }
   }
 );

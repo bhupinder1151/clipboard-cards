@@ -7,7 +7,7 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 ubuntu=${UBUNTU:-24.04}
 image=clipboard-indicator-plus-test:$ubuntu
-output=$repo/tests/output
+output=$repo/tests/output/$ubuntu
 prefix=clipboard-indicator-plus-test-$$
 
 docker build -q --build-arg UBUNTU="$ubuntu" -t "$image" "$repo/tests" >/dev/null
@@ -18,7 +18,7 @@ if [ $# -gt 0 ]; then
 else
     # Spread the groups by number of tests, largest first, over four parts
     mapfile -t parts < <(awk '
-        /^class .*\(Base\):/ { sub(/^class /, ""); sub(/\(.*/, ""); group = $0 }
+        /^class .*\((Base|unittest.TestCase)\):/ && !/^class Base/ { sub(/^class /, ""); sub(/\(.*/, ""); group = $0 }
         /^    def test_/ { count[group]++ }
         END { for (g in count) print count[g], g }' "$repo/tests/test_extension.py" | sort -rn | awk '
         { least = 1; for (i = 2; i <= 4; i++) if (load[i] < load[least]) least = i

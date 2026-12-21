@@ -76,12 +76,6 @@ Enable the extension::
 
     $ gnome-extensions enable clipboard-indicator-plus
 
-**Requirements for QR feature:**
-
-::
-
-    $ sudo apt install qrencode
-
 🧪 Tests
 ---------
 
@@ -93,7 +87,6 @@ to ``tests/output``. Use ``UBUNTU=25.10 make test`` to test on GNOME 49 (``26.04
 ----------------
 
 - GNOME 46, 49, 50 or 51
-- ``qrencode`` package (for QR code generation)
 
 ⚠️ Note
 --------

@@ -22,7 +22,7 @@ import { VERTICAL } from './compat.js';
 import { ClipCard } from './clipCard.js';
 import { ContentType } from './contentType.js';
 import { Keyboard } from './keyboard.js';
-import { deleteQRCode, generateQRCode, TextServer } from './qrcode.js';
+import { TextServer } from './qrcode.js';
 
 const CLIPBOARD_TYPE = St.ClipboardType.CLIPBOARD;
 
@@ -468,7 +468,7 @@ const ClipboardIndicator = GObject.registerClass({
         const card = new ClipCard(entry, this.#getCardPreferences(), {
             onPin: () => this._favoriteToggle(card),
             onPaste: () => this.#pasteItem(card),
-            onShare: () => this.#generateAndShowQR(card),
+            onShare: () => this.#shareText(card),
             onDelete: () => this._removeEntry(card, 'delete')
         });
 
@@ -511,70 +511,35 @@ const ClipboardIndicator = GObject.registerClass({
         this.#updateVisibility();
     }
 
-    async #generateAndShowQR(menuItem) {
-        const text = menuItem.entry.getStringValue();
-        if (!text) return;
-
-        try {
-            // Always use web server for QR (works for any text size)
-            const serverUrl = await this.textServer.start(text, (receivedText) => {
-                this.#handleReceivedText(receivedText);
-            });
-            if (this._destroyed) {
-                this.textServer.stop();
-                return;
-            }
-            if (!serverUrl) {
-                this._showNotification(_('Failed to start text server'));
-                return;
-            }
-
-            await this.#showQRDialog(serverUrl);
-        } catch (e) {
-            console.error('Failed to generate QR code:', e);
-            this._showNotification(_('Failed to generate QR code. Is qrencode installed?'));
-        }
+    #shareText(card) {
+        return this.#startSharing(card.entry.getStringValue(), false);
     }
 
-    async _openClipboardSync() {
-        try {
-            // Start server in receive-only mode (no "From Laptop" card)
-            const serverUrl = await this.textServer.start('', (receivedText) => {
-                this.#handleReceivedText(receivedText);
-            }, true);  // receiveOnly = true
-            if (this._destroyed) {
-                this.textServer.stop();
-                return;
-            }
-            if (!serverUrl) {
-                this._showNotification(_('Failed to start sync server'));
-                return;
-            }
-
-            await this.#showQRDialog(serverUrl);
-        } catch (e) {
-            console.error('Failed to start clipboard sync:', e);
-            this._showNotification(_('Failed to start clipboard sync'));
-        }
+    _openClipboardSync() {
+        return this.#startSharing('', true);
     }
 
-    async #showQRDialog(serverUrl) {
-        let qrPath;
+    /* Show a QR code with the address of a page that shows the text, or that sends some to this computer */
+    async #startSharing(text, receiveOnly) {
+        let url = null;
         try {
-            qrPath = await generateQRCode(serverUrl, this.registry.REGISTRY_DIR);
+            url = await this.textServer.start(text, received => this.#handleReceivedText(received), receiveOnly);
         }
         catch (e) {
-            this.textServer.stop();
-            throw e;
+            console.error('Failed to share with the phone:', e);
         }
 
         if (this._destroyed) {
-            deleteQRCode(qrPath);
+            this.textServer.stop();
+            return;
+        }
+        if (!url) {
+            this._showNotification(_('Cannot connect to a phone. Are you connected to a network?'));
             return;
         }
 
         this.menu.close();
-        this.qrDialogManager.open(qrPath, serverUrl, this.textServer);
+        this.qrDialogManager.open(url, this.textServer);
     }
 
     #handleReceivedText(text) {
