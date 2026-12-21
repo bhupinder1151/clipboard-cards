@@ -149,7 +149,8 @@ const ClipboardIndicator = GObject.registerClass({
         this.dialogManager = new DialogManager();
         this.qrDialogManager = new QRDialogManager();
         this.textServer = new TextServer();
-        this._buildMenu().then(() => {
+        // The storage folder cannot change before the history is loaded
+        this._changingStorage = this._buildMenu().then(() => {
             if (this._destroyed) return;
             this._hasLoaded = true;
             this._updateTopbarLayout();
@@ -521,11 +522,7 @@ const ClipboardIndicator = GObject.registerClass({
         // The phone opens it without needing this computer
         this.#openQRDialog(link, {
             hint: _('Scan to open the link on your phone'),
-            startTextPage: async () => {
-                const url = await this.#startServer(text, false);
-                if (!url && !this._destroyed) this.#showNoNetwork();
-                return url;
-            }
+            startTextPage: () => this.#startServer(text, false)
         });
     }
 
@@ -548,13 +545,13 @@ const ClipboardIndicator = GObject.registerClass({
         return null;
     }
 
-    #showNoNetwork() {
-        this._showNotification(_('Cannot connect to a phone. Are you connected to a network?'));
-    }
-
     /* Show a QR code with the address of a page that shows the text, or that sends some to this computer */
     async #startSharing(text, receiveOnly) {
+        // A second click would replace the server of the first
+        if (this._isStartingToShare) return;
+        this._isStartingToShare = true;
         const url = await this.#startServer(text, receiveOnly);
+        this._isStartingToShare = false;
         if (this._destroyed) return;
 
         if (url) {
@@ -564,7 +561,8 @@ const ClipboardIndicator = GObject.registerClass({
             this.#openQRDialog(text, { hint: _('No network. The QR code holds the text itself.') });
         }
         else {
-            this.#showNoNetwork();
+            // Not a notification: those are off in private mode
+            this.#openQRDialog(null, { hint: _('Cannot connect to a phone. Are you connected to a network?') });
         }
     }
 
@@ -1139,8 +1137,9 @@ const ClipboardIndicator = GObject.registerClass({
 
         this._delayedSelectionTimeoutId = setTimeout(() => {
             this._delayedSelectionTimeoutId = null;
-            // Unless it was deleted in the meantime
-            if (this.clipItemsRadioGroup.includes(card)) this._selectMenuItem(card);
+            // Unless it was deleted or something else was copied in the meantime
+            if (!this._clipboardHasOther && card.currentlySelected && this.clipItemsRadioGroup.includes(card))
+                this._selectMenuItem(card);
         }, DELAYED_SELECTION_TIMEOUT);
     }
 

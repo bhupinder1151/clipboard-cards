@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:52+0530\n"
+"POT-Creation-Date: 2026-12-22 04:07+0530\n"
 "PO-Revision-Date: 2025-05-15 18:37+0300\n"
 "Last-Translator: Mariya Shikunova <translation-team@basealt.ru>\n"
 "Language-Team: Basealt Translation Team\n"
@@ -31,7 +31,7 @@ msgstr "Ссылка"
 msgid "Image"
 msgstr "Изображение"
 
-#: clipCard.js:28 extension.js:306
+#: clipCard.js:28 extension.js:307
 msgid "Code"
 msgstr "Код"
 
@@ -58,7 +58,7 @@ msgstr "%d ч"
 msgid "%d d"
 msgstr "%d д"
 
-#: clipCard.js:150 clipCard.js:289
+#: clipCard.js:150 clipCard.js:288
 msgid "Pin"
 msgstr "Закрепить"
 
@@ -74,152 +74,152 @@ msgstr "Поделиться"
 msgid "Delete"
 msgstr "Удалить"
 
-#: clipCard.js:289
+#: clipCard.js:288
 msgid "Unpin"
 msgstr "Открепить"
 
-#: confirmDialog.js:129 confirmDialog.js:181
+#: confirmDialog.js:131 confirmDialog.js:224
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "Сканируйте QR или введите URL в той же WiFi сети"
 
-#: confirmDialog.js:157 qrcode.js:487
-msgid "QR code"
-msgstr "QR-код"
-
-#: confirmDialog.js:164
-msgid "Show as text page"
-msgstr "Показать как страницу с текстом"
-
-#: confirmDialog.js:165
+#: confirmDialog.js:188
 msgid "Close"
 msgstr "Закрыть"
 
-#: confirmDialog.js:189
-msgid "Text received from phone"
-msgstr ""
+#: confirmDialog.js:199 qrcode.js:494
+msgid "QR code"
+msgstr "QR-код"
 
-#: confirmDialog.js:207 extension.js:785
-msgid "Copied to clipboard"
-msgstr "Скопировано в буфер обмена"
+#: confirmDialog.js:207
+msgid "Show as text page"
+msgstr "Показать как страницу с текстом"
 
-#: confirmDialog.js:211
-msgid "Receive another"
-msgstr "Получить ещё"
-
-#: confirmDialog.js:217
-msgid "Done"
-msgstr "Готово"
-
-#: extension.js:130
-msgid "Text will be here"
-msgstr "Текст будет здесь"
-
-#: extension.js:260
-msgid "Type here to search..."
-msgstr "Введите здесь для поиска..."
-
-#: extension.js:278
-msgid "Not recording"
-msgstr "Запись отключена"
-
-#: extension.js:281
-msgid "What you copy is not being saved"
-msgstr "Скопированное не сохраняется"
-
-#: extension.js:290 prefs.js:304
-msgid "Private mode"
-msgstr "Приватный режим"
-
-#: extension.js:302
-msgid "All"
-msgstr "Все"
-
-#: extension.js:303
-msgid "Pinned"
-msgstr "Закреплённые"
-
-#: extension.js:304
-msgid "Links"
-msgstr "Ссылки"
-
-#: extension.js:305
-msgid "Images"
-msgstr "Изображения"
-
-#: extension.js:359
-msgid "Receive Text"
-msgstr "Получить текст"
-
-#: extension.js:362 prefs.js:303
-msgid "Clear history"
-msgstr "Очистить историю"
-
-#: extension.js:373
-msgid "Restart timer"
-msgstr "Перезапустить таймер"
-
-#: extension.js:378
-msgid "Settings"
-msgstr "Настройки"
-
-#: extension.js:410
-msgid "Nothing found"
-msgstr "Ничего не найдено"
-
-#: extension.js:410
-msgid "Clipboard is empty"
-msgstr "Буфер обмена пуст"
-
-#: extension.js:523
-msgid "Scan to open the link on your phone"
-msgstr "Отсканируйте, чтобы открыть ссылку на телефоне"
-
-#: extension.js:552
+#: confirmDialog.js:227 extension.js:565
 msgid "Cannot connect to a phone. Are you connected to a network?"
 msgstr "Не удаётся подключиться к телефону. Есть ли подключение к сети?"
 
-#: extension.js:564
+#: confirmDialog.js:235
+msgid "Text received from phone"
+msgstr ""
+
+#: confirmDialog.js:239 extension.js:787
+msgid "Copied to clipboard"
+msgstr "Скопировано в буфер обмена"
+
+#: confirmDialog.js:243
+msgid "Receive another"
+msgstr "Получить ещё"
+
+#: confirmDialog.js:249
+msgid "Done"
+msgstr "Готово"
+
+#: extension.js:129
+msgid "Text will be here"
+msgstr "Текст будет здесь"
+
+#: extension.js:261
+msgid "Type here to search..."
+msgstr "Введите здесь для поиска..."
+
+#: extension.js:279
+msgid "Not recording"
+msgstr "Запись отключена"
+
+#: extension.js:282
+msgid "What you copy is not being saved"
+msgstr "Скопированное не сохраняется"
+
+#: extension.js:291 prefs.js:304
+msgid "Private mode"
+msgstr "Приватный режим"
+
+#: extension.js:303
+msgid "All"
+msgstr "Все"
+
+#: extension.js:304
+msgid "Pinned"
+msgstr "Закреплённые"
+
+#: extension.js:305
+msgid "Links"
+msgstr "Ссылки"
+
+#: extension.js:306
+msgid "Images"
+msgstr "Изображения"
+
+#: extension.js:360
+msgid "Receive Text"
+msgstr "Получить текст"
+
+#: extension.js:363 prefs.js:303
+msgid "Clear history"
+msgstr "Очистить историю"
+
+#: extension.js:374
+msgid "Restart timer"
+msgstr "Перезапустить таймер"
+
+#: extension.js:379
+msgid "Settings"
+msgstr "Настройки"
+
+#: extension.js:411
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+#: extension.js:411
+msgid "Clipboard is empty"
+msgstr "Буфер обмена пуст"
+
+#: extension.js:524
+msgid "Scan to open the link on your phone"
+msgstr "Отсканируйте, чтобы открыть ссылку на телефоне"
+
+#: extension.js:561
 msgid "No network. The QR code holds the text itself."
 msgstr "Нет сети. Сам текст находится в QR-коде."
 
-#: extension.js:588
+#: extension.js:586
 msgid "Clear all?"
 msgstr "Очистить всё?"
 
-#: extension.js:589
+#: extension.js:587
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Вы уверены, что хотите удалить все элементы буфера обмена?"
 
-#: extension.js:590
+#: extension.js:588
 msgid "This operation cannot be undone."
 msgstr "Эту операцию нельзя отменить."
 
-#: extension.js:592
+#: extension.js:590
 msgid "Clear"
 msgstr "Очистить"
 
-#: extension.js:592 extension.js:786
+#: extension.js:590 extension.js:788
 msgid "Cancel"
 msgstr "Отменить"
 
-#: extension.js:607
+#: extension.js:605
 msgid "Clipboard history cleared"
 msgstr "История буфера обмена очищена"
 
-#: extension.js:610
+#: extension.js:608
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "История буфера обмена очищена"
 
-#: extension.js:684
+#: extension.js:683
 msgid "The storage folder cannot be used"
 msgstr "Невозможно использовать папку хранения"
 
-#: extension.js:716
+#: extension.js:715
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr "Не удаётся открыть файл истории. Новые элементы не будут сохраняться."
 
-#: extension.js:719
+#: extension.js:718
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr "Файл истории был повреждён. Его копия находится в папке хранения."
 
@@ -539,10 +539,14 @@ msgid "Sent!"
 msgstr ""
 
 #: qrcode.js:198
+msgid "Press “Receive another” on your computer first"
+msgstr "Сначала нажмите «Получить ещё» на компьютере"
+
+#: qrcode.js:199
 msgid "The text is too long"
 msgstr "Текст слишком длинный"
 
-#: qrcode.js:199
+#: qrcode.js:200
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr "Не удалось отправить. QR-код всё ещё показан на компьютере?"
 

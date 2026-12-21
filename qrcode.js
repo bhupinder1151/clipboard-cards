@@ -195,6 +195,7 @@ export class TextServer {
             send: _('Send to Laptop'),
             sending: _('Sending...'),
             sent: _('Sent!'),
+            received: _('Press “Receive another” on your computer first'),
             tooLong: _('The text is too long'),
             failed: _('Sending failed. Is the QR code still shown on your computer?')
         };
@@ -377,12 +378,17 @@ ${this.#escapeHtml(this.#text)}</textarea>
                 status.textContent = '';
                 
                 try {
+                    const body = 'text=' + encodeURIComponent(text);
+                    // Check here too, because the browser may not wait for the answer
+                    if (body.length > ${MAX_UPLOAD_SIZE}) throw new Error(strings.tooLong);
                     const response = await fetch(window.location.href, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                        body: 'text=' + encodeURIComponent(text)
+                        body
                     });
-                    if (!response.ok) throw new Error(response.status === 413 ? strings.tooLong : strings.failed);
+                    if (!response.ok) {
+                        throw new Error({ 409: strings.received, 413: strings.tooLong }[response.status] ?? strings.failed);
+                    }
 
                     status.className = 'status success';
                     status.textContent = strings.sent;
@@ -459,6 +465,7 @@ export function fitsInQRCode(text) {
 /** The web address, if the text is nothing but one that fits in a QR code. Otherwise null. */
 export function findLink(text) {
     let link = text.trim();
+    if (/\s/.test(link)) return null;
     if (/^www\.[^\s.]+\.[^\s.]/i.test(link)) link = `https://${link}`;
     link = link.replace(new RegExp(NON_ASCII, 'g'), encodeURIComponent);
     return /^https?:\/\/[^\s\/]\S*$/i.test(link) && fitsInQRCode(link) ? link : null;

@@ -79,15 +79,22 @@ export class Registry {
             contents: entry.isImage() ? this.getEntryFilename(entry) : entry.getStringValue()
         }));
 
+        // Known before they are written, in case writing the list fails
+        images.forEach(entry => this._imageFiles.add(this.getEntryFilename(entry)));
         await Promise.all(images.map(entry => this.writeEntryFile(entry)));
         await this.writeToFile([...this._unreadablePins, ...items]);
 
         // Only now does the list no longer mention the images that were removed
         const previousImages = this._imageFiles;
         this._imageFiles = new Set(images.map(entry => this.getEntryFilename(entry)));
-        for (const path of previousImages) {
-            if (!this._imageFiles.has(path)) GLib.unlink(path);
-        }
+        const removed = [...previousImages].filter(path => !this._imageFiles.has(path));
+        if (removed.length === 0) return;
+        // Pinned items that could not be read and the backup may still need them
+        const needed = new Set([
+            ...this._unreadablePins.map(item => item.contents),
+            ...this.#getSavedImages(this.BACKUP_REGISTRY_PATH)
+        ]);
+        removed.filter(path => !needed.has(path)).forEach(path => GLib.unlink(path));
     }
 
     /** Resolves when nothing is being saved anymore */
@@ -114,6 +121,8 @@ export class Registry {
         // Make sure dir exists
         GLib.mkdir_with_parents(this.REGISTRY_DIR, 0o700);
 
+        // An existing file keeps its mode
+        GLib.chmod(this.REGISTRY_PATH, 0o600);
         const file = Gio.file_new_for_path(this.REGISTRY_PATH);
         return new Promise((resolve, reject) => {
             file.replace_contents_bytes_async(contents, null, false, Gio.FileCreateFlags.PRIVATE, null, (_file, result) => {
@@ -198,6 +207,7 @@ export class Registry {
     #setDamagedFileAside(error) {
         const path = `${this.REGISTRY_PATH}.damaged-${Date.now()}`;
         console.warn(`The clipboard history cannot be read (${error.message}), moving it to ${path}`);
+        GLib.chmod(this.REGISTRY_PATH, 0o600);
         if (GLib.rename(this.REGISTRY_PATH, path) === 0) this.foundDamagedFile = true;
         else this.isUnreadable = true;
     }

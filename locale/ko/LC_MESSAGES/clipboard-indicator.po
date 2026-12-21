@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:52+0530\n"
+"POT-Creation-Date: 2026-12-22 04:07+0530\n"
 "PO-Revision-Date: 2024-11-19 14:49+0900\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -30,7 +30,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: clipCard.js:28 extension.js:306
+#: clipCard.js:28 extension.js:307
 msgid "Code"
 msgstr ""
 
@@ -57,7 +57,7 @@ msgstr ""
 msgid "%d d"
 msgstr ""
 
-#: clipCard.js:150 clipCard.js:289
+#: clipCard.js:150 clipCard.js:288
 msgid "Pin"
 msgstr ""
 
@@ -73,152 +73,152 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: clipCard.js:289
+#: clipCard.js:288
 msgid "Unpin"
 msgstr ""
 
-#: confirmDialog.js:129 confirmDialog.js:181
+#: confirmDialog.js:131 confirmDialog.js:224
 msgid "Scan QR or type URL on same WiFi network"
 msgstr ""
 
-#: confirmDialog.js:157 qrcode.js:487
-msgid "QR code"
-msgstr ""
-
-#: confirmDialog.js:164
-msgid "Show as text page"
-msgstr ""
-
-#: confirmDialog.js:165
+#: confirmDialog.js:188
 msgid "Close"
 msgstr ""
 
-#: confirmDialog.js:189
-msgid "Text received from phone"
+#: confirmDialog.js:199 qrcode.js:494
+msgid "QR code"
 msgstr ""
 
-#: confirmDialog.js:207 extension.js:785
-msgid "Copied to clipboard"
-msgstr "클립보드에 복사됨"
-
-#: confirmDialog.js:211
-msgid "Receive another"
+#: confirmDialog.js:207
+msgid "Show as text page"
 msgstr ""
 
-#: confirmDialog.js:217
-msgid "Done"
-msgstr ""
-
-#: extension.js:130
-msgid "Text will be here"
-msgstr "텍스트가 여기에 표시됩니다"
-
-#: extension.js:260
-msgid "Type here to search..."
-msgstr "검색하려면 입력..."
-
-#: extension.js:278
-msgid "Not recording"
-msgstr ""
-
-#: extension.js:281
-msgid "What you copy is not being saved"
-msgstr ""
-
-#: extension.js:290 prefs.js:304
-msgid "Private mode"
-msgstr "프라이빗 모드"
-
-#: extension.js:302
-msgid "All"
-msgstr ""
-
-#: extension.js:303
-msgid "Pinned"
-msgstr ""
-
-#: extension.js:304
-msgid "Links"
-msgstr ""
-
-#: extension.js:305
-msgid "Images"
-msgstr ""
-
-#: extension.js:359
-msgid "Receive Text"
-msgstr ""
-
-#: extension.js:362 prefs.js:303
-msgid "Clear history"
-msgstr "기록 지우기"
-
-#: extension.js:373
-msgid "Restart timer"
-msgstr ""
-
-#: extension.js:378
-msgid "Settings"
-msgstr "설정"
-
-#: extension.js:410
-msgid "Nothing found"
-msgstr ""
-
-#: extension.js:410
-msgid "Clipboard is empty"
-msgstr "클립보드가 비었습니다"
-
-#: extension.js:523
-msgid "Scan to open the link on your phone"
-msgstr ""
-
-#: extension.js:552
+#: confirmDialog.js:227 extension.js:565
 msgid "Cannot connect to a phone. Are you connected to a network?"
 msgstr ""
 
-#: extension.js:564
+#: confirmDialog.js:235
+msgid "Text received from phone"
+msgstr ""
+
+#: confirmDialog.js:239 extension.js:787
+msgid "Copied to clipboard"
+msgstr "클립보드에 복사됨"
+
+#: confirmDialog.js:243
+msgid "Receive another"
+msgstr ""
+
+#: confirmDialog.js:249
+msgid "Done"
+msgstr ""
+
+#: extension.js:129
+msgid "Text will be here"
+msgstr "텍스트가 여기에 표시됩니다"
+
+#: extension.js:261
+msgid "Type here to search..."
+msgstr "검색하려면 입력..."
+
+#: extension.js:279
+msgid "Not recording"
+msgstr ""
+
+#: extension.js:282
+msgid "What you copy is not being saved"
+msgstr ""
+
+#: extension.js:291 prefs.js:304
+msgid "Private mode"
+msgstr "프라이빗 모드"
+
+#: extension.js:303
+msgid "All"
+msgstr ""
+
+#: extension.js:304
+msgid "Pinned"
+msgstr ""
+
+#: extension.js:305
+msgid "Links"
+msgstr ""
+
+#: extension.js:306
+msgid "Images"
+msgstr ""
+
+#: extension.js:360
+msgid "Receive Text"
+msgstr ""
+
+#: extension.js:363 prefs.js:303
+msgid "Clear history"
+msgstr "기록 지우기"
+
+#: extension.js:374
+msgid "Restart timer"
+msgstr ""
+
+#: extension.js:379
+msgid "Settings"
+msgstr "설정"
+
+#: extension.js:411
+msgid "Nothing found"
+msgstr ""
+
+#: extension.js:411
+msgid "Clipboard is empty"
+msgstr "클립보드가 비었습니다"
+
+#: extension.js:524
+msgid "Scan to open the link on your phone"
+msgstr ""
+
+#: extension.js:561
 msgid "No network. The QR code holds the text itself."
 msgstr ""
 
-#: extension.js:588
+#: extension.js:586
 msgid "Clear all?"
 msgstr "모두 지우시겠습니까?"
 
-#: extension.js:589
+#: extension.js:587
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "모든 클립보드 항목을 지우시겠습니까?"
 
-#: extension.js:590
+#: extension.js:588
 msgid "This operation cannot be undone."
 msgstr "이 동작은 되돌릴 수 없습니다."
 
-#: extension.js:592
+#: extension.js:590
 msgid "Clear"
 msgstr "지우기"
 
-#: extension.js:592 extension.js:786
+#: extension.js:590 extension.js:788
 msgid "Cancel"
 msgstr "취소"
 
-#: extension.js:607
+#: extension.js:605
 msgid "Clipboard history cleared"
 msgstr "클립보드 기록을 지움"
 
-#: extension.js:610
+#: extension.js:608
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "클립보드 기록을 지움"
 
-#: extension.js:684
+#: extension.js:683
 msgid "The storage folder cannot be used"
 msgstr ""
 
-#: extension.js:716
+#: extension.js:715
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 
-#: extension.js:719
+#: extension.js:718
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
 
@@ -531,10 +531,14 @@ msgid "Sent!"
 msgstr ""
 
 #: qrcode.js:198
-msgid "The text is too long"
+msgid "Press “Receive another” on your computer first"
 msgstr ""
 
 #: qrcode.js:199
+msgid "The text is too long"
+msgstr ""
+
+#: qrcode.js:200
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr ""
 

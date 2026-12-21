@@ -1,5 +1,5 @@
 """End-to-end tests: every test drives the installed extension in a real GNOME Shell."""
-import glob, html, json, os, re, shutil, socket, struct, subprocess, sys, time, unittest, zlib
+import glob, html, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time, unittest, zlib
 import urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -292,6 +292,18 @@ class History(Base):
         time.sleep(1.2)
         self.assertNotEqual(self.clipboard(), 'a')
         self.assertEqual(self.history(), ['b'])
+
+    def test_shortcut_does_not_undo_a_copy_right_after_it(self):
+        shell.setting('move-item-first', 'true')
+        for private in (False, True):
+            with self.subTest(private=private):
+                self.copy('a', 'b')
+                shell.js('T.ind._nextEntry(); 0')
+                if private:
+                    shell.js('T.ind.togglePrivateMode(); 0')
+                self.copy_raw(b'newer')
+                time.sleep(1.2)
+                self.assertEqual(self.clipboard(), 'newer')
 
     def test_shortcut_notification_is_short(self):
         shell.setting('notify-on-cycle', 'true')
@@ -1000,6 +1012,33 @@ class Storage(Base):
         shell.reload()
         self.assertEqual({oct(os.stat(f'{CACHE}/{name}').st_mode & 0o777) for name in os.listdir(CACHE)}, {'0o600'})
 
+    def test_damaged_file_and_empty_custom_history_become_private(self):
+        os.makedirs(CACHE, exist_ok=True)
+        with open(f'{CACHE}/registry.txt', 'w') as f:
+            f.write('{')
+        os.chmod(f'{CACHE}/registry.txt', 0o664)
+        shell.reload()
+        damaged = [name for name in os.listdir(CACHE) if 'damaged' in name]
+        self.assertEqual([oct(os.stat(f'{CACHE}/{name}').st_mode & 0o777) for name in damaged], ['0o600'])
+        folder = tempfile.mkdtemp()
+        with open(f'{folder}/registry.txt', 'w') as f:
+            f.write('[]')
+        os.chmod(f'{folder}/registry.txt', 0o664)
+        shell.setting('custom-storage-path', f"'{folder}'")
+        shell.setting('use-custom-storage', 'true')
+        self.copy('text')
+        wait(lambda: self.saved_text(folder) == ['text'], 'text in the custom folder')
+        self.assertEqual(oct(os.stat(f'{folder}/registry.txt').st_mode & 0o777), '0o600')
+
+    def test_images_in_the_backup_are_kept(self):
+        self.copy_image()
+        wait(lambda: self.images(), 'image to be saved')
+        shutil.copy(f'{CACHE}/registry.txt', f'{CACHE}/registry.txt~')
+        self.click(self.selected(), 'deleteBtn')
+        wait(lambda: self.saved() == [], 'image to leave the history')
+        time.sleep(0.3)
+        self.assertEqual(len(self.images()), 1)
+
     def test_images_that_are_not_saved_anymore_are_deleted(self):
         shell.setting('cache-only-favorites', 'true')
         self.copy_image()
@@ -1130,7 +1169,7 @@ class Sharing(Base):
 
     def dialog_text(self):
         return shell.js('(() => { const all = a => a.get_children().flatMap(c => c.mapped ? [c, ...all(c)] : []);'
-                        'return all(T.dialogs()[0]).map(a => a.text ?? a.label ?? "").filter(t => t).join("\\n"); })()')
+                        'return T.dialogs().slice(0, 1).flatMap(all).map(a => a.text ?? a.label ?? "").filter(t => t).join("\\n"); })()')
 
     def test_dialog_shows_what_the_phone_sent_even_in_private_mode(self):
         shell.js('T.ind.togglePrivateMode(); T.ind._openClipboardSync(); 0')
@@ -1177,9 +1216,11 @@ class Sharing(Base):
 
     def test_other_text_is_not_taken_for_a_link(self):
         for text in ('https://example.com and more', 'https://', 'www.', 'javascript:alert(1)',
-                     'https://example.com/' + 'x' * 300):
+                     'https://example.com/\u3000see', 'https://example.com/' + 'x' * 300):
             with self.subTest(text):
-                self.assertIn(html.escape(text), http(self.share(text))[1])
+                url = self.share(text)
+                self.assertRegex(url, r'^http://[\d.]+:')
+                self.assertIn(html.escape(text), http(url)[1])
                 self.press('Close')
                 wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
 
@@ -1207,8 +1248,56 @@ class Sharing(Base):
         wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
         self.copy('x' * 301)
         self.click('x' * 301, 'qrBtn')
-        wait(lambda: 'Cannot connect' in (shell.js('T.ind._notifSource?.notifications[0]?.body') or ''), 'notification')
-        self.assertEqual(shell.js('T.dialogs().length'), 0)
+        wait(lambda: 'Cannot connect' in self.dialog_text(), 'explanation')
+
+    def test_no_network_is_explained_in_private_mode_too(self):
+        shell.js('T.ind.textServer.start = async () => null; T.ind.togglePrivateMode(); T.ind._openClipboardSync(); 0')
+        wait(lambda: 'Cannot connect' in self.dialog_text(), 'explanation')
+        self.press('Close')
+        wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
+
+    def test_no_network_is_explained_when_asking_for_the_text_page(self):
+        shell.js('T.ind.textServer.start = async () => null; 0')
+        self.share('https://example.com')
+        self.press('Show as text page')
+        wait(lambda: 'Cannot connect' in self.dialog_text(), 'explanation')
+
+    def test_short_text_with_many_lines_fits_on_the_screen(self):
+        shell.js('T.ind.textServer.start = async () => null; 0')
+        text = 'a\n' * 140 + 'end'
+        self.assertEqual(self.share(text), text)
+        self.assertLess(shell.js('T.dialogs()[0].dialogLayout._dialog.get_transformed_size()[1]'), 700)
+
+    def test_keyboard_works_after_text_was_received(self):
+        shell.js('T.ind._openClipboardSync(); 0')
+        url = self.scan()
+        self.assertEqual(http(url, {'text': 'one'})[0], 204)
+        wait(lambda: 'one' in self.dialog_text(), 'received text')
+        shell.js('T.key(T.Clutter.KEY_Return); 0')
+        wait(lambda: not shell.js('T.dialogs().length'), 'Enter to choose Done', 3)
+
+    def test_escape_works_after_asking_for_another_text(self):
+        shell.js('T.ind._openClipboardSync(); 0')
+        url = self.scan()
+        self.assertEqual(http(url, {'text': 'one'})[0], 204)
+        self.press('Receive another')
+        time.sleep(0.2)
+        shell.js('T.key(T.Clutter.KEY_Escape); 0')
+        wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close', 3)
+
+    def test_two_quick_clicks_show_a_working_code(self):
+        shell.js('T.ind._openClipboardSync(); T.ind._openClipboardSync(); 0')
+        self.assertEqual(http(self.scan())[0], 200)
+
+    def test_nothing_is_left_when_the_dialog_cannot_open(self):
+        shell.js_async('''import("resource:///org/gnome/shell/ui/modalDialog.js").then(m => {
+            const original = m.ModalDialog.prototype.pushModal;
+            m.ModalDialog.prototype.pushModal = () => false;
+            return T.ind._openClipboardSync().then(() => { m.ModalDialog.prototype.pushModal = original; return 0; });
+        })''')
+        self.assertFalse(shell.js('T.ind.textServer.isRunning()'))
+        shell.js('T.ind._openClipboardSync(); 0')
+        self.assertEqual(http(self.scan())[0], 200)
 
     def test_first_line_break_is_shared(self):
         # Browsers drop a line break right after <textarea>

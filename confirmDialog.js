@@ -25,7 +25,8 @@ export class DialogManager {
     };
     dialog.onFinish = forget;
     dialog.connect('destroy', forget); // closed in any other way
-    dialog.open();
+    // Without the input grab it would stay invisible
+    if (!dialog.open()) dialog.destroy();
   }
 
   destroy() {
@@ -45,7 +46,7 @@ export class QRDialogManager {
 
   /**
    * Show a QR code
-   * @param {string} content - What the code holds
+   * @param {string|null} content - What the code holds. Without it only the hint is shown.
    * @param {TextServer} textServer - Stopped when the dialog closes
    * @param {object} [options]
    * @param {string} [options.hint] - What to do with it
@@ -60,7 +61,8 @@ export class QRDialogManager {
     };
     dialog.onFinish = forget;
     dialog.connect('destroy', forget); // closed in any other way
-    dialog.open();
+    // Without the input grab it would stay invisible
+    if (!dialog.open()) dialog.destroy();
   }
 
   destroy() {
@@ -131,10 +133,7 @@ const QRDialog = GObject.registerClass(
       this._textServer = textServer;
 
       // However the dialog goes away, stop sharing
-      this.connect('destroy', () => {
-        this._isClosed = true;
-        this._textServer.stop();
-      });
+      this.connect('destroy', () => this._stop());
 
       this._box = new St.BoxLayout({ ...VERTICAL, style: 'spacing: 12px;' });
       this.contentLayout.add_child(this._box);
@@ -147,22 +146,66 @@ const QRDialog = GObject.registerClass(
       this._box.add_child(label);
     }
 
+    /* For text that may have many lines */
+    _addScrolledText(text, maxHeight) {
+      const label = new St.Label({ text, style: 'font-family: monospace;', x_expand: true });
+      label.clutter_text.set({
+        line_wrap: true,
+        line_wrap_mode: Pango.WrapMode.WORD_CHAR,
+        ellipsize: Pango.EllipsizeMode.NONE
+      });
+      const content = new St.BoxLayout({ ...VERTICAL, x_expand: true });
+      content.add_child(label);
+      const scrollView = new St.ScrollView({
+        style: `width: 400px; max-height: ${maxHeight}px;`,
+        hscrollbar_policy: St.PolicyType.NEVER,
+        vscrollbar_policy: St.PolicyType.AUTOMATIC
+      });
+      scrollView.add_child(content);
+      this._box.add_child(scrollView);
+    }
+
+    /* The last one closes the dialog */
+    _replaceButtons(buttons) {
+      this.setButtons(buttons);
+      // The focused button is gone, and without focus no key works
+      if (this.state !== ModalDialog.State.CLOSED) this.buttonLayout.get_last_child().grab_key_focus();
+    }
+
+    /* Only once, because by the end of the closing animation the next dialog may be sharing */
+    _stop() {
+      if (this._isClosed) return;
+      this._isClosed = true;
+      this._textServer.stop();
+    }
+
     _finish() {
       this.close();
       this.onFinish();
     }
 
+    _closeButton() {
+      return { label: _('Close'), action: () => this._finish(), key: Clutter.KEY_Escape, default: true };
+    }
+
     _showCode() {
       this._box.destroy_all_children();
+      if (!this._content) {
+        this._addLabel(this._hint, '');
+        this._replaceButtons([this._closeButton()]);
+        return;
+      }
+
       this._addLabel(_('QR code'), 'font-weight: bold; font-size: 14px;');
       this._box.add_child(createQRCode(this._content, 220));
       // For typing it by hand
-      this._addLabel(this._content, 'font-size: 12px; color: #00d4ff; font-family: monospace;');
+      if (this._content.includes('\n')) this._addScrolledText(this._content, 120);
+      else this._addLabel(this._content, 'font-size: 12px; color: #00d4ff; font-family: monospace;');
       this._addLabel(this._hint, 'font-size: 10px; color: #888;');
 
-      this.setButtons([
+      this._replaceButtons([
         ...this._startTextPage ? [{ label: _('Show as text page'), action: () => this._showTextPage() }] : [],
-        { label: _('Close'), action: () => this._finish(), key: Clutter.KEY_Escape }
+        this._closeButton()
       ]);
     }
 
@@ -180,6 +223,9 @@ const QRDialog = GObject.registerClass(
         this._content = url;
         this._hint = _('Scan QR or type URL on same WiFi network');
       }
+      else {
+        this._hint = _('Cannot connect to a phone. Are you connected to a network?');
+      }
       this._showCode();
     }
 
@@ -189,24 +235,10 @@ const QRDialog = GObject.registerClass(
       this._addLabel(_('Text received from phone'), 'font-weight: bold; font-size: 14px;');
 
       const shown = text.length > MAX_SHOWN_LENGTH ? `${text.slice(0, MAX_SHOWN_LENGTH)}…` : text;
-      const label = new St.Label({ text: shown, style: 'font-family: monospace;', x_expand: true });
-      label.clutter_text.set({
-        line_wrap: true,
-        line_wrap_mode: Pango.WrapMode.WORD_CHAR,
-        ellipsize: Pango.EllipsizeMode.NONE
-      });
-      const content = new St.BoxLayout({ ...VERTICAL, x_expand: true });
-      content.add_child(label);
-      const scrollView = new St.ScrollView({
-        style: 'width: 400px; max-height: 260px;',
-        hscrollbar_policy: St.PolicyType.NEVER,
-        vscrollbar_policy: St.PolicyType.AUTOMATIC
-      });
-      scrollView.add_child(content);
-      this._box.add_child(scrollView);
+      this._addScrolledText(shown, 260);
       this._addLabel(_('Copied to clipboard'), 'font-size: 12px; color: #888;');
 
-      this.setButtons([
+      this._replaceButtons([
         {
           label: _('Receive another'),
           action: () => {
@@ -219,9 +251,8 @@ const QRDialog = GObject.registerClass(
     }
 
     close(timestamp) {
-      this._isClosed = true;
       // Right away, not after the closing animation
-      this._textServer.stop();
+      this._stop();
       super.close(timestamp);
     }
   }
