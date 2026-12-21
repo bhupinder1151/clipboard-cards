@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-shell-extension-clipboard-indicator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 02:49+0530\n"
+"POT-Creation-Date: 2026-12-22 03:12+0530\n"
 "PO-Revision-Date: 2018-03-10 09:43-0600\n"
 "Last-Translator: Adolfo Jayme Barrientos <fitojb@ubuntu.com>\n"
 "Language-Team: \n"
@@ -30,7 +30,7 @@ msgstr "Enlace"
 msgid "Image"
 msgstr "Imagen"
 
-#: clipCard.js:28 extension.js:304
+#: clipCard.js:28 extension.js:305
 msgid "Code"
 msgstr "Código"
 
@@ -57,173 +57,173 @@ msgstr "%d h"
 msgid "%d d"
 msgstr "%d d"
 
-#: clipCard.js:148 clipCard.js:287
+#: clipCard.js:150 clipCard.js:289
 msgid "Pin"
 msgstr "Fijar"
 
-#: clipCard.js:149
+#: clipCard.js:151
 msgid "Paste"
 msgstr "Pegar"
 
-#: clipCard.js:152
+#: clipCard.js:154
 msgid "Share"
 msgstr "Compartir"
 
-#: clipCard.js:155
+#: clipCard.js:157
 msgid "Delete"
 msgstr "Eliminar"
 
-#: clipCard.js:287
+#: clipCard.js:289
 msgid "Unpin"
 msgstr "Desfijar"
 
-#: confirmDialog.js:134
+#: confirmDialog.js:133
 msgid "QR Code (URL)"
 msgstr "Código QR (URL)"
 
-#: confirmDialog.js:134
+#: confirmDialog.js:133
 msgid "QR Code"
 msgstr "Código QR"
 
-#: confirmDialog.js:160
+#: confirmDialog.js:159
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "Escanear QR o escribir URL en la misma red WiFi"
 
-#: confirmDialog.js:178
+#: confirmDialog.js:177
 msgid "Close"
 msgstr "Cerrar"
 
-#: confirmDialog.js:186
+#: confirmDialog.js:185
 msgid "Save to Downloads"
 msgstr "Guardar en Descargas"
 
-#: extension.js:128
+#: extension.js:129
 msgid "Text will be here"
 msgstr "El texto aparecerá aquí"
 
-#: extension.js:258
+#: extension.js:259
 msgid "Type here to search..."
 msgstr "Escriba aquí para buscar..."
 
-#: extension.js:276
+#: extension.js:277
 msgid "Not recording"
 msgstr "Sin registrar"
 
-#: extension.js:279
+#: extension.js:280
 msgid "What you copy is not being saved"
 msgstr "Lo que copia no se está guardando"
 
-#: extension.js:288 prefs.js:304
+#: extension.js:289 prefs.js:304
 msgid "Private mode"
 msgstr "Modo privado"
 
-#: extension.js:300
+#: extension.js:301
 msgid "All"
 msgstr "Todo"
 
-#: extension.js:301
+#: extension.js:302
 msgid "Pinned"
 msgstr "Fijados"
 
-#: extension.js:302
+#: extension.js:303
 msgid "Links"
 msgstr "Enlaces"
 
-#: extension.js:303
+#: extension.js:304
 msgid "Images"
 msgstr "Imágenes"
 
-#: extension.js:357
+#: extension.js:358
 msgid "Receive Text"
 msgstr "Recibir texto"
 
-#: extension.js:360 prefs.js:303
+#: extension.js:361 prefs.js:303
 msgid "Clear history"
 msgstr "Vaciar historial"
 
-#: extension.js:371
+#: extension.js:372
 msgid "Restart timer"
 msgstr "Reiniciar temporizador"
 
-#: extension.js:376
+#: extension.js:377
 msgid "Settings"
 msgstr "Configuración"
 
-#: extension.js:408
+#: extension.js:409
 msgid "Nothing found"
 msgstr "No se encontró nada"
 
-#: extension.js:408
+#: extension.js:409
 msgid "Clipboard is empty"
 msgstr "El portapapeles está vacío"
 
-#: extension.js:527
+#: extension.js:528
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:534
+#: extension.js:535
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:549
+#: extension.js:550
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:556
+#: extension.js:557
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "Copiado en el portapapeles"
 
-#: extension.js:587
+#: extension.js:588
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:591
+#: extension.js:592
 msgid "Clear all?"
 msgstr "¿Borrar todo?"
 
-#: extension.js:592
+#: extension.js:593
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "¿Está seguro de que quiere borrar todos los ítems del portapapeles?"
 
-#: extension.js:593
+#: extension.js:594
 msgid "This operation cannot be undone."
 msgstr "Esta operación no puede ser deshecha"
 
-#: extension.js:595
+#: extension.js:596
 msgid "Clear"
 msgstr "Borrar"
 
-#: extension.js:595 extension.js:808
+#: extension.js:596 extension.js:809
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: extension.js:610
+#: extension.js:611
 msgid "Clipboard history cleared"
 msgstr "Historial del portapapeles vaciado"
 
-#: extension.js:613
+#: extension.js:614
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Historial del portapapeles vaciado"
 
-#: extension.js:706
+#: extension.js:707
 msgid "The storage folder cannot be used"
 msgstr "No se puede usar la carpeta de almacenamiento"
 
-#: extension.js:738
+#: extension.js:739
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 "No se puede abrir el archivo del historial. Los elementos nuevos no se "
 "guardarán."
 
-#: extension.js:741
+#: extension.js:742
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
 "El archivo del historial estaba dañado. Hay una copia en la carpeta de "
 "almacenamiento."
 
-#: extension.js:807
+#: extension.js:808
 msgid "Copied to clipboard"
 msgstr "Copiado en el portapapeles"
 

@@ -391,7 +391,7 @@ generated files, and a line in the README about AI.
 *Files:* `clipCard.js`, `extension.js`, `keyboard.js`, `qrcode.js`, `README.rst`.
 *Done:* the Share icon shows on 49; a marked password is not recorded.
 
-**2. GNOME 50 and 51.** Test images for Ubuntu 26.04 and 26.10. Orientation, backend and image differences in one small
+**2. GNOME 50 and 51 (done; 47 and 48 are no longer claimed).** Test images for Ubuntu 26.04 and 26.10. Orientation, backend and image differences in one small
 `compat.js`. Claim 47 and 48 only after testing them.
 *Tests:* every card key on every version: Enter, Space, Left/Right, `p`, `v`, Delete, none firing twice.
 *Done:* the suite passes on 46, 49, 50 and 51.

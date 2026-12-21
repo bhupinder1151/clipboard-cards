@@ -87,12 +87,12 @@ Enable the extension::
 
 ``make test`` installs the extension in a Docker container and tests it in a real
 GNOME Shell. Nothing is installed on your computer. Logs and screenshots are written
-to ``tests/output``. Use ``UBUNTU=25.10 make test`` to test on GNOME 49.
+to ``tests/output``. Use ``UBUNTU=25.10 make test`` to test on GNOME 49 (``26.04``: 50, ``26.10``: 51).
 
 📋 Requirements
 ----------------
 
-- GNOME 46+
+- GNOME 46, 49, 50 or 51
 - ``qrencode`` package (for QR code generation)
 
 ⚠️ Note

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 02:49+0530\n"
+"POT-Creation-Date: 2026-12-22 03:12+0530\n"
 "PO-Revision-Date: 2025-05-15 18:37+0300\n"
 "Last-Translator: Mariya Shikunova <translation-team@basealt.ru>\n"
 "Language-Team: Basealt Translation Team\n"
@@ -31,7 +31,7 @@ msgstr "Ссылка"
 msgid "Image"
 msgstr "Изображение"
 
-#: clipCard.js:28 extension.js:304
+#: clipCard.js:28 extension.js:305
 msgid "Code"
 msgstr "Код"
 
@@ -58,169 +58,169 @@ msgstr "%d ч"
 msgid "%d d"
 msgstr "%d д"
 
-#: clipCard.js:148 clipCard.js:287
+#: clipCard.js:150 clipCard.js:289
 msgid "Pin"
 msgstr "Закрепить"
 
-#: clipCard.js:149
+#: clipCard.js:151
 msgid "Paste"
 msgstr "Вставить"
 
-#: clipCard.js:152
+#: clipCard.js:154
 msgid "Share"
 msgstr "Поделиться"
 
-#: clipCard.js:155
+#: clipCard.js:157
 msgid "Delete"
 msgstr "Удалить"
 
-#: clipCard.js:287
+#: clipCard.js:289
 msgid "Unpin"
 msgstr "Открепить"
 
-#: confirmDialog.js:134
+#: confirmDialog.js:133
 msgid "QR Code (URL)"
 msgstr "QR-код (Ссылка)"
 
-#: confirmDialog.js:134
+#: confirmDialog.js:133
 msgid "QR Code"
 msgstr "QR-код"
 
-#: confirmDialog.js:160
+#: confirmDialog.js:159
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "Сканируйте QR или введите URL в той же WiFi сети"
 
-#: confirmDialog.js:178
+#: confirmDialog.js:177
 msgid "Close"
 msgstr "Закрыть"
 
-#: confirmDialog.js:186
+#: confirmDialog.js:185
 msgid "Save to Downloads"
 msgstr "Сохранить в Загрузки"
 
-#: extension.js:128
+#: extension.js:129
 msgid "Text will be here"
 msgstr "Текст будет здесь"
 
-#: extension.js:258
+#: extension.js:259
 msgid "Type here to search..."
 msgstr "Введите здесь для поиска..."
 
-#: extension.js:276
+#: extension.js:277
 msgid "Not recording"
 msgstr "Запись отключена"
 
-#: extension.js:279
+#: extension.js:280
 msgid "What you copy is not being saved"
 msgstr "Скопированное не сохраняется"
 
-#: extension.js:288 prefs.js:304
+#: extension.js:289 prefs.js:304
 msgid "Private mode"
 msgstr "Приватный режим"
 
-#: extension.js:300
+#: extension.js:301
 msgid "All"
 msgstr "Все"
 
-#: extension.js:301
+#: extension.js:302
 msgid "Pinned"
 msgstr "Закреплённые"
 
-#: extension.js:302
+#: extension.js:303
 msgid "Links"
 msgstr "Ссылки"
 
-#: extension.js:303
+#: extension.js:304
 msgid "Images"
 msgstr "Изображения"
 
-#: extension.js:357
+#: extension.js:358
 msgid "Receive Text"
 msgstr "Получить текст"
 
-#: extension.js:360 prefs.js:303
+#: extension.js:361 prefs.js:303
 msgid "Clear history"
 msgstr "Очистить историю"
 
-#: extension.js:371
+#: extension.js:372
 msgid "Restart timer"
 msgstr "Перезапустить таймер"
 
-#: extension.js:376
+#: extension.js:377
 msgid "Settings"
 msgstr "Настройки"
 
-#: extension.js:408
+#: extension.js:409
 msgid "Nothing found"
 msgstr "Ничего не найдено"
 
-#: extension.js:408
+#: extension.js:409
 msgid "Clipboard is empty"
 msgstr "Буфер обмена пуст"
 
-#: extension.js:527
+#: extension.js:528
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:534
+#: extension.js:535
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:549
+#: extension.js:550
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:556
+#: extension.js:557
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "Скопировано в буфер обмена"
 
-#: extension.js:587
+#: extension.js:588
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:591
+#: extension.js:592
 msgid "Clear all?"
 msgstr "Очистить всё?"
 
-#: extension.js:592
+#: extension.js:593
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Вы уверены, что хотите удалить все элементы буфера обмена?"
 
-#: extension.js:593
+#: extension.js:594
 msgid "This operation cannot be undone."
 msgstr "Эту операцию нельзя отменить."
 
-#: extension.js:595
+#: extension.js:596
 msgid "Clear"
 msgstr "Очистить"
 
-#: extension.js:595 extension.js:808
+#: extension.js:596 extension.js:809
 msgid "Cancel"
 msgstr "Отменить"
 
-#: extension.js:610
+#: extension.js:611
 msgid "Clipboard history cleared"
 msgstr "История буфера обмена очищена"
 
-#: extension.js:613
+#: extension.js:614
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "История буфера обмена очищена"
 
-#: extension.js:706
+#: extension.js:707
 msgid "The storage folder cannot be used"
 msgstr "Невозможно использовать папку хранения"
 
-#: extension.js:738
+#: extension.js:739
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr "Не удаётся открыть файл истории. Новые элементы не будут сохраняться."
 
-#: extension.js:741
+#: extension.js:742
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr "Файл истории был повреждён. Его копия находится в папке хранения."
 
-#: extension.js:807
+#: extension.js:808
 msgid "Copied to clipboard"
 msgstr "Скопировано в буфер обмена"
 

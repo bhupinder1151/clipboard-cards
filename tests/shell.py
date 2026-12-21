@@ -27,7 +27,7 @@ globalThis.T = {};
         return false;
     };
     T.clip = () => new Promise(r => T.St.Clipboard.get_default().get_text(T.St.ClipboardType.CLIPBOARD, (_c, t) => r(t)));
-    const seat = Clutter.get_default_backend().get_default_seat();
+    const seat = (Clutter.get_default_backend?.() ?? global.stage.context.get_backend()).get_default_seat();
     T.kbd = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
     T.key = sym => { for (const s of [1, 0]) T.kbd.notify_keyval(GLib.get_monotonic_time(), sym, s); };
     T.mouse = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);

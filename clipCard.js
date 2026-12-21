@@ -11,10 +11,10 @@ import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import { setImageBytes, VERTICAL } from './compat.js';
 import { ContentType, detectContentType } from './contentType.js';
 
 const PREVIEW_LENGTH = 300;
@@ -68,15 +68,9 @@ function createThumbnail(pixbuf) {
         .copy();
 
     const content = St.ImageContent.new_with_preferred_size(width, height);
-    const args = [
-        thumbnail.read_pixel_bytes(),
+    setImageBytes(content, thumbnail.read_pixel_bytes(),
         thumbnail.has_alpha ? Cogl.PixelFormat.RGBA_8888 : Cogl.PixelFormat.RGB_888,
-        width, height, thumbnail.rowstride
-    ];
-    // GNOME 48 added the Cogl context as first argument
-    if (parseInt(Config.PACKAGE_VERSION) >= 48)
-        args.unshift(global.stage.context.get_backend().get_cogl_context());
-    content.set_bytes(...args);
+        width, height, thumbnail.rowstride);
 
     return new St.Widget({ content, width, height, x_align: Clutter.ActorAlign.START });
 }
@@ -91,11 +85,16 @@ const PreviewLabel = GObject.registerClass({
     }
 
     vfunc_get_preferred_height(forWidth) {
-        const [, naturalHeight] = super.vfunc_get_preferred_height(forWidth);
+        const text = this.clutter_text;
         // Without a width nothing wraps, which gives the height of the unwrapped text
         const [, unwrappedHeight] = super.vfunc_get_preferred_height(-1);
-        const height = this.clutter_text.line_wrap ?
-            Math.min(naturalHeight, unwrappedHeight * this._maxLines) : naturalHeight;
+        if (!text.line_wrap || forWidth < 0) return [unwrappedHeight, unwrappedHeight];
+
+        // Count the lines here, because from GNOME 51 on a label with an ellipsis asks for only one
+        const layout = text.get_layout().copy();
+        layout.set_width(this.get_theme_node().adjust_for_width(forWidth) * text.get_resource_scale() * Pango.SCALE);
+        layout.set_height(-this._maxLines);
+        const height = unwrappedHeight * layout.get_line_count();
         return [height, height];
     }
 });
@@ -121,12 +120,15 @@ export const ClipCard = GObject.registerClass({
         this.remove_style_class_name('popup-menu-item');
         this.add_style_class_name('ci-card');
 
+        // Not vfunc_key_press_event, which menu items no longer have in GNOME 51
+        this.connect('key-press-event', (_card, event) => this._onKeyPress(event));
+
         this._currentBar = new St.Widget({ style_class: 'ci-card-bar', y_expand: true });
         this.add_child(this._currentBar);
 
         if (this.contentType !== ContentType.IMAGE) this.add_child(this._createTypeIcon());
 
-        this._body = new St.BoxLayout({ vertical: true, x_expand: true, style_class: 'ci-card-body' });
+        this._body = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'ci-card-body' });
         this.add_child(this._body);
         this._body.add_child(this._createPreview());
 
@@ -264,10 +266,10 @@ export const ClipCard = GObject.registerClass({
     }
 
     /* Left and Right walk through the buttons, Left from the first one returns to the card */
-    vfunc_key_press_event(event) {
+    /* The left and right arrow keys move between the card and its buttons */
+    _onKeyPress(event) {
         const key = event.get_key_symbol();
-        if (key !== Clutter.KEY_Left && key !== Clutter.KEY_Right)
-            return super.vfunc_key_press_event(event);
+        if (key !== Clutter.KEY_Left && key !== Clutter.KEY_Right) return Clutter.EVENT_PROPAGATE;
 
         const forward = (key === Clutter.KEY_Right) === (this.text_direction !== Clutter.TextDirection.RTL);
         const stops = [this, ...this._actions.filter(button => button.visible)];

@@ -2,7 +2,7 @@
 # Runs the test suite inside Docker. Nothing is installed on this machine.
 #   ./tests/run.sh                 run everything, in parallel containers
 #   ./tests/run.sh Sharing         run one group (or Group.test_name)
-#   UBUNTU=25.10 ./tests/run.sh    test on GNOME 49 instead of 46
+#   UBUNTU=25.10 ./tests/run.sh    test on GNOME 49 instead of 46 (26.04: 50, 26.10: 51)
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 ubuntu=${UBUNTU:-24.04}

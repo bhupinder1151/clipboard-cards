@@ -380,6 +380,18 @@ class Cards(Base):
         self.key('Return')
         wait(lambda: self.clipboard() == 'a', 'clipboard to change')
 
+    def test_activation_keys_work_exactly_once(self):
+        typed = self.open_window()
+        shell.setting('paste-on-select', 'true')
+        self.copy('x')
+        for count, key in enumerate(('Return', 'KP_Enter', 'space', 'v'), 1):
+            self.open_menu()
+            shell.js('T.item("x").grab_key_focus(); 0')
+            self.key(key)
+            wait(lambda: len(typed()) >= count, f'{key} to paste')
+            time.sleep(0.8)
+            self.assertEqual(typed(), 'x' * count, key)
+
     def test_private_mode_banner(self):
         self.copy('a')
         self.open_menu()

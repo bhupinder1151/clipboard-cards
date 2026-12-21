@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 02:49+0530\n"
+"POT-Creation-Date: 2026-12-22 03:12+0530\n"
 "PO-Revision-Date: 2020-10-31 16:25+0100\n"
 "Last-Translator: Meskó Balázs <mesko.balazs@fsf.hu>\n"
 "Language-Team: \n"
@@ -30,7 +30,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: clipCard.js:28 extension.js:304
+#: clipCard.js:28 extension.js:305
 msgid "Code"
 msgstr ""
 
@@ -57,170 +57,170 @@ msgstr ""
 msgid "%d d"
 msgstr ""
 
-#: clipCard.js:148 clipCard.js:287
+#: clipCard.js:150 clipCard.js:289
 msgid "Pin"
 msgstr ""
 
-#: clipCard.js:149
+#: clipCard.js:151
 msgid "Paste"
 msgstr ""
 
-#: clipCard.js:152
+#: clipCard.js:154
 msgid "Share"
 msgstr ""
 
-#: clipCard.js:155
+#: clipCard.js:157
 msgid "Delete"
 msgstr ""
 
-#: clipCard.js:287
+#: clipCard.js:289
 msgid "Unpin"
 msgstr ""
 
-#: confirmDialog.js:134
+#: confirmDialog.js:133
 msgid "QR Code (URL)"
 msgstr ""
 
-#: confirmDialog.js:134
+#: confirmDialog.js:133
 msgid "QR Code"
 msgstr ""
 
-#: confirmDialog.js:160
+#: confirmDialog.js:159
 msgid "Scan QR or type URL on same WiFi network"
 msgstr ""
 
-#: confirmDialog.js:178
+#: confirmDialog.js:177
 msgid "Close"
 msgstr ""
 
-#: confirmDialog.js:186
+#: confirmDialog.js:185
 msgid "Save to Downloads"
 msgstr ""
 
-#: extension.js:128
+#: extension.js:129
 msgid "Text will be here"
 msgstr "A szöveg itt fog megjelenni"
 
-#: extension.js:258
+#: extension.js:259
 msgid "Type here to search..."
 msgstr "Írjon ide a kereséshez…"
 
-#: extension.js:276
+#: extension.js:277
 msgid "Not recording"
 msgstr ""
 
-#: extension.js:279
+#: extension.js:280
 msgid "What you copy is not being saved"
 msgstr ""
 
-#: extension.js:288 prefs.js:304
+#: extension.js:289 prefs.js:304
 msgid "Private mode"
 msgstr "Privát mód"
 
-#: extension.js:300
+#: extension.js:301
 msgid "All"
 msgstr ""
 
-#: extension.js:301
+#: extension.js:302
 msgid "Pinned"
 msgstr ""
 
-#: extension.js:302
+#: extension.js:303
 msgid "Links"
 msgstr ""
 
-#: extension.js:303
+#: extension.js:304
 msgid "Images"
 msgstr ""
 
-#: extension.js:357
+#: extension.js:358
 msgid "Receive Text"
 msgstr ""
 
-#: extension.js:360 prefs.js:303
+#: extension.js:361 prefs.js:303
 msgid "Clear history"
 msgstr "Előzmények törlése"
 
-#: extension.js:371
+#: extension.js:372
 msgid "Restart timer"
 msgstr ""
 
-#: extension.js:376
+#: extension.js:377
 msgid "Settings"
 msgstr "Beállítások"
 
-#: extension.js:408
+#: extension.js:409
 msgid "Nothing found"
 msgstr ""
 
-#: extension.js:408
+#: extension.js:409
 #, fuzzy
 msgid "Clipboard is empty"
 msgstr "Vágólap tartalma"
 
-#: extension.js:527
+#: extension.js:528
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:534
+#: extension.js:535
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:549
+#: extension.js:550
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:556
+#: extension.js:557
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "Vágólapra másolva"
 
-#: extension.js:587
+#: extension.js:588
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:591
+#: extension.js:592
 msgid "Clear all?"
 msgstr "Összes törlése?"
 
-#: extension.js:592
+#: extension.js:593
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Biztos, hogy törli az összes vágólapelemet?"
 
-#: extension.js:593
+#: extension.js:594
 msgid "This operation cannot be undone."
 msgstr "Ez a művelet nem vonható vissza."
 
-#: extension.js:595
+#: extension.js:596
 msgid "Clear"
 msgstr "Törlés"
 
-#: extension.js:595 extension.js:808
+#: extension.js:596 extension.js:809
 msgid "Cancel"
 msgstr "Mégse"
 
-#: extension.js:610
+#: extension.js:611
 msgid "Clipboard history cleared"
 msgstr "Vágólap előzmények törölve"
 
-#: extension.js:613
+#: extension.js:614
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Vágólap előzmények törölve"
 
-#: extension.js:706
+#: extension.js:707
 msgid "The storage folder cannot be used"
 msgstr ""
 
-#: extension.js:738
+#: extension.js:739
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 
-#: extension.js:741
+#: extension.js:742
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
 
-#: extension.js:807
+#: extension.js:808
 msgid "Copied to clipboard"
 msgstr "Vágólapra másolva"
 

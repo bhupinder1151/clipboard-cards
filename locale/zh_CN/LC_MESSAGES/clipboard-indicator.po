@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 02:49+0530\n"
+"POT-Creation-Date: 2026-12-22 03:12+0530\n"
 "PO-Revision-Date: 2024-01-27 14:47+0800\n"
 "Last-Translator: hiiiha\n"
 "Language-Team: \n"
@@ -34,7 +34,7 @@ msgstr "链接"
 msgid "Image"
 msgstr "图片"
 
-#: clipCard.js:28 extension.js:304
+#: clipCard.js:28 extension.js:305
 msgid "Code"
 msgstr "代码"
 
@@ -61,169 +61,169 @@ msgstr "%d 小时"
 msgid "%d d"
 msgstr "%d 天"
 
-#: clipCard.js:148 clipCard.js:287
+#: clipCard.js:150 clipCard.js:289
 msgid "Pin"
 msgstr "固定"
 
-#: clipCard.js:149
+#: clipCard.js:151
 msgid "Paste"
 msgstr "粘贴"
 
-#: clipCard.js:152
+#: clipCard.js:154
 msgid "Share"
 msgstr "分享"
 
-#: clipCard.js:155
+#: clipCard.js:157
 msgid "Delete"
 msgstr "删除"
 
-#: clipCard.js:287
+#: clipCard.js:289
 msgid "Unpin"
 msgstr "取消固定"
 
-#: confirmDialog.js:134
+#: confirmDialog.js:133
 msgid "QR Code (URL)"
 msgstr "二维码 (链接)"
 
-#: confirmDialog.js:134
+#: confirmDialog.js:133
 msgid "QR Code"
 msgstr "二维码"
 
-#: confirmDialog.js:160
+#: confirmDialog.js:159
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "在同一 WiFi 网络扫描二维码或输入链接"
 
-#: confirmDialog.js:178
+#: confirmDialog.js:177
 msgid "Close"
 msgstr "关闭"
 
-#: confirmDialog.js:186
+#: confirmDialog.js:185
 msgid "Save to Downloads"
 msgstr "保存到下载"
 
-#: extension.js:128
+#: extension.js:129
 msgid "Text will be here"
 msgstr "文本将在此处显示"
 
-#: extension.js:258
+#: extension.js:259
 msgid "Type here to search..."
 msgstr "在此输入以搜索…"
 
-#: extension.js:276
+#: extension.js:277
 msgid "Not recording"
 msgstr "未在记录"
 
-#: extension.js:279
+#: extension.js:280
 msgid "What you copy is not being saved"
 msgstr "您复制的内容不会被保存"
 
-#: extension.js:288 prefs.js:304
+#: extension.js:289 prefs.js:304
 msgid "Private mode"
 msgstr "隐私模式"
 
-#: extension.js:300
+#: extension.js:301
 msgid "All"
 msgstr "全部"
 
-#: extension.js:301
+#: extension.js:302
 msgid "Pinned"
 msgstr "已固定"
 
-#: extension.js:302
+#: extension.js:303
 msgid "Links"
 msgstr "链接"
 
-#: extension.js:303
+#: extension.js:304
 msgid "Images"
 msgstr "图片"
 
-#: extension.js:357
+#: extension.js:358
 msgid "Receive Text"
 msgstr "接收文本"
 
-#: extension.js:360 prefs.js:303
+#: extension.js:361 prefs.js:303
 msgid "Clear history"
 msgstr "清空历史"
 
-#: extension.js:371
+#: extension.js:372
 msgid "Restart timer"
 msgstr "重新计时"
 
-#: extension.js:376
+#: extension.js:377
 msgid "Settings"
 msgstr "设置"
 
-#: extension.js:408
+#: extension.js:409
 msgid "Nothing found"
 msgstr "未找到任何内容"
 
-#: extension.js:408
+#: extension.js:409
 msgid "Clipboard is empty"
 msgstr "剪贴板为空"
 
-#: extension.js:527
+#: extension.js:528
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:534
+#: extension.js:535
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:549
+#: extension.js:550
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:556
+#: extension.js:557
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "已复制到剪贴板"
 
-#: extension.js:587
+#: extension.js:588
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:591
+#: extension.js:592
 msgid "Clear all?"
 msgstr "清除所有记录吗？"
 
-#: extension.js:592
+#: extension.js:593
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "确定要删除所有剪贴板条目吗？"
 
-#: extension.js:593
+#: extension.js:594
 msgid "This operation cannot be undone."
 msgstr "此操作不可撤销。"
 
-#: extension.js:595
+#: extension.js:596
 msgid "Clear"
 msgstr "清除"
 
-#: extension.js:595 extension.js:808
+#: extension.js:596 extension.js:809
 msgid "Cancel"
 msgstr "取消"
 
-#: extension.js:610
+#: extension.js:611
 msgid "Clipboard history cleared"
 msgstr "剪贴板已清空"
 
-#: extension.js:613
+#: extension.js:614
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "剪贴板已清空"
 
-#: extension.js:706
+#: extension.js:707
 msgid "The storage folder cannot be used"
 msgstr "无法使用该存储文件夹"
 
-#: extension.js:738
+#: extension.js:739
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr "无法打开历史记录文件。新项目将不会被保存。"
 
-#: extension.js:741
+#: extension.js:742
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr "历史记录文件已损坏。其副本保存在存储文件夹中。"
 
-#: extension.js:807
+#: extension.js:808
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
 

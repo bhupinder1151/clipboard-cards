@@ -18,6 +18,7 @@ import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/
 import { Registry, ClipboardEntry } from './registry.js';
 import { DialogManager, QRDialogManager } from './confirmDialog.js';
 import { PrefsFields } from './constants.js';
+import { VERTICAL } from './compat.js';
 import { ClipCard } from './clipCard.js';
 import { ContentType } from './contentType.js';
 import { Keyboard } from './keyboard.js';
@@ -208,7 +209,7 @@ const ClipboardIndicator = GObject.registerClass({
         this._listSection.actor.add_child(this.historyScrollView);
         this.menu.addMenuItem(this._listSection);
 
-        this._emptyState = new St.BoxLayout({ style_class: 'ci-empty', vertical: true });
+        this._emptyState = new St.BoxLayout({ style_class: 'ci-empty', ...VERTICAL });
         this._emptyState.add_child(new St.Icon({
             icon_name: INDICATOR_ICON,
             x_align: Clutter.ActorAlign.CENTER
@@ -268,7 +269,7 @@ const ClipboardIndicator = GObject.registerClass({
 
         this._privateBanner = new St.BoxLayout({
             style_class: 'ci-private-banner',
-            vertical: true,
+            ...VERTICAL,
             x_expand: true
         });
         this._privateBanner.add_child(new St.Label({

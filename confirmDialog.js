@@ -7,6 +7,7 @@ import GObject from 'gi://GObject';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import { VERTICAL } from './compat.js';
 import { deleteQRCode } from './qrcode.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -63,13 +64,11 @@ const ConfirmDialog = GObject.registerClass(
     _init(title, desc, ok_label, cancel_label, callback) {
       super._init();
 
-      let main_box = new St.BoxLayout({
-        vertical: false
-      });
+      let main_box = new St.BoxLayout();
       this.contentLayout.add_child(main_box);
 
       let message_box = new St.BoxLayout({
-        vertical: true
+        ...VERTICAL
       });
       main_box.add_child(message_box);
 
@@ -122,7 +121,7 @@ const QRDialog = GObject.registerClass(
       this.connect('destroy', () => this._cleanup());
 
       let main_box = new St.BoxLayout({
-        vertical: true,
+        ...VERTICAL,
         style: 'spacing: 12px;'
       });
       this.contentLayout.add_child(main_box);
