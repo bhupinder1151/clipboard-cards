@@ -272,6 +272,35 @@ class History(Base):
         shell.js('T.ind._previousEntry(); 0')
         wait(lambda: self.clipboard() == 'c', 'previous entry')
 
+    def test_shortcuts_work_after_the_current_item_was_deleted(self):
+        self.copy('a', 'b', 'c')
+        self.click('c', 'deleteBtn')
+        shell.js('T.ind._nextEntry(); 0')
+        self.assertEqual(self.selected(), 'b')
+        self.click('b', 'deleteBtn')
+        shell.js('T.ind._previousEntry(); 0')
+        self.assertEqual(self.selected(), 'a')
+        self.click('a', 'deleteBtn')
+        shell.js('T.ind._nextEntry(); 0')  # nothing to select
+        self.assertIsNone(self.selected())
+
+    def test_item_deleted_right_after_a_shortcut_does_not_come_back(self):
+        shell.setting('move-item-first', 'true')
+        self.copy('a', 'b')
+        shell.js('T.ind._nextEntry(); 0')
+        self.click('a', 'deleteBtn')
+        time.sleep(1.2)
+        self.assertNotEqual(self.clipboard(), 'a')
+        self.assertEqual(self.history(), ['b'])
+
+    def test_shortcut_notification_is_short(self):
+        shell.setting('notify-on-cycle', 'true')
+        self.copy('long text ' * 5000, 'b')
+        shell.js('T.ind._nextEntry(); 0')
+        body = wait(lambda: shell.js('T.ind._notifSource?.notifications[0]?.body'), 'notification')
+        self.assertTrue(body.startswith('2 / 2: long text'), body[:50])
+        self.assertLess(len(body), 300)
+
     def test_clear_history_keeps_pinned_items(self):
         self.copy('pinned', 'normal')
         self.pin('pinned')
@@ -520,6 +549,17 @@ class Privacy(Base):
         time.sleep(0.5)
         self.assertNotIn('secret', self.history())
 
+    def test_top_bar_never_shows_what_an_excluded_app_copied(self):
+        self.copy('public')
+        shell.setting('display-mode', '1')
+        shell.setting('excluded-apps', "['test.TypingWindow']")
+        self.open_window()
+        self.copy_raw(b'secret')
+        time.sleep(0.3)
+        shell.setting('preview-lines', '3')  # any setting
+        time.sleep(0.3)
+        self.assertEqual(shell.js('T.ind._buttonText.text'), 'public')
+
     def test_app_picked_from_the_list_is_not_recorded(self):
         # The list saves the launcher name, which differs from this window's class name
         shell.setting('excluded-apps', "['my-password-safe']")
@@ -595,6 +635,17 @@ class Options(Base):
         time.sleep(0.4)
         self.assertEqual(self.history(), ['first'])
         self.assertEqual(self.clipboard(), 'first')
+
+    def test_cancel_after_the_item_was_deleted_leaves_others_alone(self):
+        self.copy('old')
+        self.pin('old')
+        shell.setting('notify-on-copy', 'true')
+        self.copy('new')
+        notification = 'T.ind._notifSource?.notifications[0]'
+        wait(lambda: shell.js(f'{notification}?.actions.length'), 'cancel button')
+        self.click('new', 'deleteBtn')
+        shell.js(f'{notification}.actions[0].activate(); 0')
+        self.assertEqual(self.history(), ['old'])
 
     def test_paste_button_types_into_the_focused_window(self):
         typed = self.open_window()

@@ -27,6 +27,7 @@ import { TextServer } from './qrcode.js';
 const CLIPBOARD_TYPE = St.ClipboardType.CLIPBOARD;
 
 const INDICATOR_ICON = 'edit-paste-symbolic';
+const NOTIFICATION_LENGTH = 200;
 const PASSWORD_HINT = 'x-kde-passwordManagerHint';
 
 // The app being pasted into must have read the clipboard before it is restored, even a busy app
@@ -502,6 +503,7 @@ const ClipboardIndicator = GObject.registerClass({
         if (autoSelect === true) {
             this._selectMenuItem(card, autoSetClip);
         }
+        return card;
     }
 
     _favoriteToggle(card) {
@@ -746,13 +748,13 @@ const ClipboardIndicator = GObject.registerClass({
             return;
         }
 
-        this._addEntry(entry, true, false);
+        const card = this._addEntry(entry, true, false);
         this.#updateVisibility();
         this._updateCache();
         this._removeOldestEntries();
         if (NOTIFY_ON_COPY) {
             this._showNotification(_("Copied to clipboard"), notif => {
-                notif.addAction(_('Cancel'), () => this._cancelNotification());
+                notif.addAction(_('Cancel'), () => this.#cancelCopy(card));
             });
         }
     }
@@ -967,16 +969,18 @@ const ClipboardIndicator = GObject.registerClass({
         }
     }
 
-    _cancelNotification() {
-        if (this.clipItemsRadioGroup.length >= 2) {
-            let clipSecond = this.clipItemsRadioGroup.length - 2;
-            let previousClip = this.clipItemsRadioGroup[clipSecond];
-            this._selectMenuItem(previousClip);
-        } else {
-            this.#clearClipboard();
+    /* Undo a copy: go back to the item before it */
+    #cancelCopy(card) {
+        const cards = this.clipItemsRadioGroup;
+        const index = cards.indexOf(card);
+        if (index < 0) return; // Deleted in the meantime
+
+        if (card.currentlySelected) {
+            const previous = cards[index - 1] ?? cards[index + 1];
+            if (previous) this._selectMenuItem(previous);
+            else this.#clearClipboard();
         }
-        let clipFirst = this.clipItemsRadioGroup.length - 1;
-        this._removeEntry(this.clipItemsRadioGroup[clipFirst]);
+        this._removeEntry(card);
     }
 
     _showNotification(message, transformFn) {
@@ -1032,11 +1036,6 @@ const ClipboardIndicator = GObject.registerClass({
                 this.#clearClipboard();
             }
 
-            this.#getClipboardContent().then(entry => {
-                if (!entry) return;
-                this.#updateIndicatorContent(entry);
-            }).catch(e => console.error(e));
-
             this.hbox.remove_style_class_name('private-mode');
         } else {
             this.hbox.add_style_class_name('private-mode');
@@ -1086,7 +1085,7 @@ const ClipboardIndicator = GObject.registerClass({
         REGEX_SEARCH = settings.get_boolean(PrefsFields.REGEX_SEARCH);
     }
 
-    async _onSettingsChange() {
+    _onSettingsChange() {
         try {
             var that = this;
 
@@ -1100,9 +1099,8 @@ const ClipboardIndicator = GObject.registerClass({
 
             //update topbar
             this._updateTopbarLayout();
-            const content = await this.#getClipboardContent();
-            if (this._destroyed) return;
-            that.#updateIndicatorContent(content);
+            // Not what is on the clipboard: it may come from an excluded app or a password manager
+            this.#updateIndicatorContent(this._getCurrentlySelectedItem()?.entry);
 
             // Bind or unbind shortcuts
             if (ENABLE_KEYBINDING)
@@ -1213,68 +1211,41 @@ const ClipboardIndicator = GObject.registerClass({
         }
     }
 
-    _selectEntryWithDelay(entry) {
-        let that = this;
-        that._selectMenuItem(entry, false);
+    _selectEntryWithDelay(card) {
+        this._selectMenuItem(card, false);
 
-        that._delayedSelectionTimeoutId = setTimeout(function () {
-            that._selectMenuItem(entry);  //select the item
-            that._delayedSelectionTimeoutId = null;
+        this._delayedSelectionTimeoutId = setTimeout(() => {
+            this._delayedSelectionTimeoutId = null;
+            // Unless it was deleted in the meantime
+            if (this.clipItemsRadioGroup.includes(card)) this._selectMenuItem(card);
         }, DELAYED_SELECTION_TIMEOUT);
     }
 
     _previousEntry() {
-        if (PRIVATEMODE) return;
-        let that = this;
-
-        that._clearDelayedSelectionTimeout();
-
-        this._getAllIMenuItems().some(function (mItem, i, menuItems) {
-            if (mItem.currentlySelected) {
-                i--;                                 //get the previous index
-                if (i < 0) i = menuItems.length - 1; //cycle if out of bound
-                let index = i + 1;                   //index to be displayed
-
-                if (NOTIFY_ON_CYCLE) {
-                    that._showNotification(index + ' / ' + menuItems.length + ': ' + menuItems[i].entry.getStringValue());
-                }
-                if (MOVE_ITEM_FIRST) {
-                    that._selectEntryWithDelay(menuItems[i]);
-                }
-                else {
-                    that._selectMenuItem(menuItems[i]);
-                }
-                return true;
-            }
-            return false;
-        });
+        this.#cycle(-1);
     }
 
     _nextEntry() {
-        if (PRIVATEMODE) return;
-        let that = this;
+        this.#cycle(1);
+    }
 
-        that._clearDelayedSelectionTimeout();
+    /* Select the next (1) or previous (-1) item, starting over at the end */
+    #cycle(step) {
+        const cards = this._getAllIMenuItems();
+        if (PRIVATEMODE || cards.length === 0) return;
 
-        this._getAllIMenuItems().some(function (mItem, i, menuItems) {
-            if (mItem.currentlySelected) {
-                i++;                                 //get the next index
-                if (i === menuItems.length) i = 0;   //cycle if out of bound
-                let index = i + 1;                     //index to be displayed
+        this._clearDelayedSelectionTimeout();
+        const current = cards.findIndex(card => card.currentlySelected);
+        // Without a current item, because it was deleted, start with the newest
+        const index = current < 0 ? 0 : (current + step + cards.length) % cards.length;
+        const card = cards[index];
 
-                if (NOTIFY_ON_CYCLE) {
-                    that._showNotification(index + ' / ' + menuItems.length + ': ' + menuItems[i].entry.getStringValue());
-                }
-                if (MOVE_ITEM_FIRST) {
-                    that._selectEntryWithDelay(menuItems[i]);
-                }
-                else {
-                    that._selectMenuItem(menuItems[i]);
-                }
-                return true;
-            }
-            return false;
-        });
+        if (NOTIFY_ON_CYCLE) {
+            const text = card.entry.getStringValue().slice(0, NOTIFICATION_LENGTH);
+            this._showNotification(`${index + 1} / ${cards.length}: ${text}`);
+        }
+        if (MOVE_ITEM_FIRST) this._selectEntryWithDelay(card);
+        else this._selectMenuItem(card);
     }
 
     _toggleMenu() {
