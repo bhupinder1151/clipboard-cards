@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 02:30+0530\n"
+"POT-Creation-Date: 2026-12-22 02:49+0530\n"
 "PO-Revision-Date: 2025-05-23 11:43+0300\n"
 "Last-Translator: Il Craccatore 2011\n"
 "Language-Team: none\n"
@@ -17,362 +17,362 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: clipCard.js:21
+#: clipCard.js:25
 msgid "Text"
 msgstr "Testo"
 
-#: clipCard.js:22
+#: clipCard.js:26
 msgid "Link"
 msgstr "Link"
 
-#: clipCard.js:23
+#: clipCard.js:27
 msgid "Image"
 msgstr "Immagine"
 
-#: clipCard.js:24 extension.js:298
+#: clipCard.js:28 extension.js:304
 msgid "Code"
 msgstr "Codice"
 
-#: clipCard.js:25
+#: clipCard.js:29
 msgid "Color"
 msgstr "Colore"
 
-#: clipCard.js:30
+#: clipCard.js:34
 msgid "just now"
 msgstr "adesso"
 
-#: clipCard.js:31
+#: clipCard.js:35
 #, javascript-format
 msgid "%d min"
 msgstr "%d min"
 
-#: clipCard.js:32
+#: clipCard.js:36
 #, javascript-format
 msgid "%d h"
 msgstr "%d h"
 
-#: clipCard.js:33
+#: clipCard.js:37
 #, javascript-format
 msgid "%d d"
 msgstr "%d g"
 
-#: clipCard.js:144 clipCard.js:283
+#: clipCard.js:148 clipCard.js:287
 msgid "Pin"
 msgstr "Fissa"
 
-#: clipCard.js:145
+#: clipCard.js:149
 msgid "Paste"
 msgstr "Incolla"
 
-#: clipCard.js:148
+#: clipCard.js:152
 msgid "Share"
 msgstr "Condividi"
 
-#: clipCard.js:151
+#: clipCard.js:155
 msgid "Delete"
 msgstr "Elimina"
 
-#: clipCard.js:283
+#: clipCard.js:287
 msgid "Unpin"
 msgstr "Rimuovi dai fissati"
 
-#: confirmDialog.js:130
+#: confirmDialog.js:134
 msgid "QR Code (URL)"
 msgstr "Codice QR (URL)"
 
-#: confirmDialog.js:130
+#: confirmDialog.js:134
 msgid "QR Code"
 msgstr "Codice QR"
 
-#: confirmDialog.js:156
+#: confirmDialog.js:160
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "Scansiona QR o digita URL sulla stessa rete WiFi"
 
-#: confirmDialog.js:174
+#: confirmDialog.js:178
 msgid "Close"
 msgstr "Chiudi"
 
-#: confirmDialog.js:182
+#: confirmDialog.js:186
 msgid "Save to Downloads"
 msgstr "Salva in Scaricati"
 
-#: extension.js:122
+#: extension.js:128
 msgid "Text will be here"
 msgstr "Il testo sarà qui"
 
-#: extension.js:252
+#: extension.js:258
 msgid "Type here to search..."
 msgstr "Digita qui per cercare..."
 
-#: extension.js:270
+#: extension.js:276
 msgid "Not recording"
 msgstr "Registrazione disattivata"
 
-#: extension.js:273
+#: extension.js:279
 msgid "What you copy is not being saved"
 msgstr "Ciò che copi non viene salvato"
 
-#: extension.js:282 prefs.js:300
+#: extension.js:288 prefs.js:304
 msgid "Private mode"
 msgstr "Modalità privata"
 
-#: extension.js:294
+#: extension.js:300
 msgid "All"
 msgstr "Tutti"
 
-#: extension.js:295
+#: extension.js:301
 msgid "Pinned"
 msgstr "Fissati"
 
-#: extension.js:296
+#: extension.js:302
 msgid "Links"
 msgstr "Link"
 
-#: extension.js:297
+#: extension.js:303
 msgid "Images"
 msgstr "Immagini"
 
-#: extension.js:351
+#: extension.js:357
 msgid "Receive Text"
 msgstr "Ricevi testo"
 
-#: extension.js:354 prefs.js:299
+#: extension.js:360 prefs.js:303
 msgid "Clear history"
 msgstr "Cancella la cronologia"
 
-#: extension.js:365
+#: extension.js:371
 msgid "Restart timer"
 msgstr "Riavvia timer"
 
-#: extension.js:370
+#: extension.js:376
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: extension.js:402
+#: extension.js:408
 msgid "Nothing found"
 msgstr "Nessun risultato"
 
-#: extension.js:402
+#: extension.js:408
 msgid "Clipboard is empty"
 msgstr "Appunti vuoti"
 
-#: extension.js:517
+#: extension.js:527
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:524
+#: extension.js:534
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:536
+#: extension.js:549
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:543
+#: extension.js:556
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "Copiato negli appunti"
 
-#: extension.js:574
+#: extension.js:587
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:578
+#: extension.js:591
 msgid "Clear all?"
 msgstr "Cancellare tutto?"
 
-#: extension.js:579
+#: extension.js:592
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Sei sicuro di voler eliminare tutti gli elementi negli appunti?"
 
-#: extension.js:580
+#: extension.js:593
 msgid "This operation cannot be undone."
 msgstr "Questa operazione non può essere annullata."
 
-#: extension.js:582
+#: extension.js:595
 msgid "Clear"
 msgstr "Cancella"
 
-#: extension.js:582 extension.js:794
+#: extension.js:595 extension.js:808
 msgid "Cancel"
 msgstr "Annulla"
 
-#: extension.js:597
+#: extension.js:610
 msgid "Clipboard history cleared"
 msgstr "Cronologia cancellata"
 
-#: extension.js:600
+#: extension.js:613
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Cronologia cancellata"
 
-#: extension.js:693
+#: extension.js:706
 msgid "The storage folder cannot be used"
 msgstr "La cartella di archiviazione non può essere usata"
 
-#: extension.js:725
+#: extension.js:738
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 "Il file della cronologia non può essere aperto. I nuovi elementi non "
 "verranno salvati."
 
-#: extension.js:728
+#: extension.js:741
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
 "Il file della cronologia era danneggiato. Una copia si trova nella cartella "
 "di archiviazione."
 
-#: extension.js:793
+#: extension.js:807
 msgid "Copied to clipboard"
 msgstr "Copiato negli appunti"
 
-#: prefs.js:79
+#: prefs.js:83
 msgid "What to show in top bar"
 msgstr "Cosa mostrare nella barra superiore"
 
-#: prefs.js:80
+#: prefs.js:84
 msgid "Icon"
 msgstr "Icona"
 
-#: prefs.js:80
+#: prefs.js:84
 msgid "Clipboard Content"
 msgstr "Contenuto appunti"
 
-#: prefs.js:80
+#: prefs.js:84
 msgid "Both"
 msgstr "Entrambi"
 
-#: prefs.js:80
+#: prefs.js:84
 msgid "Neither"
 msgstr "Nessuno"
 
-#: prefs.js:82
+#: prefs.js:86
 msgid "Number of characters in top bar"
 msgstr "Numero di caratteri nella barra superiore"
 
-#: prefs.js:83
+#: prefs.js:87
 msgid "Remove down arrow in top bar"
 msgstr "Rimuove la freccia verso il basso nella barra superiore"
 
-#: prefs.js:93
+#: prefs.js:97
 msgid "General"
 msgstr "Generale"
 
-#: prefs.js:94
+#: prefs.js:98
 msgid "Menu"
 msgstr "Menù"
 
-#: prefs.js:95
+#: prefs.js:99
 msgid "Preview lines"
 msgstr "Righe di anteprima"
 
-#: prefs.js:96
+#: prefs.js:100
 msgid "Show actions"
 msgstr "Mostra azioni"
 
-#: prefs.js:96
+#: prefs.js:100
 msgid "On hover"
 msgstr "Al passaggio del mouse"
 
-#: prefs.js:96
+#: prefs.js:100
 msgid "Always"
 msgstr "Sempre"
 
-#: prefs.js:98
+#: prefs.js:102
 msgid "When selecting an item"
 msgstr "Alla selezione di un elemento"
 
-#: prefs.js:99
+#: prefs.js:103
 msgid "Paste it immediately"
 msgstr "Incollalo subito"
 
-#: prefs.js:100
+#: prefs.js:104
 msgid "Move it to the top"
 msgstr "Spostalo in cima"
 
-#: prefs.js:102
+#: prefs.js:106
 msgid "Search"
 msgstr "Ricerca"
 
-#: prefs.js:103
+#: prefs.js:107
 msgid "Case-sensitive search"
 msgstr "Distingui maiuscole e minuscole"
 
-#: prefs.js:104
+#: prefs.js:108
 msgid "Regular expression matching in search"
 msgstr "Espressioni regolari nella ricerca"
 
-#: prefs.js:106
+#: prefs.js:110
 msgid "Top bar"
 msgstr "Barra superiore"
 
-#: prefs.js:107
+#: prefs.js:111
 msgid "Notifications"
 msgstr "Notifiche"
 
-#: prefs.js:108
+#: prefs.js:112
 msgid "Show notification on copy"
 msgstr "Mostra notifica quando si copia"
 
-#: prefs.js:109
+#: prefs.js:113
 msgid "Show notification on cycle"
 msgstr "Mostra notifica per voce già copiata"
 
-#: prefs.js:117
+#: prefs.js:121
 msgid "Use custom storage location"
 msgstr "Usa posizione di archiviazione personalizzata"
 
-#: prefs.js:118
+#: prefs.js:122
 msgid "Your history moves along, unless the folder already contains one"
 msgstr ""
 "Anche la cronologia viene spostata, a meno che la cartella ne contenga già "
 "una"
 
-#: prefs.js:122
+#: prefs.js:126
 msgid "History"
 msgstr "Cronologia"
 
-#: prefs.js:123
+#: prefs.js:127
 msgid "Saving"
 msgstr "Salvataggio"
 
-#: prefs.js:124
+#: prefs.js:128
 msgid "History Size"
 msgstr "Dimensioni della cronologia"
 
-#: prefs.js:125
+#: prefs.js:129
 msgid "Pinned items do not count"
 msgstr "Gli elementi fissati non contano"
 
-#: prefs.js:126
+#: prefs.js:130
 msgid "Save images in history"
 msgstr "Salva le immagini nella cronologia"
 
-#: prefs.js:127
+#: prefs.js:131
 msgid "Remove whitespace around text"
 msgstr "Rimuovi spazi bianchi attorno al testo"
 
-#: prefs.js:129
+#: prefs.js:133
 msgid "“Clear history” button"
 msgstr "Pulsante «Cancella cronologia»"
 
-#: prefs.js:130
+#: prefs.js:134
 msgid "Ask before clearing"
 msgstr "Chiedi prima di cancellare"
 
-#: prefs.js:131
+#: prefs.js:135
 msgid "Keep the current item"
 msgstr "Mantieni l’elemento attuale"
 
-#: prefs.js:133
+#: prefs.js:137
 msgid "Storage"
 msgstr "Archiviazione"
 
-#: prefs.js:136
+#: prefs.js:140
 msgid "Maximum file size (MB)"
 msgstr "Dimensione massima del file (MB)"
 
-#: prefs.js:137
+#: prefs.js:141
 msgid ""
 "If the history file reaches this size, the next start keeps only the pinned "
 "items. The old file is kept as a backup."
@@ -381,111 +381,111 @@ msgstr ""
 "restano solo gli elementi fissati. Il vecchio file viene conservato come "
 "backup."
 
-#: prefs.js:144
+#: prefs.js:148
 msgid "Storage folder"
 msgstr "Cartella di archiviazione"
 
-#: prefs.js:145
+#: prefs.js:149
 msgid "Browse..."
 msgstr "Sfoglia..."
 
-#: prefs.js:150
+#: prefs.js:154
 msgid "Not set"
 msgstr "Non impostata"
 
-#: prefs.js:156
+#: prefs.js:160
 msgid "Select Storage Folder"
 msgstr "Seleziona cartella di archiviazione"
 
-#: prefs.js:176
+#: prefs.js:180
 #, fuzzy
 msgid "Clear clipboard history on interval"
 msgstr "Cancella la cronologia al riavvio del sistema"
 
-#: prefs.js:178
+#: prefs.js:182
 msgid "History clear interval (in minutes)"
 msgstr "Intervallo di cancellazione della cronologia (in minuti)"
 
-#: prefs.js:181
+#: prefs.js:185
 msgid "Privacy"
 msgstr "Privacy"
 
-#: prefs.js:183
+#: prefs.js:187
 msgid "Automatic clearing"
 msgstr "Cancellazione automatica"
 
-#: prefs.js:184
+#: prefs.js:188
 msgid "Clear clipboard history on system reboot"
 msgstr "Cancella la cronologia al riavvio del sistema"
 
-#: prefs.js:185
+#: prefs.js:189
 msgid "Pinned items are cleared too"
 msgstr "Vengono cancellati anche gli elementi fissati"
 
-#: prefs.js:189
+#: prefs.js:193
 msgid "Disk"
 msgstr "Disco"
 
-#: prefs.js:190
+#: prefs.js:194
 msgid "Save only pinned items to disk"
 msgstr "Salva su disco solo gli elementi fissati"
 
-#: prefs.js:191
+#: prefs.js:195
 msgid "Other items are lost when you lock the screen or log out"
 msgstr ""
 "Gli altri elementi vanno persi quando blocchi lo schermo o termini la "
 "sessione"
 
-#: prefs.js:203
+#: prefs.js:207
 msgid "Choose from installed applications"
 msgstr "Scegli tra le applicazioni installate"
 
-#: prefs.js:211
+#: prefs.js:215
 msgid "Window class name, e.g. \"KeePassXC\""
 msgstr "Nome classe della finestra, ad esempio \"KeePassXC\""
 
-#: prefs.js:219
+#: prefs.js:223
 msgid "Excluded Apps"
 msgstr "App escluse"
 
-#: prefs.js:220
+#: prefs.js:224
 msgid "Content copied will not be saved while these apps are in focus"
 msgstr ""
 "Il contenuto copiato non verrà salvato mentre queste app sono in primo piano"
 
-#: prefs.js:244
+#: prefs.js:248
 msgid "Remove"
 msgstr "Rimuovi"
 
-#: prefs.js:254
+#: prefs.js:258
 msgid "Search applications..."
 msgstr "Cerca applicazioni..."
 
-#: prefs.js:288
+#: prefs.js:292
 msgid "Choose an application"
 msgstr "Scegli un’applicazione"
 
-#: prefs.js:294
+#: prefs.js:298
 msgid "Enable shortcuts"
 msgstr "Abilita scorciatoie"
 
-#: prefs.js:296
+#: prefs.js:300
 msgid "Toggle the menu"
 msgstr "Mostra/nascondi il menu"
 
-#: prefs.js:297
+#: prefs.js:301
 msgid "Previous entry"
 msgstr "Voce precedente"
 
-#: prefs.js:298
+#: prefs.js:302
 msgid "Next entry"
 msgstr "Voce successiva"
 
-#: prefs.js:304
+#: prefs.js:308
 msgid "Shortcuts"
 msgstr "Scorciatoie"
 
-#: prefs.js:307
+#: prefs.js:311
 msgid ""
 "Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
 "it off."
@@ -493,53 +493,53 @@ msgstr ""
 "Fai clic su una scorciatoia per modificarla. Premi Esc per annullare o "
 "Backspace per disattivarla."
 
-#: prefs.js:322
+#: prefs.js:326
 msgid "Disabled"
 msgstr "Disabilitato"
 
-#: prefs.js:359
+#: prefs.js:363
 msgid "Enter shortcut"
 msgstr "Inserisci scorciatoia"
 
-#: qrcode.js:138
+#: qrcode.js:166
 #, fuzzy
 msgid "Clipboard Indicator Plus"
 msgstr "Clipboard Indicator Plus"
 
-#: qrcode.js:139
+#: qrcode.js:167
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:140
+#: qrcode.js:168
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:141 qrcode.js:147
+#: qrcode.js:169 qrcode.js:175
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:142
+#: qrcode.js:170
 msgid "Copy Text"
 msgstr "Copia testo"
 
-#: qrcode.js:143
+#: qrcode.js:171
 msgid "Copied!"
 msgstr "Copiato!"
 
-#: qrcode.js:144
+#: qrcode.js:172
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:145
+#: qrcode.js:173
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:146
+#: qrcode.js:174
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Digita qui per cercare..."
 
-#: qrcode.js:148
+#: qrcode.js:176
 #, fuzzy
 msgid "Connected to same WiFi network"
 msgstr "Scansiona QR o digita URL sulla stessa rete WiFi"

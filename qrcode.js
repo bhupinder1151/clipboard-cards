@@ -1,3 +1,7 @@
+// Generated with AI for personal use.
+// Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
+// and can maintain this code.
+
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Soup from 'gi://Soup';
@@ -8,6 +12,31 @@ export const MAX_QR_TEXT_LENGTH = 1500;
 
 // Default port for the text server (using unique high port to avoid conflicts)
 const DEFAULT_PORT = 47531;
+
+/* GLib's own random functions are not meant for secrets */
+function readRandomBytes(count) {
+    return new Promise((resolve, reject) => {
+        Gio.File.new_for_path('/dev/urandom').read_async(GLib.PRIORITY_DEFAULT, null, (file, opened) => {
+            try {
+                const stream = file.read_finish(opened);
+                stream.read_bytes_async(count, GLib.PRIORITY_DEFAULT, null, (_stream, result) => {
+                    try {
+                        const bytes = stream.read_bytes_finish(result).get_data();
+                        stream.close_async(GLib.PRIORITY_DEFAULT, null, null);
+                        if (bytes.length !== count) throw new Error('not enough random data');
+                        resolve(bytes);
+                    }
+                    catch (e) {
+                        reject(e);
+                    }
+                });
+            }
+            catch (e) {
+                reject(e);
+            }
+        });
+    });
+}
 
 /**
  * Simple HTTP server to serve clipboard text for QR code scanning
@@ -26,9 +55,10 @@ export class TextServer {
      * @param {string} text - Text to serve (can be empty for receive-only mode)
      * @param {Function} onTextReceived - Callback when text is received from phone
      * @param {boolean} receiveOnly - If true, only show "Send to Laptop" section
-     * @returns {string|null} - URL to access the text, or null on failure
+     * @returns {Promise<string|null>} - URL to access the text, or null on failure
      */
-    start(text, onTextReceived = null, receiveOnly = false) {
+    async start(text, onTextReceived = null, receiveOnly = false) {
+        const token = await this.#createToken();
         if (this.#server) {
             this.stop();
         }
@@ -36,7 +66,7 @@ export class TextServer {
         this.#text = text || '';
         this.#onTextReceived = onTextReceived;
         this.#receiveOnly = receiveOnly;
-        this.#token = this.#createToken();
+        this.#token = token;
         this.#server = new Soup.Server();
 
         // Add handler for root path (GET - show page)
@@ -90,11 +120,9 @@ export class TextServer {
     }
 
     // Short and without look-alike characters, because the address can be typed by hand
-    #createToken() {
+    async #createToken() {
         const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';
-        const stream = Gio.File.new_for_path('/dev/urandom').read(null);
-        const bytes = stream.read_bytes(10, null).get_data();
-        stream.close(null);
+        const bytes = await readRandomBytes(10);
         return Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
     }
 

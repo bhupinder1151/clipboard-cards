@@ -385,7 +385,7 @@ Default shortcuts have to be set again.
 
 Each step can be released and used alone. All of them end with the tests passing on every listed GNOME version.
 
-**1. Small fixes.** Commit the current work first. New icons with a name test. Destroy the notification source; remove
+**1. Small fixes (done).** Commit the current work first. New icons with a name test. Destroy the notification source; remove
 or explain `run_dispose()`. Read the token asynchronously. Record nothing that carries the password hint. Notice in the
 generated files, and a line in the README about AI.
 *Files:* `clipCard.js`, `extension.js`, `keyboard.js`, `qrcode.js`, `README.rst`.

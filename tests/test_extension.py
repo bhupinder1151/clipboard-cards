@@ -1,5 +1,5 @@
 """End-to-end tests: every test drives the installed extension in a real GNOME Shell."""
-import html, json, os, shutil, struct, subprocess, sys, time, unittest, zlib
+import glob, html, json, os, re, shutil, struct, subprocess, sys, time, unittest, zlib
 import urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -184,6 +184,25 @@ class Basics(Base):
             time.sleep(0.2)
             shell.js('imports.system.gc(); 0')
             shell.enable()
+
+    def test_every_icon_exists(self):
+        names = set()
+        for path in glob.glob(f'{EXT_DIR}/*.js'):
+            with open(path) as f:
+                names |= set(re.findall(r"'([a-z0-9-]+-symbolic)'", f.read()))
+        self.assertGreater(len(names), 10)
+        missing = shell.js(f'(() => {{ const theme = new T.St.IconTheme(); return {json.dumps(sorted(names))}'
+                           '.filter(name => !theme.has_icon(name)); })()')
+        self.assertEqual(missing, [])
+
+    def test_notifications_are_gone_after_disabling(self):
+        shell.setting('notify-on-copy', 'true')
+        self.copy('one')
+        count = 'T.Main.messageTray.getSources().filter(s => s.title === "Clipboard Indicator Plus").length'
+        wait(lambda: shell.js(count) == 1, 'notification')
+        shell.disable()
+        self.assertEqual(shell.js(count), 0)
+        shell.enable()
 
     def test_empty_menu(self):
         shell.js('T.ind.menu.open(); 0')
@@ -465,6 +484,15 @@ class Privacy(Base):
             self.assertFalse([text for text in self.history() if 'secret' in text])
             shell.js('T.ind.togglePrivateMode(); 0')
             time.sleep(0.2)
+
+    def test_copy_marked_as_password_is_not_recorded(self):
+        self.copy('before')
+        self.apps.append(subprocess.Popen(['python3', '/src/tests/copy_password.py']))
+        wait(lambda: self.clipboard() == 'password', 'password on the clipboard', 15)
+        time.sleep(0.4)
+        self.assertEqual(self.history(), ['before'])
+        self.copy('after')
+        self.assertEqual(self.history(), ['before', 'after'])
 
     def test_excluded_app_is_not_recorded(self):
         self.open_window()

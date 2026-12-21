@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 02:30+0530\n"
+"POT-Creation-Date: 2026-12-22 02:49+0530\n"
 "PO-Revision-Date: 2022-03-21 20:40+0100\n"
 "Last-Translator: Radek Šťastný <dedkus@gmail.com>\n"
 "Language-Team: \n"
@@ -16,520 +16,520 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: clipCard.js:21
+#: clipCard.js:25
 msgid "Text"
 msgstr ""
 
-#: clipCard.js:22
+#: clipCard.js:26
 msgid "Link"
 msgstr ""
 
-#: clipCard.js:23
+#: clipCard.js:27
 msgid "Image"
 msgstr ""
 
-#: clipCard.js:24 extension.js:298
+#: clipCard.js:28 extension.js:304
 msgid "Code"
 msgstr ""
 
-#: clipCard.js:25
+#: clipCard.js:29
 msgid "Color"
 msgstr ""
 
-#: clipCard.js:30
+#: clipCard.js:34
 msgid "just now"
 msgstr ""
 
-#: clipCard.js:31
+#: clipCard.js:35
 #, javascript-format
 msgid "%d min"
 msgstr ""
 
-#: clipCard.js:32
+#: clipCard.js:36
 #, javascript-format
 msgid "%d h"
 msgstr ""
 
-#: clipCard.js:33
+#: clipCard.js:37
 #, javascript-format
 msgid "%d d"
 msgstr ""
 
-#: clipCard.js:144 clipCard.js:283
+#: clipCard.js:148 clipCard.js:287
 msgid "Pin"
 msgstr ""
 
-#: clipCard.js:145
+#: clipCard.js:149
 msgid "Paste"
 msgstr ""
 
-#: clipCard.js:148
+#: clipCard.js:152
 msgid "Share"
 msgstr ""
 
-#: clipCard.js:151
+#: clipCard.js:155
 msgid "Delete"
 msgstr ""
 
-#: clipCard.js:283
+#: clipCard.js:287
 msgid "Unpin"
 msgstr ""
 
-#: confirmDialog.js:130
+#: confirmDialog.js:134
 msgid "QR Code (URL)"
 msgstr ""
 
-#: confirmDialog.js:130
+#: confirmDialog.js:134
 msgid "QR Code"
 msgstr ""
 
-#: confirmDialog.js:156
+#: confirmDialog.js:160
 msgid "Scan QR or type URL on same WiFi network"
 msgstr ""
 
-#: confirmDialog.js:174
+#: confirmDialog.js:178
 msgid "Close"
 msgstr ""
 
-#: confirmDialog.js:182
+#: confirmDialog.js:186
 msgid "Save to Downloads"
 msgstr ""
 
-#: extension.js:122
+#: extension.js:128
 msgid "Text will be here"
 msgstr "Zde bude text"
 
-#: extension.js:252
+#: extension.js:258
 msgid "Type here to search..."
 msgstr "Vyhledávejte psaním…"
 
-#: extension.js:270
+#: extension.js:276
 msgid "Not recording"
 msgstr ""
 
-#: extension.js:273
+#: extension.js:279
 msgid "What you copy is not being saved"
 msgstr ""
 
-#: extension.js:282 prefs.js:300
+#: extension.js:288 prefs.js:304
 msgid "Private mode"
 msgstr "Stop (proti úniku citlivých údajů)"
 
-#: extension.js:294
+#: extension.js:300
 msgid "All"
 msgstr ""
 
-#: extension.js:295
+#: extension.js:301
 msgid "Pinned"
 msgstr ""
 
-#: extension.js:296
+#: extension.js:302
 msgid "Links"
 msgstr ""
 
-#: extension.js:297
+#: extension.js:303
 msgid "Images"
 msgstr ""
 
-#: extension.js:351
+#: extension.js:357
 msgid "Receive Text"
 msgstr ""
 
-#: extension.js:354 prefs.js:299
+#: extension.js:360 prefs.js:303
 msgid "Clear history"
 msgstr "Vyčistit historii"
 
-#: extension.js:365
+#: extension.js:371
 msgid "Restart timer"
 msgstr ""
 
-#: extension.js:370
+#: extension.js:376
 msgid "Settings"
 msgstr "Nastavení"
 
-#: extension.js:402
+#: extension.js:408
 msgid "Nothing found"
 msgstr ""
 
-#: extension.js:402
+#: extension.js:408
 #, fuzzy
 msgid "Clipboard is empty"
 msgstr "Obsah schránky"
 
-#: extension.js:517
+#: extension.js:527
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:524
+#: extension.js:534
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:536
+#: extension.js:549
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:543
+#: extension.js:556
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "Zkopírováno do schránky"
 
-#: extension.js:574
+#: extension.js:587
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:578
+#: extension.js:591
 msgid "Clear all?"
 msgstr "Vyčistit vše?"
 
-#: extension.js:579
+#: extension.js:592
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Opravdu chcete smazat všechny položky schránky?"
 
-#: extension.js:580
+#: extension.js:593
 msgid "This operation cannot be undone."
 msgstr "Tato operace nejde vrátit."
 
-#: extension.js:582
+#: extension.js:595
 msgid "Clear"
 msgstr "Vyčistit"
 
-#: extension.js:582 extension.js:794
+#: extension.js:595 extension.js:808
 msgid "Cancel"
 msgstr "Storno"
 
-#: extension.js:597
+#: extension.js:610
 msgid "Clipboard history cleared"
 msgstr "Historie schránky vyčištěna"
 
-#: extension.js:600
+#: extension.js:613
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Historie schránky vyčištěna"
 
-#: extension.js:693
+#: extension.js:706
 msgid "The storage folder cannot be used"
 msgstr ""
 
-#: extension.js:725
+#: extension.js:738
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 
-#: extension.js:728
+#: extension.js:741
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
 
-#: extension.js:793
+#: extension.js:807
 msgid "Copied to clipboard"
 msgstr "Zkopírováno do schránky"
 
-#: prefs.js:79
+#: prefs.js:83
 msgid "What to show in top bar"
 msgstr "Co zobrazovat v horní liště"
 
-#: prefs.js:80
+#: prefs.js:84
 msgid "Icon"
 msgstr "Ikona"
 
-#: prefs.js:80
+#: prefs.js:84
 msgid "Clipboard Content"
 msgstr "Obsah schránky"
 
-#: prefs.js:80
+#: prefs.js:84
 msgid "Both"
 msgstr "Obojí"
 
-#: prefs.js:80
+#: prefs.js:84
 msgid "Neither"
 msgstr ""
 
-#: prefs.js:82
+#: prefs.js:86
 msgid "Number of characters in top bar"
 msgstr "Počet znaků v horní liště"
 
-#: prefs.js:83
+#: prefs.js:87
 msgid "Remove down arrow in top bar"
 msgstr "Nezobrazovat šipku dolů v horní liště"
 
-#: prefs.js:93
+#: prefs.js:97
 msgid "General"
 msgstr ""
 
-#: prefs.js:94
+#: prefs.js:98
 msgid "Menu"
 msgstr ""
 
-#: prefs.js:95
+#: prefs.js:99
 msgid "Preview lines"
 msgstr ""
 
-#: prefs.js:96
+#: prefs.js:100
 msgid "Show actions"
 msgstr ""
 
-#: prefs.js:96
+#: prefs.js:100
 msgid "On hover"
 msgstr ""
 
-#: prefs.js:96
+#: prefs.js:100
 msgid "Always"
 msgstr ""
 
-#: prefs.js:98
+#: prefs.js:102
 msgid "When selecting an item"
 msgstr ""
 
-#: prefs.js:99
+#: prefs.js:103
 msgid "Paste it immediately"
 msgstr ""
 
-#: prefs.js:100
+#: prefs.js:104
 msgid "Move it to the top"
 msgstr ""
 
-#: prefs.js:102
+#: prefs.js:106
 msgid "Search"
 msgstr ""
 
-#: prefs.js:103
+#: prefs.js:107
 msgid "Case-sensitive search"
 msgstr ""
 
-#: prefs.js:104
+#: prefs.js:108
 msgid "Regular expression matching in search"
 msgstr ""
 
-#: prefs.js:106
+#: prefs.js:110
 msgid "Top bar"
 msgstr ""
 
-#: prefs.js:107
+#: prefs.js:111
 msgid "Notifications"
 msgstr ""
 
-#: prefs.js:108
+#: prefs.js:112
 msgid "Show notification on copy"
 msgstr "Při zkopírování zobrazit oznámení"
 
-#: prefs.js:109
+#: prefs.js:113
 #, fuzzy
 msgid "Show notification on cycle"
 msgstr "Při zkopírování zobrazit oznámení"
 
-#: prefs.js:117
+#: prefs.js:121
 msgid "Use custom storage location"
 msgstr ""
 
-#: prefs.js:118
+#: prefs.js:122
 msgid "Your history moves along, unless the folder already contains one"
 msgstr ""
 
-#: prefs.js:122
+#: prefs.js:126
 msgid "History"
 msgstr ""
 
-#: prefs.js:123
+#: prefs.js:127
 msgid "Saving"
 msgstr ""
 
-#: prefs.js:124
+#: prefs.js:128
 msgid "History Size"
 msgstr "Hloubka historie"
 
-#: prefs.js:125
+#: prefs.js:129
 msgid "Pinned items do not count"
 msgstr ""
 
-#: prefs.js:126
+#: prefs.js:130
 msgid "Save images in history"
 msgstr ""
 
-#: prefs.js:127
+#: prefs.js:131
 msgid "Remove whitespace around text"
 msgstr "Odebrat prázdné znaky kolem textu"
 
-#: prefs.js:129
+#: prefs.js:133
 msgid "“Clear history” button"
 msgstr ""
 
-#: prefs.js:130
+#: prefs.js:134
 msgid "Ask before clearing"
 msgstr ""
 
-#: prefs.js:131
+#: prefs.js:135
 msgid "Keep the current item"
 msgstr ""
 
-#: prefs.js:133
+#: prefs.js:137
 msgid "Storage"
 msgstr ""
 
-#: prefs.js:136
+#: prefs.js:140
 msgid "Maximum file size (MB)"
 msgstr ""
 
-#: prefs.js:137
+#: prefs.js:141
 msgid ""
 "If the history file reaches this size, the next start keeps only the pinned "
 "items. The old file is kept as a backup."
 msgstr ""
 
-#: prefs.js:144
+#: prefs.js:148
 msgid "Storage folder"
 msgstr ""
 
-#: prefs.js:145
+#: prefs.js:149
 msgid "Browse..."
 msgstr ""
 
-#: prefs.js:150
+#: prefs.js:154
 msgid "Not set"
 msgstr ""
 
-#: prefs.js:156
+#: prefs.js:160
 msgid "Select Storage Folder"
 msgstr ""
 
-#: prefs.js:176
+#: prefs.js:180
 #, fuzzy
 msgid "Clear clipboard history on interval"
 msgstr "Historie schránky vyčištěna"
 
-#: prefs.js:178
+#: prefs.js:182
 msgid "History clear interval (in minutes)"
 msgstr ""
 
-#: prefs.js:181
+#: prefs.js:185
 msgid "Privacy"
 msgstr ""
 
-#: prefs.js:183
+#: prefs.js:187
 msgid "Automatic clearing"
 msgstr ""
 
-#: prefs.js:184
+#: prefs.js:188
 #, fuzzy
 msgid "Clear clipboard history on system reboot"
 msgstr "Historie schránky vyčištěna"
 
-#: prefs.js:185
+#: prefs.js:189
 msgid "Pinned items are cleared too"
 msgstr ""
 
-#: prefs.js:189
+#: prefs.js:193
 msgid "Disk"
 msgstr ""
 
-#: prefs.js:190
+#: prefs.js:194
 msgid "Save only pinned items to disk"
 msgstr ""
 
-#: prefs.js:191
+#: prefs.js:195
 msgid "Other items are lost when you lock the screen or log out"
 msgstr ""
 
-#: prefs.js:203
+#: prefs.js:207
 msgid "Choose from installed applications"
 msgstr ""
 
-#: prefs.js:211
+#: prefs.js:215
 msgid "Window class name, e.g. \"KeePassXC\""
 msgstr ""
 
-#: prefs.js:219
+#: prefs.js:223
 msgid "Excluded Apps"
 msgstr ""
 
-#: prefs.js:220
+#: prefs.js:224
 msgid "Content copied will not be saved while these apps are in focus"
 msgstr ""
 
-#: prefs.js:244
+#: prefs.js:248
 msgid "Remove"
 msgstr ""
 
-#: prefs.js:254
+#: prefs.js:258
 msgid "Search applications..."
 msgstr ""
 
-#: prefs.js:288
+#: prefs.js:292
 msgid "Choose an application"
 msgstr ""
 
-#: prefs.js:294
+#: prefs.js:298
 #, fuzzy
 msgid "Enable shortcuts"
 msgstr "Klávesové zkratky"
 
-#: prefs.js:296
+#: prefs.js:300
 msgid "Toggle the menu"
 msgstr "Přepnout nabídku"
 
-#: prefs.js:297
+#: prefs.js:301
 msgid "Previous entry"
 msgstr "Předchozí položka"
 
-#: prefs.js:298
+#: prefs.js:302
 msgid "Next entry"
 msgstr "Následující položka"
 
-#: prefs.js:304
+#: prefs.js:308
 msgid "Shortcuts"
 msgstr ""
 
-#: prefs.js:307
+#: prefs.js:311
 msgid ""
 "Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
 "it off."
 msgstr ""
 
-#: prefs.js:322
+#: prefs.js:326
 msgid "Disabled"
 msgstr ""
 
-#: prefs.js:359
+#: prefs.js:363
 #, fuzzy
 msgid "Enter shortcut"
 msgstr "Klávesové zkratky"
 
-#: qrcode.js:138
+#: qrcode.js:166
 #, fuzzy
 msgid "Clipboard Indicator Plus"
 msgstr "Historie schránky vyčištěna"
 
-#: qrcode.js:139
+#: qrcode.js:167
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:140
+#: qrcode.js:168
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:141 qrcode.js:147
+#: qrcode.js:169 qrcode.js:175
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:142
+#: qrcode.js:170
 msgid "Copy Text"
 msgstr ""
 
-#: qrcode.js:143
+#: qrcode.js:171
 msgid "Copied!"
 msgstr ""
 
-#: qrcode.js:144
+#: qrcode.js:172
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:145
+#: qrcode.js:173
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:146
+#: qrcode.js:174
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Vyhledávejte psaním…"
 
-#: qrcode.js:148
+#: qrcode.js:176
 msgid "Connected to same WiFi network"
 msgstr ""
 

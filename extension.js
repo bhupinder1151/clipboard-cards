@@ -1,3 +1,7 @@
+// Generated with AI for personal use.
+// Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
+// and can maintain this code.
+
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
@@ -22,6 +26,7 @@ import { deleteQRCode, generateQRCode, TextServer } from './qrcode.js';
 const CLIPBOARD_TYPE = St.ClipboardType.CLIPBOARD;
 
 const INDICATOR_ICON = 'edit-paste-symbolic';
+const PASSWORD_HINT = 'x-kde-passwordManagerHint';
 
 // The app being pasted into must have read the clipboard before it is restored, even a busy app
 const PASTE_RESTORE_DELAY = 600;
@@ -86,6 +91,7 @@ const ClipboardIndicator = GObject.registerClass({
         this.dialogManager.destroy();
         this.qrDialogManager.destroy();
         this.textServer.stop();
+        this._notifSource?.destroy();
         this._destroyed = true;
         this.keyboard.destroy();
 
@@ -281,7 +287,7 @@ const ClipboardIndicator = GObject.registerClass({
             checked: PRIVATEMODE,
             accessible_name: _('Private mode'),
             y_align: Clutter.ActorAlign.CENTER,
-            child: new St.Icon({ icon_name: 'security-high-symbolic' })
+            child: new St.Icon({ icon_name: 'view-conceal-symbolic' })
         });
         this.privateModeButton.connect('notify::checked', this._onPrivateModeSwitch.bind(this));
         header.add_child(this.privateModeButton);
@@ -351,7 +357,7 @@ const ClipboardIndicator = GObject.registerClass({
         this.receiveButton = addButton('folder-download-symbolic', _('Receive Text'), true,
             () => this._openClipboardSync());
 
-        this.clearButton = addButton('user-trash-symbolic', _('Clear history'), true, () => {
+        this.clearButton = addButton('edit-clear-all-symbolic', _('Clear history'), true, () => {
             this.menu.close();
             this._removeAll();
         });
@@ -510,9 +516,13 @@ const ClipboardIndicator = GObject.registerClass({
 
         try {
             // Always use web server for QR (works for any text size)
-            const serverUrl = this.textServer.start(text, (receivedText) => {
+            const serverUrl = await this.textServer.start(text, (receivedText) => {
                 this.#handleReceivedText(receivedText);
             });
+            if (this._destroyed) {
+                this.textServer.stop();
+                return;
+            }
             if (!serverUrl) {
                 this._showNotification(_('Failed to start text server'));
                 return;
@@ -528,10 +538,13 @@ const ClipboardIndicator = GObject.registerClass({
     async _openClipboardSync() {
         try {
             // Start server in receive-only mode (no "From Laptop" card)
-            const serverUrl = this.textServer.start('', (receivedText) => {
+            const serverUrl = await this.textServer.start('', (receivedText) => {
                 this.#handleReceivedText(receivedText);
             }, true);  // receiveOnly = true
-
+            if (this._destroyed) {
+                this.textServer.stop();
+                return;
+            }
             if (!serverUrl) {
                 this._showNotification(_('Failed to start sync server'));
                 return;
@@ -765,7 +778,8 @@ const ClipboardIndicator = GObject.registerClass({
                 this._discardRead = false;
                 const entry = await this.#getClipboardContent();
                 if (this._destroyed) return;
-                if (entry && !this._discardRead) this.#recordCopy(entry);
+                // If something else was copied meanwhile, this may be a mix of both, so read again
+                if (entry && !this._discardRead && !this._refreshAgain) this.#recordCopy(entry);
             }
         }
         catch (e) {
@@ -1377,7 +1391,23 @@ const ClipboardIndicator = GObject.registerClass({
         this.#updateIndicatorContent(entry);
     }
 
+    /* Password managers mark what they copy */
+    async #isPassword() {
+        const { clipboard } = this.extension;
+        if (!clipboard.get_mimetypes(CLIPBOARD_TYPE).includes(PASSWORD_HINT)) return false;
+
+        return new Promise(resolve => {
+            clipboard.get_content(CLIPBOARD_TYPE, PASSWORD_HINT, (_clipboard, bytes) => {
+                // The bytes are freed after this callback. Reading them later crashes the shell.
+                resolve(!!bytes && new TextDecoder().decode(bytes.get_data()).trim() === 'secret');
+            });
+        });
+    }
+
+    /* Null if there is nothing to record, or it is a password */
     async #getClipboardContent() {
+        if (await this.#isPassword()) return null;
+
         const mimetypes = [
             "text/plain;charset=utf-8",
             "UTF8_STRING",

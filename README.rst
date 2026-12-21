@@ -14,6 +14,8 @@ with additional features for my own use.
 
 All credit for the original extension goes to Tudmotu and contributors.
 
+Most of the code this fork adds was written with AI. Files with such code say so at the top.
+
 |Screenshot|
 
 .. |Screenshot| image:: ./screenshot.png
@@ -49,6 +51,7 @@ This fork adds the following features on top of the original extension:
 - Supports both text and images
 - Allows pinning items, which keeps them when the history is cleared
 - Includes a "private" mode
+- Does not record passwords that a password manager marks as such, like KeePassXC does
 - Has configurable shortcuts
 - Keyboard control
 

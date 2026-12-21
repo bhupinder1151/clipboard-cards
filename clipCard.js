@@ -1,3 +1,7 @@
+// Generated with AI for personal use.
+// Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
+// and can maintain this code.
+
 import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GdkPixbuf from 'gi://GdkPixbuf';
@@ -145,10 +149,10 @@ export const ClipCard = GObject.registerClass({
         this.pasteBtn = this._createButton('edit-paste-symbolic', _('Paste'), onPaste);
         this._actions = [this.pinBtn, this.pasteBtn];
         if (entry.isText()) {
-            this.qrBtn = this._createButton('emblem-shared-symbolic', _('Share'), onShare);
+            this.qrBtn = this._createButton('send-to-symbolic', _('Share'), onShare);
             this._actions.push(this.qrBtn);
         }
-        this.deleteBtn = this._createButton('edit-delete-symbolic', _('Delete'), onDelete);
+        this.deleteBtn = this._createButton('user-trash-symbolic', _('Delete'), onDelete);
         this._actions.push(this.deleteBtn);
         this._actions.forEach(button => footer.add_child(button));
 
