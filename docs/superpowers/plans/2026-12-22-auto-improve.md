@@ -14,9 +14,9 @@
   Test: `zbarimg` reads the code from a screenshot of the dialog; no source file starts a program.
 - [x] **2. Own LAN address.** `lanAddress.js`: `parseDefaultRoutes(text) -> [{name, gateway, metric}]`,
   `findLanAddress() -> Promise<string|null>`. Test: route tables with Wi-Fi, cable, Docker, a VPN, and none.
-- [ ] **3. Listen on one address only** (`Soup.Server.listen`). Test: `127.0.0.1` refuses.
-- [ ] **4. Refuse large uploads early** (413 above 1 MB, with and without a length). Test: both, and the clipboard is unchanged.
-- [ ] **5. Security headers** (`no-store`, CSP with a nonce). Test: headers present, nonce matches script and style.
+- [x] **3. Listen on one address only** (`Soup.Server.listen`). Test: `127.0.0.1` refuses.
+- [x] **4. Refuse large uploads early** (413 above 1 MB, with and without a length). Test: both, and the clipboard is unchanged.
+- [x] **5. Security headers** (`no-store`, CSP with a nonce). Test: headers present, nonce matches script and style.
 - [ ] **6. One save per copy, history files private (600).** Test: count writes for a copy into a full history; check modes.
 - [ ] **7. The dialog shows received text**, also in private mode. Test: label text after a POST.
 

@@ -16,6 +16,8 @@ import { qrcodegen } from './lib/qrcodegen.js';
 // Default port for the text server (using unique high port to avoid conflicts)
 const DEFAULT_PORT = 47531;
 
+const MAX_UPLOAD_SIZE = 1024 * 1024;
+
 /* GLib's own random functions are not meant for secrets */
 function readRandomBytes(count) {
     return new Promise((resolve, reject) => {
@@ -52,6 +54,7 @@ export class TextServer {
     #onTextReceived = null;
     #receiveOnly = false;
     #token = '';
+    #nonce = '';
 
     /**
      * Start serving the given text
@@ -61,7 +64,8 @@ export class TextServer {
      * @returns {Promise<string|null>} - URL to access the text, or null on failure
      */
     async start(text, onTextReceived = null, receiveOnly = false) {
-        const [token, address] = await Promise.all([this.#createToken(), findLanAddress()]);
+        const [token, nonce, address] = await Promise.all([
+            this.#createToken(), this.#createToken(), findLanAddress()]);
         if (!address) {
             console.warn('Not connected to a network that a phone could be on');
             return null;
@@ -74,37 +78,20 @@ export class TextServer {
         this.#onTextReceived = onTextReceived;
         this.#receiveOnly = receiveOnly;
         this.#token = token;
+        this.#nonce = nonce;
         this.#server = new Soup.Server();
 
-        // Add handler for root path (GET - show page)
-        this.#server.add_handler('/', (server, msg, path, query) => {
-            // Only whoever has the full address (from the QR code) may read or send text
-            if (path !== `/${this.#token}`) {
-                msg.set_status(404, null);
-                return;
-            }
-
-            const method = msg.get_method();
-
-            if (method === 'POST') {
-                // The page has nothing to send with while sharing, so this is someone else
-                if (!this.#receiveOnly) {
-                    msg.set_status(405, null);
-                    return;
-                }
-                // Handle POST - receive text from phone
-                this.#handlePost(msg);
-                return;
-            }
-
-            // GET - serve the HTML page
-            this.#serveHtmlPage(msg);
+        // Early handlers run before the body arrives. Once one has set a status, the normal one is skipped.
+        this.#server.add_early_handler(null, (_server, msg, path) => this.#checkRequest(msg, path));
+        this.#server.add_handler(null, (_server, msg) => {
+            if (msg.get_method() === 'POST') this.#handlePost(msg);
+            else this.#serveHtmlPage(msg);
         });
 
         // Try to find an available port
         for (let port = DEFAULT_PORT; port < DEFAULT_PORT + 20; port++) {
             try {
-                this.#server.listen_all(port, Soup.ServerListenOptions.IPV4_ONLY);
+                this.#server.listen(Gio.InetSocketAddress.new_from_string(address, port), 0);
                 this.#port = port;
                 break;
             } catch (e) {
@@ -119,6 +106,31 @@ export class TextServer {
         return `http://${address}:${this.#port}/${this.#token}`;
     }
 
+    #checkRequest(msg, path) {
+        const refuse = status => {
+            msg.get_request_body().set_accumulate(false);
+            msg.set_status(status, null);
+        };
+
+        // Only whoever has the full address (from the QR code) may read or send text
+        if (path !== `/${this.#token}`) return refuse(404);
+
+        // While sharing, the page has nothing to send with, so a POST would come from someone else
+        const method = msg.get_method();
+        if (method !== 'GET' && !(method === 'POST' && this.#receiveOnly)) return refuse(405);
+
+        if (msg.get_request_headers().get_content_length() > MAX_UPLOAD_SIZE) return refuse(413);
+
+        // The length may be missing, so count as well
+        let received = 0;
+        msg.connect('got-chunk', (_msg, chunk) => {
+            received += chunk.get_size();
+            if (received <= MAX_UPLOAD_SIZE) return;
+            msg.get_request_body().set_accumulate(false);
+            msg.get_socket()?.close();
+        });
+    }
+
     // Short and without look-alike characters, because the address can be typed by hand
     async #createToken() {
         const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';
@@ -127,38 +139,24 @@ export class TextServer {
     }
 
     #handlePost(msg) {
+        const text = this.#parseForm(new TextDecoder().decode(msg.get_request_body().flatten().get_data()));
+        if (!text) {
+            msg.set_status(400, null);
+            return;
+        }
+
+        this.#onTextReceived?.(text);
+        msg.set_status(204, null);
+    }
+
+    /* The "text" field of a form. URLSearchParams does not exist in GJS. */
+    #parseForm(form) {
+        const field = form.split('&').find(pair => pair.startsWith('text='));
         try {
-            const body = msg.get_request_body();
-            const bytes = body.flatten().get_data();
-            const text = new TextDecoder().decode(bytes);
-
-            // Parse URL-encoded form data manually (URLSearchParams not available in GJS)
-            let receivedText = '';
-            const pairs = text.split('&');
-            for (const pair of pairs) {
-                const [key, value] = pair.split('=');
-                if (key === 'text' && value) {
-                    receivedText = decodeURIComponent(value.replace(/\+/g, ' '));
-                    break;
-                }
-            }
-
-            if (!receivedText) {
-                msg.set_status(400, null);
-                return;
-            }
-
-            this.#onTextReceived?.(receivedText);
-
-            // Send success response
-            const response = JSON.stringify({ success: true, message: 'Text received!' });
-            msg.set_status(200, null);
-            msg.get_response_headers().append('Content-Type', 'application/json');
-            msg.get_response_body().append(response);
-        } catch (e) {
-            console.error('Error handling POST:', e);
-            msg.set_status(500, null);
-            msg.get_response_body().append(JSON.stringify({ success: false, error: e.message }));
+            return decodeURIComponent((field ?? '').slice('text='.length).replace(/\+/g, ' '));
+        }
+        catch {
+            return ''; // Not correctly encoded
         }
     }
 
@@ -167,13 +165,17 @@ export class TextServer {
         const subtitleStr = _('Share clipboard between devices');
         const fromLaptopStr = _('From Laptop');
         const toLaptopStr = _('Send to Laptop');
-        const copyTextStr = _('Copy Text');
-        const copiedStr = _('Copied!');
-        const sentStr = _('Sent!');
-        const sendingStr = _('Sending...');
         const typeHereStr = _('Type or paste text here...');
-        const sendBtnStr = _('Send to Laptop');
         const hintStr = _('Connected to same WiFi network');
+        const strings = {
+            copy: _('Copy Text'),
+            copied: _('Copied!'),
+            send: _('Send to Laptop'),
+            sending: _('Sending...'),
+            sent: _('Sent!'),
+            tooLong: _('The text is too long'),
+            failed: _('Sending failed. Is the QR code still shown on your computer?')
+        };
 
         // Show "From Laptop" card only if we have text AND not in receive-only mode
         const showFromLaptop = !this.#receiveOnly && this.#text && this.#text.length > 0;
@@ -184,7 +186,7 @@ export class TextServer {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${titleStr}</title>
-    <style>
+    <style nonce="${this.#nonce}">
         :root {
             --bg: #f5f5f7;
             --card-bg: #ffffff;
@@ -273,7 +275,7 @@ export class TextServer {
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                 </svg>
-                ${copyTextStr}
+                ${strings.copy}
             </button>
         </div>
     </div>
@@ -292,7 +294,7 @@ export class TextServer {
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                 </svg>
-                ${sendBtnStr}
+                ${strings.send}
             </button>
         </div>
     </div>
@@ -300,7 +302,8 @@ export class TextServer {
     
     <p class="hint">✓ ${hintStr}</p>
     
-    <script>
+    <script nonce="${this.#nonce}">
+        const strings = ${JSON.stringify(strings).replace(/</g, '\\u003c')};
         const copyBtn = document.getElementById('copyBtn');
         const sendBtn = document.getElementById('sendBtn');
         const laptopText = document.getElementById('laptopText');
@@ -322,10 +325,10 @@ export class TextServer {
                     await navigator.clipboard.writeText(laptopText.value);
                 } catch { copied = document.execCommand('copy'); }
                 if (!copied) return; // The text stays selected, to copy it by hand
-                copyBtn.innerHTML = icons.check + ' ${copiedStr}';
+                copyBtn.innerHTML = icons.check + ' ' + strings.copied;
                 copyBtn.classList.add('success');
                 setTimeout(() => {
-                    copyBtn.innerHTML = icons.copy + ' ${copyTextStr}';
+                    copyBtn.innerHTML = icons.copy + ' ' + strings.copy;
                     copyBtn.classList.remove('success');
                 }, 2000);
             });
@@ -346,7 +349,7 @@ export class TextServer {
                 if (!text) return;
                 
                 sendBtn.disabled = true;
-                sendBtn.innerHTML = icons.send + ' ${sendingStr}';
+                sendBtn.innerHTML = icons.send + ' ' + strings.sending;
                 status.className = 'status';
                 status.textContent = '';
                 
@@ -356,25 +359,22 @@ export class TextServer {
                         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                         body: 'text=' + encodeURIComponent(text)
                     });
-                    const result = await response.json();
-                    if (result.success) {
-                        status.className = 'status success';
-                        status.textContent = '${sentStr}';
-                        sendBtn.innerHTML = icons.check + ' ${sentStr}';
-                        sendBtn.classList.add('success');
-                        phoneText.value = '';
-                        setTimeout(() => {
-                            sendBtn.innerHTML = icons.send + ' ${sendBtnStr}';
-                            sendBtn.classList.remove('success');
-                            sendBtn.disabled = false;
-                        }, 2000);
-                    } else {
-                        throw new Error(result.error || 'Failed');
-                    }
+                    if (!response.ok) throw new Error(response.status === 413 ? strings.tooLong : strings.failed);
+
+                    status.className = 'status success';
+                    status.textContent = strings.sent;
+                    sendBtn.innerHTML = icons.check + ' ' + strings.sent;
+                    sendBtn.classList.add('success');
+                    phoneText.value = '';
+                    setTimeout(() => {
+                        sendBtn.innerHTML = icons.send + ' ' + strings.send;
+                        sendBtn.classList.remove('success');
+                        sendBtn.disabled = false;
+                    }, 2000);
                 } catch (e) {
                     status.className = 'status error';
-                    status.textContent = 'Error: ' + e.message;
-                    sendBtn.innerHTML = icons.send + ' ${sendBtnStr}';
+                    status.textContent = e instanceof TypeError ? strings.failed : e.message; // TypeError: no answer
+                    sendBtn.innerHTML = icons.send + ' ' + strings.send;
                     sendBtn.disabled = false;
                 }
             });
@@ -392,7 +392,12 @@ export class TextServer {
 </html>`;
 
         msg.set_status(200, null);
-        msg.get_response_headers().append('Content-Type', 'text/html; charset=utf-8');
+        const headers = msg.get_response_headers();
+        headers.append('Content-Type', 'text/html; charset=utf-8');
+        headers.append('Cache-Control', 'no-store');
+        headers.append('Referrer-Policy', 'no-referrer');
+        headers.append('Content-Security-Policy', "default-src 'none'; connect-src 'self'; base-uri 'none'; " +
+            `form-action 'none'; script-src 'nonce-${this.#nonce}'; style-src 'nonce-${this.#nonce}'`);
         msg.get_response_body().append(html);
     }
 

@@ -1,5 +1,5 @@
 """End-to-end tests: every test drives the installed extension in a real GNOME Shell."""
-import glob, html, json, os, re, shutil, struct, subprocess, sys, time, unittest, zlib
+import glob, html, json, os, re, shutil, socket, struct, subprocess, sys, time, unittest, zlib
 import urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -984,7 +984,9 @@ class Sharing(Base):
         shell.js('T.ind._openClipboardSync(); 0')
         url = self.scan()
         text = 'from phone: ਸਤ 50% + more & more = ok'
-        self.assertEqual(http(url, {'text': text})[0], 200)
+        with open(f'{OUTPUT}/page-receive.html', 'w') as f:
+            f.write(http(url)[1])
+        self.assertEqual(http(url, {'text': text})[0], 204)
         wait(lambda: self.clipboard() == text, 'text on the clipboard')
 
     def test_text_is_only_accepted_when_receiving(self):
@@ -996,6 +998,62 @@ class Sharing(Base):
         wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
         shell.js('T.ind._openClipboardSync(); 0')
         self.assertEqual(http(self.scan(), {'other': 'x'})[0], 400)
+
+    def test_only_reachable_at_the_shown_address(self):
+        url = urllib.parse.urlsplit(self.share('x'))
+        self.assertTrue(server_up(url.geturl()))
+        self.assertFalse(server_up(f'http://127.0.0.1:{url.port}{url.path}'))
+
+    def upload(self, url, headers, chunks):
+        """Send a request piece by piece. Returns the status, or None if the connection was closed."""
+        address = urllib.parse.urlsplit(url)
+        with socket.create_connection((address.hostname, address.port), timeout=5) as connection:
+            head = [f'POST {address.path} HTTP/1.1', f'Host: {address.netloc}', 'Connection: close', *headers]
+            try:
+                connection.sendall('\r\n'.join([*head, '', '']).encode())
+                for chunk in chunks:
+                    connection.sendall(chunk)
+                answer = connection.recv(100).decode()
+                return int(answer.split()[1]) if answer else None
+            except (BrokenPipeError, ConnectionResetError):
+                return None
+
+    def test_large_uploads_are_refused(self):
+        shell.js('T.ind._openClipboardSync(); 0')
+        url = self.scan()
+        self.copy('before')
+        megabyte = b'text=' + b'x' * (1024 * 1024 - 5)
+        status = self.upload(url, [f'Content-Length: {20 * len(megabyte)}'], [megabyte] * 20)
+        self.assertIn(status, (413, None))
+        chunk = f'{len(megabyte):x}\r\n'.encode() + megabyte + b'\r\n'
+        status = self.upload(url, ['Transfer-Encoding: chunked'], [chunk] * 20 + [b'0\r\n\r\n'])
+        self.assertIn(status, (413, None))
+        time.sleep(0.3)
+        self.assertEqual(self.clipboard(), 'before')
+        # Still works afterwards, for a text just below the limit
+        text = 'y' * 1000000
+        self.assertEqual(http(url, {'text': text})[0], 204)
+        wait(lambda: self.clipboard() == text, 'text on the clipboard')
+
+    def test_other_requests_are_refused(self):
+        url = self.share('x')
+        for method in ('PUT', 'DELETE', 'OPTIONS'):
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                urllib.request.urlopen(urllib.request.Request(url, method=method), timeout=3)
+            self.assertEqual(caught.exception.code, 405, method)
+
+    def test_page_is_not_stored_and_runs_only_its_own_code(self):
+        with urllib.request.urlopen(self.share('x'), timeout=3) as response:
+            headers, page = response.headers, response.read().decode()
+        with open(f'{OUTPUT}/page.html', 'w') as f:
+            f.write(page)
+        self.assertEqual(headers['Cache-Control'], 'no-store')
+        self.assertEqual(headers['Referrer-Policy'], 'no-referrer')
+        policy = headers['Content-Security-Policy']
+        self.assertIn("default-src 'none'", policy)
+        nonces = re.findall(r"'nonce-(\w{10,})'", policy)
+        self.assertEqual(len(nonces), 2)
+        self.assertEqual(re.findall(r'<(?:script|style)([^>]*)>', page), [f' nonce="{nonces[0]}"'] * 2)
 
     def test_close_button_stops_the_server(self):
         url = self.share('x')
