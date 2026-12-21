@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: unnamed project\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:30+0530\n"
+"POT-Creation-Date: 2026-12-22 03:46+0530\n"
 "PO-Revision-Date: 2025-09-21 16:43+0300\n"
 "Last-Translator: bywkgexmkiltxh <ascdasvcfasx@outlook.com>\n"
 "Language-Team: Turkish <dev@pardus.org.tr>\n"
@@ -32,7 +32,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: clipCard.js:28 extension.js:305
+#: clipCard.js:28 extension.js:306
 msgid "Code"
 msgstr ""
 
@@ -79,130 +79,138 @@ msgstr ""
 msgid "Unpin"
 msgstr ""
 
-#: confirmDialog.js:124
+#: confirmDialog.js:143
 msgid "QR Code (URL)"
 msgstr ""
 
-#: confirmDialog.js:137
+#: confirmDialog.js:147
 msgid "Scan QR or type URL on same WiFi network"
 msgstr ""
 
-#: confirmDialog.js:141
+#: confirmDialog.js:150
 msgid "Close"
 msgstr ""
 
-#: extension.js:129
-msgid "Text will be here"
-msgstr "Metin burada olacak"
-
-#: extension.js:259
-msgid "Type here to search..."
-msgstr "Aramak için buraya yaz..."
-
-#: extension.js:277
-msgid "Not recording"
-msgstr ""
-
-#: extension.js:280
-msgid "What you copy is not being saved"
-msgstr ""
-
-#: extension.js:289 prefs.js:304
-msgid "Private mode"
-msgstr "Gizli kip"
-
-#: extension.js:301
-msgid "All"
-msgstr ""
-
-#: extension.js:302
-msgid "Pinned"
-msgstr ""
-
-#: extension.js:303
-msgid "Links"
-msgstr ""
-
-#: extension.js:304
-msgid "Images"
-msgstr ""
-
-#: extension.js:358
-msgid "Receive Text"
-msgstr ""
-
-#: extension.js:361 prefs.js:303
-msgid "Clear history"
-msgstr "Geçmişi temizle"
-
-#: extension.js:372
-msgid "Restart timer"
-msgstr ""
-
-#: extension.js:377
-msgid "Settings"
-msgstr "Ayarlar"
-
-#: extension.js:409
-msgid "Nothing found"
-msgstr ""
-
-#: extension.js:409
-msgid "Clipboard is empty"
-msgstr "Pano boş"
-
-#: extension.js:537
-msgid "Cannot connect to a phone. Are you connected to a network?"
-msgstr ""
-
-#: extension.js:553
+#: confirmDialog.js:157
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:557
+#: confirmDialog.js:175 extension.js:756
+msgid "Copied to clipboard"
+msgstr "Panoya kopyalandı"
+
+#: confirmDialog.js:179
+msgid "Receive another"
+msgstr ""
+
+#: confirmDialog.js:185
+msgid "Done"
+msgstr ""
+
+#: extension.js:130
+msgid "Text will be here"
+msgstr "Metin burada olacak"
+
+#: extension.js:260
+msgid "Type here to search..."
+msgstr "Aramak için buraya yaz..."
+
+#: extension.js:278
+msgid "Not recording"
+msgstr ""
+
+#: extension.js:281
+msgid "What you copy is not being saved"
+msgstr ""
+
+#: extension.js:290 prefs.js:304
+msgid "Private mode"
+msgstr "Gizli kip"
+
+#: extension.js:302
+msgid "All"
+msgstr ""
+
+#: extension.js:303
+msgid "Pinned"
+msgstr ""
+
+#: extension.js:304
+msgid "Links"
+msgstr ""
+
+#: extension.js:305
+msgid "Images"
+msgstr ""
+
+#: extension.js:359
+msgid "Receive Text"
+msgstr ""
+
+#: extension.js:362 prefs.js:303
+msgid "Clear history"
+msgstr "Geçmişi temizle"
+
+#: extension.js:373
+msgid "Restart timer"
+msgstr ""
+
+#: extension.js:378
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: extension.js:410
+msgid "Nothing found"
+msgstr ""
+
+#: extension.js:410
+msgid "Clipboard is empty"
+msgstr "Pano boş"
+
+#: extension.js:539
+msgid "Cannot connect to a phone. Are you connected to a network?"
+msgstr ""
+
+#: extension.js:559
 msgid "Clear all?"
 msgstr "Hepsi temizlensin mi?"
 
-#: extension.js:558
+#: extension.js:560
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Tüm pano öğelerini silmek istediğinizden emin misiniz?"
 
-#: extension.js:559
+#: extension.js:561
 msgid "This operation cannot be undone."
 msgstr "Bu işlem geri alınamaz."
 
-#: extension.js:561
+#: extension.js:563
 msgid "Clear"
 msgstr "Temizle"
 
-#: extension.js:561 extension.js:774
+#: extension.js:563 extension.js:757
 msgid "Cancel"
 msgstr "İptal"
 
-#: extension.js:576
+#: extension.js:578
 msgid "Clipboard history cleared"
 msgstr "Pano geçmişi temizlendi"
 
-#: extension.js:579
+#: extension.js:581
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Pano geçmişi temizlendi"
 
-#: extension.js:672
+#: extension.js:655
 msgid "The storage folder cannot be used"
 msgstr ""
 
-#: extension.js:704
+#: extension.js:687
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 
-#: extension.js:707
+#: extension.js:690
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
-
-#: extension.js:773
-msgid "Copied to clipboard"
-msgstr "Panoya kopyalandı"
 
 #: prefs.js:83
 msgid "What to show in top bar"
@@ -469,57 +477,57 @@ msgstr "Devre Dışı"
 msgid "Enter shortcut"
 msgstr "Kısayol gir"
 
-#: qrcode.js:164
+#: qrcode.js:181
 #, fuzzy
 msgid "Clipboard Indicator Plus"
 msgstr "Pano geçmişi temizlendi"
 
-#: qrcode.js:165
+#: qrcode.js:182
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:166
+#: qrcode.js:183
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:167 qrcode.js:173
+#: qrcode.js:184 qrcode.js:190
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:168
+#: qrcode.js:185
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Aramak için buraya yaz..."
 
-#: qrcode.js:169
+#: qrcode.js:186
 msgid "Connected to same WiFi network"
 msgstr ""
 
-#: qrcode.js:171
+#: qrcode.js:188
 msgid "Copy Text"
 msgstr ""
 
-#: qrcode.js:172
+#: qrcode.js:189
 msgid "Copied!"
 msgstr ""
 
-#: qrcode.js:174
+#: qrcode.js:191
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:175
+#: qrcode.js:192
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:176
+#: qrcode.js:193
 msgid "The text is too long"
 msgstr ""
 
-#: qrcode.js:177
+#: qrcode.js:194
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr ""
 
-#: qrcode.js:449
+#: qrcode.js:467
 msgid "QR code"
 msgstr ""
 

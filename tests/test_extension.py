@@ -1099,6 +1099,48 @@ class Sharing(Base):
         shell.js('T.ind._openClipboardSync(); 0')
         self.assertEqual(http(self.scan(), {'other': 'x'})[0], 400)
 
+    def dialog_text(self):
+        return shell.js('(() => { const all = a => a.get_children().flatMap(c => c.mapped ? [c, ...all(c)] : []);'
+                        'return all(T.dialogs()[0]).map(a => a.text ?? a.label ?? "").filter(t => t).join("\\n"); })()')
+
+    def test_dialog_shows_what_the_phone_sent_even_in_private_mode(self):
+        shell.js('T.ind.togglePrivateMode(); T.ind._openClipboardSync(); 0')
+        url = self.scan()
+        self.assertEqual(http(url, {'text': 'rm -rf <b>x</b>\nsecond line'})[0], 204)
+        wait(lambda: 'rm -rf <b>x</b>\nsecond line' in self.dialog_text(), 'received text in the dialog')
+        self.assertNotIn(url, self.dialog_text())
+        time.sleep(0.3)
+        shell.screenshot('received')
+        self.assertEqual(self.history(), [])
+
+    def test_one_text_at_a_time(self):
+        shell.js('T.ind._openClipboardSync(); 0')
+        url = self.scan()
+        self.assertEqual(http(url, {'text': 'first'})[0], 204)
+        self.assertEqual(http(url, {'text': 'planted'})[0], 409)
+        time.sleep(0.3)
+        self.assertEqual(self.clipboard(), 'first')
+        self.press('Receive another')
+        self.assertEqual(self.scan(), url)
+        self.assertEqual(http(url, {'text': 'second'})[0], 204)
+        wait(lambda: self.clipboard() == 'second', 'second text')
+        self.press('Done')
+        wait(lambda: not server_up(url), 'server to stop', 3)
+
+    def test_long_received_text_fits_on_the_screen(self):
+        shell.js('T.ind._openClipboardSync(); 0')
+        url = self.scan()
+        self.assertEqual(http(url, {'text': 'word ' * 20000 + 'a\n' * 5000})[0], 204)
+        wait(lambda: 'word' in self.dialog_text(), 'received text in the dialog')
+        time.sleep(0.3)
+        width, height = shell.js('(() => { const [w, h] = T.dialogs()[0].dialogLayout._dialog.get_transformed_size(); return [w, h]; })()')
+        self.assertLess(width, 700)
+        self.assertLess(height, 600)
+
+    def test_first_line_break_is_shared(self):
+        # Browsers drop a line break right after <textarea>
+        self.assertIn('>\n\nindented</textarea>', http(self.share('\nindented'))[1])
+
     def test_only_reachable_at_the_shown_address(self):
         url = urllib.parse.urlsplit(self.share('x'))
         self.assertTrue(server_up(url.geturl()))

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-shell-extension-clipboard-indicator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:30+0530\n"
+"POT-Creation-Date: 2026-12-22 03:46+0530\n"
 "PO-Revision-Date: 2018-03-10 09:43-0600\n"
 "Last-Translator: Adolfo Jayme Barrientos <fitojb@ubuntu.com>\n"
 "Language-Team: \n"
@@ -30,7 +30,7 @@ msgstr "Enlace"
 msgid "Image"
 msgstr "Imagen"
 
-#: clipCard.js:28 extension.js:305
+#: clipCard.js:28 extension.js:306
 msgid "Code"
 msgstr "Código"
 
@@ -77,134 +77,142 @@ msgstr "Eliminar"
 msgid "Unpin"
 msgstr "Desfijar"
 
-#: confirmDialog.js:124
+#: confirmDialog.js:143
 msgid "QR Code (URL)"
 msgstr "Código QR (URL)"
 
-#: confirmDialog.js:137
+#: confirmDialog.js:147
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "Escanear QR o escribir URL en la misma red WiFi"
 
-#: confirmDialog.js:141
+#: confirmDialog.js:150
 msgid "Close"
 msgstr "Cerrar"
 
-#: extension.js:129
-msgid "Text will be here"
-msgstr "El texto aparecerá aquí"
-
-#: extension.js:259
-msgid "Type here to search..."
-msgstr "Escriba aquí para buscar..."
-
-#: extension.js:277
-msgid "Not recording"
-msgstr "Sin registrar"
-
-#: extension.js:280
-msgid "What you copy is not being saved"
-msgstr "Lo que copia no se está guardando"
-
-#: extension.js:289 prefs.js:304
-msgid "Private mode"
-msgstr "Modo privado"
-
-#: extension.js:301
-msgid "All"
-msgstr "Todo"
-
-#: extension.js:302
-msgid "Pinned"
-msgstr "Fijados"
-
-#: extension.js:303
-msgid "Links"
-msgstr "Enlaces"
-
-#: extension.js:304
-msgid "Images"
-msgstr "Imágenes"
-
-#: extension.js:358
-msgid "Receive Text"
-msgstr "Recibir texto"
-
-#: extension.js:361 prefs.js:303
-msgid "Clear history"
-msgstr "Vaciar historial"
-
-#: extension.js:372
-msgid "Restart timer"
-msgstr "Reiniciar temporizador"
-
-#: extension.js:377
-msgid "Settings"
-msgstr "Configuración"
-
-#: extension.js:409
-msgid "Nothing found"
-msgstr "No se encontró nada"
-
-#: extension.js:409
-msgid "Clipboard is empty"
-msgstr "El portapapeles está vacío"
-
-#: extension.js:537
-msgid "Cannot connect to a phone. Are you connected to a network?"
-msgstr "No se puede conectar con un teléfono. ¿Está conectado a una red?"
-
-#: extension.js:553
+#: confirmDialog.js:157
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:557
+#: confirmDialog.js:175 extension.js:756
+msgid "Copied to clipboard"
+msgstr "Copiado en el portapapeles"
+
+#: confirmDialog.js:179
+msgid "Receive another"
+msgstr "Recibir otro"
+
+#: confirmDialog.js:185
+msgid "Done"
+msgstr "Hecho"
+
+#: extension.js:130
+msgid "Text will be here"
+msgstr "El texto aparecerá aquí"
+
+#: extension.js:260
+msgid "Type here to search..."
+msgstr "Escriba aquí para buscar..."
+
+#: extension.js:278
+msgid "Not recording"
+msgstr "Sin registrar"
+
+#: extension.js:281
+msgid "What you copy is not being saved"
+msgstr "Lo que copia no se está guardando"
+
+#: extension.js:290 prefs.js:304
+msgid "Private mode"
+msgstr "Modo privado"
+
+#: extension.js:302
+msgid "All"
+msgstr "Todo"
+
+#: extension.js:303
+msgid "Pinned"
+msgstr "Fijados"
+
+#: extension.js:304
+msgid "Links"
+msgstr "Enlaces"
+
+#: extension.js:305
+msgid "Images"
+msgstr "Imágenes"
+
+#: extension.js:359
+msgid "Receive Text"
+msgstr "Recibir texto"
+
+#: extension.js:362 prefs.js:303
+msgid "Clear history"
+msgstr "Vaciar historial"
+
+#: extension.js:373
+msgid "Restart timer"
+msgstr "Reiniciar temporizador"
+
+#: extension.js:378
+msgid "Settings"
+msgstr "Configuración"
+
+#: extension.js:410
+msgid "Nothing found"
+msgstr "No se encontró nada"
+
+#: extension.js:410
+msgid "Clipboard is empty"
+msgstr "El portapapeles está vacío"
+
+#: extension.js:539
+msgid "Cannot connect to a phone. Are you connected to a network?"
+msgstr "No se puede conectar con un teléfono. ¿Está conectado a una red?"
+
+#: extension.js:559
 msgid "Clear all?"
 msgstr "¿Borrar todo?"
 
-#: extension.js:558
+#: extension.js:560
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "¿Está seguro de que quiere borrar todos los ítems del portapapeles?"
 
-#: extension.js:559
+#: extension.js:561
 msgid "This operation cannot be undone."
 msgstr "Esta operación no puede ser deshecha"
 
-#: extension.js:561
+#: extension.js:563
 msgid "Clear"
 msgstr "Borrar"
 
-#: extension.js:561 extension.js:774
+#: extension.js:563 extension.js:757
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: extension.js:576
+#: extension.js:578
 msgid "Clipboard history cleared"
 msgstr "Historial del portapapeles vaciado"
 
-#: extension.js:579
+#: extension.js:581
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Historial del portapapeles vaciado"
 
-#: extension.js:672
+#: extension.js:655
 msgid "The storage folder cannot be used"
 msgstr "No se puede usar la carpeta de almacenamiento"
 
-#: extension.js:704
+#: extension.js:687
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 "No se puede abrir el archivo del historial. Los elementos nuevos no se "
 "guardarán."
 
-#: extension.js:707
+#: extension.js:690
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
 "El archivo del historial estaba dañado. Hay una copia en la carpeta de "
 "almacenamiento."
-
-#: extension.js:773
-msgid "Copied to clipboard"
-msgstr "Copiado en el portapapeles"
 
 #: prefs.js:83
 msgid "What to show in top bar"
@@ -479,58 +487,58 @@ msgstr "Deshabilitado"
 msgid "Enter shortcut"
 msgstr "Introduce atajo de teclado"
 
-#: qrcode.js:164
+#: qrcode.js:181
 #, fuzzy
 msgid "Clipboard Indicator Plus"
 msgstr "Clipboard Indicator Plus"
 
-#: qrcode.js:165
+#: qrcode.js:182
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:166
+#: qrcode.js:183
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:167 qrcode.js:173
+#: qrcode.js:184 qrcode.js:190
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:168
+#: qrcode.js:185
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Escriba aquí para buscar..."
 
-#: qrcode.js:169
+#: qrcode.js:186
 #, fuzzy
 msgid "Connected to same WiFi network"
 msgstr "Escanear QR o escribir URL en la misma red WiFi"
 
-#: qrcode.js:171
+#: qrcode.js:188
 msgid "Copy Text"
 msgstr "Copiar texto"
 
-#: qrcode.js:172
+#: qrcode.js:189
 msgid "Copied!"
 msgstr "¡Copiado!"
 
-#: qrcode.js:174
+#: qrcode.js:191
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:175
+#: qrcode.js:192
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:176
+#: qrcode.js:193
 msgid "The text is too long"
 msgstr "El texto es demasiado largo"
 
-#: qrcode.js:177
+#: qrcode.js:194
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr "Error al enviar. ¿Sigue mostrándose el código QR en el ordenador?"
 
-#: qrcode.js:449
+#: qrcode.js:467
 msgid "QR code"
 msgstr "Código QR"
 

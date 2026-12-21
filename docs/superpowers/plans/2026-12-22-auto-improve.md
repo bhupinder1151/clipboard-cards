@@ -18,7 +18,7 @@
 - [x] **4. Refuse large uploads early** (413 above 1 MB, with and without a length). Test: both, and the clipboard is unchanged.
 - [x] **5. Security headers** (`no-store`, CSP with a nonce). Test: headers present, nonce matches script and style.
 - [x] **6. One save per copy, history files private (600).** Test: count writes for a copy into a full history; check modes.
-- [ ] **7. The dialog shows received text**, also in private mode. Test: label text after a POST.
+- [x] **7. The dialog shows received text**, also in private mode. Test: label text after a POST.
 
 ## Review focus
 - No network at all: a clear message, no crash. - Dialog closed while the address is being looked up.

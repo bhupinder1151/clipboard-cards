@@ -5,10 +5,13 @@
 import St from 'gi://St';
 import GObject from 'gi://GObject';
 import Clutter from 'gi://Clutter';
+import Pango from 'gi://Pango';
 import { VERTICAL } from './compat.js';
 import { createQRCode } from './qrcode.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+
+const MAX_SHOWN_LENGTH = 5000;
 
 export class DialogManager {
   #openDialog;
@@ -35,6 +38,10 @@ export class DialogManager {
 
 export class QRDialogManager {
   #openDialog;
+
+  showReceived(text) {
+    this.#openDialog?.showReceived(text);
+  }
 
   open(url, textServer) {
     if (this.#openDialog) return;
@@ -110,41 +117,73 @@ const QRDialog = GObject.registerClass(
   class QRDialog extends ModalDialog.ModalDialog {
     _init(url, textServer) {
       super._init();
+      this._url = url;
       this._textServer = textServer;
 
       // However the dialog goes away, stop sharing
       this.connect('destroy', () => this._textServer.stop());
 
-      const box = new St.BoxLayout({ ...VERTICAL, style: 'spacing: 12px;' });
-      this.contentLayout.add_child(box);
+      this._box = new St.BoxLayout({ ...VERTICAL, style: 'spacing: 12px;' });
+      this.contentLayout.add_child(this._box);
+      this._showCode();
+    }
 
-      box.add_child(new St.Label({
-        style: 'font-weight: bold; font-size: 14px;',
-        x_align: Clutter.ActorAlign.CENTER,
-        text: _('QR Code (URL)')
-      }));
-      box.add_child(createQRCode(url, 220));
+    _addLabel(text, style) {
+      const label = new St.Label({ text, style, x_align: Clutter.ActorAlign.CENTER });
+      this._box.add_child(label);
+    }
 
+    _finish() {
+      this.close();
+      this.onFinish();
+    }
+
+    _showCode() {
+      this._box.destroy_all_children();
+      this._addLabel(_('QR Code (URL)'), 'font-weight: bold; font-size: 14px;');
+      this._box.add_child(createQRCode(this._url, 220));
       // For typing it by hand
-      box.add_child(new St.Label({
-        style: 'font-size: 12px; color: #00d4ff; font-family: monospace;',
-        x_align: Clutter.ActorAlign.CENTER,
-        text: url
-      }));
-      box.add_child(new St.Label({
-        style: 'font-size: 10px; color: #888;',
-        x_align: Clutter.ActorAlign.CENTER,
-        text: _('Scan QR or type URL on same WiFi network')
-      }));
+      this._addLabel(this._url, 'font-size: 12px; color: #00d4ff; font-family: monospace;');
+      this._addLabel(_('Scan QR or type URL on same WiFi network'), 'font-size: 10px; color: #888;');
 
-      this.setButtons([{
-        label: _('Close'),
-        action: () => {
-          this.close();
-          this.onFinish();
+      this.setButtons([
+        { label: _('Close'), action: () => this._finish(), key: Clutter.KEY_Escape }
+      ]);
+    }
+
+    /** Show what the phone sent, so that nobody can put something on the clipboard unseen */
+    showReceived(text) {
+      this._box.destroy_all_children();
+      this._addLabel(_('Text received from phone'), 'font-weight: bold; font-size: 14px;');
+
+      const shown = text.length > MAX_SHOWN_LENGTH ? `${text.slice(0, MAX_SHOWN_LENGTH)}…` : text;
+      const label = new St.Label({ text: shown, style: 'font-family: monospace;', x_expand: true });
+      label.clutter_text.set({
+        line_wrap: true,
+        line_wrap_mode: Pango.WrapMode.WORD_CHAR,
+        ellipsize: Pango.EllipsizeMode.NONE
+      });
+      const content = new St.BoxLayout({ ...VERTICAL, x_expand: true });
+      content.add_child(label);
+      const scrollView = new St.ScrollView({
+        style: 'width: 400px; max-height: 260px;',
+        hscrollbar_policy: St.PolicyType.NEVER,
+        vscrollbar_policy: St.PolicyType.AUTOMATIC
+      });
+      scrollView.add_child(content);
+      this._box.add_child(scrollView);
+      this._addLabel(_('Copied to clipboard'), 'font-size: 12px; color: #888;');
+
+      this.setButtons([
+        {
+          label: _('Receive another'),
+          action: () => {
+            this._textServer.receiveAnother();
+            this._showCode();
+          }
         },
-        key: Clutter.KEY_Escape
-      }]);
+        { label: _('Done'), action: () => this._finish(), key: Clutter.KEY_Escape, default: true }
+      ]);
     }
 
     close(timestamp) {

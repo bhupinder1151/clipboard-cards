@@ -396,13 +396,13 @@ generated files, and a line in the README about AI.
 *Tests:* every card key on every version: Enter, Space, Left/Right, `p`, `v`, Delete, none firing twice.
 *Done:* the suite passes on 46, 49, 50 and 51.
 
-**3. No external programs.** QR library, drawn code, address lookup.
+**3. No external programs (done, but not tried with a real VPN).** QR library, drawn code, address lookup.
 *Files:* `qrcode.js`, `confirmDialog.js`, new `lib/qrcodegen.js`, `lanAddress.js`.
 *Tests:* the code on screen is read by `zbar`; `qrencode` removed from the images; route tables with Docker, a VPN and
 two networks.
 *Done:* no `spawn` in the code; tried once with a real VPN.
 
-**4. A safer server.** One address, early refusal, nonce and headers, one message at a time, with
+**4. A safer server (done).** One address, early refusal, nonce and headers, one message at a time, with
 "Receive another" in the dialog.
 *Tests:* 20 MB with and without a length; wrong token; second message; nothing on other addresses.
 *Done:* all refused, and the shell's memory does not grow.
@@ -416,7 +416,7 @@ menu, timer and shortcuts, each cleaning up after itself. Replace `_destroyed` c
 unused code, reduce logging, add ESLint. No visible change.
 *Done:* the behaviour tests pass with only their helpers changed.
 
-**7. Cheaper, private saving**, still in the old format. Keep decoded text, merge saves, mode 600 (also for
+**7. Cheaper, private saving (done)**, still in the old format. Keep decoded text, merge saves, mode 600 (also for
 files that already exist: images are never rewritten, so change their mode).
 *Tests:* 50 quick copies cause at most two writes; a pin is on disk at once; the last write survives a disable.
 *Done:* one save per copy instead of three.

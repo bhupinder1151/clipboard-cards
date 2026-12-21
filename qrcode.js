@@ -55,6 +55,7 @@ export class TextServer {
     #receiveOnly = false;
     #token = '';
     #nonce = '';
+    #hasReceived = false;
 
     /**
      * Start serving the given text
@@ -79,6 +80,7 @@ export class TextServer {
         this.#receiveOnly = receiveOnly;
         this.#token = token;
         this.#nonce = nonce;
+        this.#hasReceived = false;
         this.#server = new Soup.Server();
 
         // Early handlers run before the body arrives. Once one has set a status, the normal one is skipped.
@@ -119,6 +121,9 @@ export class TextServer {
         const method = msg.get_method();
         if (method !== 'GET' && !(method === 'POST' && this.#receiveOnly)) return refuse(405);
 
+        // One text at a time: the next one waits until the user asks for it
+        if (method === 'POST' && this.#hasReceived) return refuse(409);
+
         if (msg.get_request_headers().get_content_length() > MAX_UPLOAD_SIZE) return refuse(413);
 
         // The length may be missing, so count as well
@@ -138,13 +143,25 @@ export class TextServer {
         return Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
     }
 
+    /** Accept one more text */
+    receiveAnother() {
+        this.#hasReceived = false;
+    }
+
     #handlePost(msg) {
+        // Two uploads may have started at the same time
+        if (this.#hasReceived) {
+            msg.set_status(409, null);
+            return;
+        }
+
         const text = this.#parseForm(new TextDecoder().decode(msg.get_request_body().flatten().get_data()));
         if (!text) {
             msg.set_status(400, null);
             return;
         }
 
+        this.#hasReceived = true;
         this.#onTextReceived?.(text);
         msg.set_status(204, null);
     }
@@ -269,7 +286,8 @@ export class TextServer {
             <span class="card-title">${fromLaptopStr}</span>
             <span class="badge">📥</span>
         </div>
-        <textarea class="textarea" id="laptopText" readonly>${this.#escapeHtml(this.#text)}</textarea>
+        <textarea class="textarea" id="laptopText" readonly>
+${this.#escapeHtml(this.#text)}</textarea>
         <div class="btn-container">
             <button class="btn" id="copyBtn">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">

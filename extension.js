@@ -551,8 +551,8 @@ const ClipboardIndicator = GObject.registerClass({
         const clipboard = St.Clipboard.get_default();
         clipboard.set_text(CLIPBOARD_TYPE, text);
 
-        // Show notification
-        this._showNotification(_('Text received from phone'));
+        // Not a notification: those are off in private mode
+        this.qrDialogManager.showReceived(text);
     }
 
     _confirmRemoveAll() {
