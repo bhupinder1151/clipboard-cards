@@ -242,12 +242,31 @@ const ClipboardIndicator = GObject.registerClass({
         if (PRIVATEMODE) {
             this.hbox.add_style_class_name('private-mode');
         }
-        else if (this.clipItemsRadioGroup.length > 0) {
-            this._selectMenuItem(this.clipItemsRadioGroup.at(-1));
+        else {
+            await this.#findCurrentItem();
+            if (this._destroyed) return;
         }
 
         this.#updateVisibility();
         this.#reportLoadingProblems();
+    }
+
+    /* Continue with what is on the clipboard. This also runs after every screen lock. */
+    async #findCurrentItem() {
+        if (this.extension.clipboard.get_mimetypes(CLIPBOARD_TYPE).length === 0) {
+            // After a login. Bring back the last item.
+            const newest = this.clipItemsRadioGroup.at(-1);
+            if (newest) this._selectMenuItem(newest);
+            return;
+        }
+
+        // Do not replace or record anything else, because it may come from an excluded app
+        const entry = await this.#getClipboardContent();
+        if (this._destroyed) return;
+        const card = entry && this.clipItemsRadioGroup.find(other => other.entry.equals(entry));
+        this._clipboardHasOther = !card;
+        if (card) this._selectMenuItem(card, false);
+        else this.#updateIndicatorContent(null);
     }
 
     /* Search and the private mode toggle. In private mode a notice replaces the search. */

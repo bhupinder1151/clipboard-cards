@@ -591,6 +591,25 @@ class Privacy(Base):
         time.sleep(0.3)
         self.assertEqual(shell.js('T.ind._buttonText.text'), 'public')
 
+    def test_unlocking_the_screen_leaves_the_clipboard_alone(self):
+        # The extension is off while the screen is locked
+        self.copy('old', 'recorded')
+        shell.setting('excluded-apps', "['test.TypingWindow']")
+        self.open_window()
+        self.copy_raw(b'from an excluded app')
+        time.sleep(0.3)
+        shell.reload()
+        time.sleep(0.5)
+        self.assertEqual(self.clipboard(), 'from an excluded app')
+        self.assertEqual(self.history(), ['old', 'recorded'])
+        self.assertIsNone(self.selected())
+
+    def test_current_item_is_still_current_after_unlocking(self):
+        self.copy('older', 'newest', 'older')
+        shell.reload()
+        wait(lambda: self.selected() == 'older', 'older item to be current')
+        self.assertEqual(self.clipboard(), 'older')
+
     def test_app_picked_from_the_list_is_not_recorded(self):
         # The list saves the launcher name, which differs from this window's class name
         shell.setting('excluded-apps', "['my-password-safe']")
@@ -1328,7 +1347,7 @@ class Sharing(Base):
         self.copy('before')
         megabyte = b'text=' + b'x' * (1024 * 1024 - 5)
         status = self.upload(url, [f'Content-Length: {20 * len(megabyte)}'], [megabyte] * 20)
-        self.assertIn(status, (413, None))
+        self.assertEqual(status, 413)  # sent once the whole upload was read and dropped
         chunk = f'{len(megabyte):x}\r\n'.encode() + megabyte + b'\r\n'
         status = self.upload(url, ['Transfer-Encoding: chunked'], [chunk] * 20 + [b'0\r\n\r\n'])
         self.assertIn(status, (413, None))
