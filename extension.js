@@ -14,16 +14,20 @@ import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/
 import { Registry, ClipboardEntry } from './registry.js';
 import { DialogManager, QRDialogManager } from './confirmDialog.js';
 import { PrefsFields } from './constants.js';
+import { ClipCard } from './clipCard.js';
+import { ContentType } from './contentType.js';
 import { Keyboard } from './keyboard.js';
-import { generateQRCode, TextServer } from './qrcode.js';
+import { deleteQRCode, generateQRCode, TextServer } from './qrcode.js';
 
 const CLIPBOARD_TYPE = St.ClipboardType.CLIPBOARD;
 
 const INDICATOR_ICON = 'edit-paste-symbolic';
 
+// The app being pasted into must have read the clipboard before it is restored, even a busy app
+const PASTE_RESTORE_DELAY = 600;
+
 let DELAYED_SELECTION_TIMEOUT = 750;
 let MAX_REGISTRY_LENGTH = 15;
-let MAX_ENTRY_LENGTH = 50;
 let CACHE_ONLY_FAVORITE = false;
 let DELETE_ENABLED = true;
 let MOVE_ITEM_FIRST = false;
@@ -39,8 +43,8 @@ let PASTE_ON_SELECT = false;
 let DISABLE_DOWN_ARROW = false;
 let STRIP_TEXT = false;
 let KEEP_SELECTED_ON_CLEAR = false;
-let PASTE_BUTTON = true;
-let PINNED_ON_BOTTOM = false;
+let PREVIEW_LINES = 2;
+let ALWAYS_SHOW_ACTIONS = false;
 let CACHE_IMAGES = true;
 let EXCLUDED_APPS = [];
 let CLEAR_HISTORY_ON_INTERVAL = false;
@@ -80,6 +84,9 @@ const ClipboardIndicator = GObject.registerClass({
         this._clearDelayedSelectionTimeout();
         this.#clearTimeouts();
         this.dialogManager.destroy();
+        this.qrDialogManager.destroy();
+        this.textServer.stop();
+        this._destroyed = true;
         this.keyboard.destroy();
 
         super.destroy();
@@ -92,12 +99,13 @@ const ClipboardIndicator = GObject.registerClass({
         this.keyboard = new Keyboard();
         this._settingsChangedId = null;
         this._selectionOwnerChangedId = null;
-        this._historyLabel = null;
         this._buttonText = null;
         this._disableDownArrow = null;
 
         this._shortcutsBindingIds = [];
+        this._changingStorage = Promise.resolve();
         this.clipItemsRadioGroup = [];
+        this._filter = 'all';
 
         let hbox = new St.BoxLayout({
             style_class: 'panel-status-menu-box clipboard-indicator-hbox'
@@ -125,19 +133,21 @@ const ClipboardIndicator = GObject.registerClass({
         this._downArrow = PopupMenu.arrowIcon(St.Side.BOTTOM);
         hbox.add_child(this._downArrow);
         this.add_child(hbox);
-        this._createHistoryLabel();
+        // Writes a setting, so do it before listening for setting changes
+        const firstRunSinceBoot = this.registry.isFirstRunSinceBoot();
         this._loadSettings();
 
-        if (CLEAR_ON_BOOT) this.registry.clearCacheFolder();
+        if (CLEAR_ON_BOOT && firstRunSinceBoot) this.registry.clearSavedHistory();
 
         this.dialogManager = new DialogManager();
         this.qrDialogManager = new QRDialogManager();
         this.textServer = new TextServer();
         this._buildMenu().then(() => {
+            if (this._destroyed) return;
             this._updateTopbarLayout();
             this._setupListener();
             this._setupHistoryIntervalClearing();
-        });
+        }).catch(e => console.error(e));
     }
 
     #updateIndicatorContent(entry) {
@@ -157,10 +167,12 @@ const ClipboardIndicator = GObject.registerClass({
                 this._buttonText.set_text('');
                 this._buttonImgPreview.destroy_all_children();
                 this.registry.getEntryAsImage(entry).then(img => {
+                    if (this._destroyed) return;
                     img.add_style_class_name('clipboard-indicator-img-preview');
                     img.y_align = Clutter.ActorAlign.CENTER;
 
                     // icon only renders properly in setTimeout for some arcane reason
+                    if (this._imagePreviewTimeout) clearTimeout(this._imagePreviewTimeout);
                     this._imagePreviewTimeout = setTimeout(() => {
                         this._buttonImgPreview.set_child(img);
                     }, 0);
@@ -170,287 +182,252 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     async _buildMenu() {
-        let that = this;
         const clipHistory = await this._getCache();
-        let lastIdx = clipHistory.length - 1;
-        let clipItemsArr = that.clipItemsRadioGroup;
+        if (this._destroyed) return;
 
-        /* This create the search entry, which is add to a menuItem.
-        The searchEntry is connected to the function for research.
-        The menu itself is connected to some shitty hack in order to
-        grab the focus of the keyboard. */
-        that._entryItem = new PopupMenu.PopupBaseMenuItem({
-            reactive: false,
-            can_focus: false
+        this.menu.box.add_style_class_name('ci-menu');
+        this.menu.box.add_child(this.#createHeader());
+        this.menu.box.add_child(this.#createFilterChips());
+
+        // The cards. The outer section lets the menu keep track of what is in the scroll view.
+        this.historySection = new PopupMenu.PopupMenuSection();
+        this.historySection.box.add_style_class_name('ci-cards');
+        this.historyScrollView = new St.ScrollView({
+            style_class: 'ci-list vfade',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.EXTERNAL
         });
-        that.searchEntry = new St.Entry({
+        this.historyScrollView.add_child(this.historySection.actor);
+        this._listSection = new PopupMenu.PopupMenuSection();
+        this._listSection.actor.add_child(this.historyScrollView);
+        this.menu.addMenuItem(this._listSection);
+
+        this._emptyState = new St.BoxLayout({ style_class: 'ci-empty', vertical: true });
+        this._emptyState.add_child(new St.Icon({
+            icon_name: INDICATOR_ICON,
+            x_align: Clutter.ActorAlign.CENTER
+        }));
+        this._emptyStateLabel = new St.Label({ x_align: Clutter.ActorAlign.CENTER });
+        this._emptyState.add_child(this._emptyStateLabel);
+        this.menu.box.add_child(this._emptyState);
+
+        this.menu.box.add_child(this.#createFooter());
+
+        this.menu.connect('open-state-changed', (self, open) => {
+            if (open) {
+                this.clipItemsRadioGroup.forEach(card => card.updateDetails());
+                this.searchEntry.set_text('');
+                this.#setFilter('all');
+            }
+
+            if (this._setFocusOnOpenTimeout) clearTimeout(this._setFocusOnOpenTimeout);
+            this._setFocusOnOpenTimeout = open ? setTimeout(() => {
+                global.stage.set_key_focus(this.searchEntry.visible ?
+                    this.searchEntry : this.privateModeButton);
+            }, 50) : null;
+        });
+
+        clipHistory.forEach(entry => this._addEntry(entry));
+
+        // Private mode outlives a screen lock, and must not touch the clipboard
+        if (PRIVATEMODE) {
+            this.hbox.add_style_class_name('private-mode');
+        }
+        else if (this.clipItemsRadioGroup.length > 0) {
+            this._selectMenuItem(this.clipItemsRadioGroup.at(-1));
+        }
+
+        this.#updateVisibility();
+        this.#reportLoadingProblems();
+    }
+
+    /* Search and the private mode toggle. In private mode a notice replaces the search. */
+    #createHeader() {
+        const header = new St.BoxLayout({ style_class: 'ci-header' });
+
+        this.searchEntry = new St.Entry({
             name: 'searchEntry',
-            style_class: 'search-entry',
+            style_class: 'ci-search',
             can_focus: true,
             hint_text: _('Type here to search...'),
             track_hover: true,
             x_expand: true,
-            y_expand: true,
             primary_icon: new St.Icon({ icon_name: 'edit-find-symbolic' })
         });
-
-        that.searchEntry.get_clutter_text().connect(
+        this.searchEntry.get_clutter_text().connect(
             'text-changed',
-            that._onSearchTextChanged.bind(that)
+            this._onSearchTextChanged.bind(this)
         );
+        header.add_child(this.searchEntry);
 
-        that._entryItem.add_child(that.searchEntry);
-
-        that.menu.connect('open-state-changed', (self, open) => {
-            this._setFocusOnOpenTimeout = setTimeout(() => {
-                if (open) {
-                    if (this.clipItemsRadioGroup.length > 0) {
-                        that.searchEntry.set_text('');
-                        global.stage.set_key_focus(that.searchEntry);
-                    }
-                    else {
-                        global.stage.set_key_focus(that.privateModeMenuItem);
-                    }
-                }
-            }, 50);
-        });
-
-        // Create menu sections for items
-        // Favorites
-        that.favoritesSection = new PopupMenu.PopupMenuSection();
-
-        that.scrollViewFavoritesMenuSection = new PopupMenu.PopupMenuSection();
-        this.favoritesScrollView = new St.ScrollView({
-            style_class: 'ci-history-menu-section',
-            overlay_scrollbars: true
-        });
-        this.favoritesScrollView.add_child(that.favoritesSection.actor);
-
-        that.scrollViewFavoritesMenuSection.actor.add_child(this.favoritesScrollView);
-        this.favoritesSeparator = new PopupMenu.PopupSeparatorMenuItem();
-
-        // History
-        that.historySection = new PopupMenu.PopupMenuSection();
-
-        that.scrollViewMenuSection = new PopupMenu.PopupMenuSection();
-        this.historyScrollView = new St.ScrollView({
-            style_class: 'ci-main-menu-section ci-history-menu-section',
-            overlay_scrollbars: true
-        });
-        this.historyScrollView.add_child(that.historySection.actor);
-
-        that.scrollViewMenuSection.actor.add_child(this.historyScrollView);
-
-        // Add separator
-        this.historySeparator = new PopupMenu.PopupSeparatorMenuItem();
-
-        // Add sections ordered according to settings
-        if (PINNED_ON_BOTTOM) {
-            that.menu.addMenuItem(that.scrollViewMenuSection);
-            that.menu.addMenuItem(that.scrollViewFavoritesMenuSection);
-        }
-        else {
-            that.menu.addMenuItem(that.scrollViewFavoritesMenuSection);
-            that.menu.addMenuItem(that.scrollViewMenuSection);
-        }
-
-        // Add 'Receive Text' menu item for receiving text from phone
-        this.syncMenuItem = new PopupMenu.PopupMenuItem(_('Receive Text'));
-        this.syncMenuItem.insert_child_at_index(
-            new St.Icon({
-                icon_name: 'folder-download-symbolic',
-                style_class: 'clipboard-menu-icon',
-                y_align: Clutter.ActorAlign.CENTER
-            }),
-            0
-        );
-        that.menu.addMenuItem(this.syncMenuItem);
-        this.syncMenuItem.connect('activate', that._openClipboardSync.bind(that));
-
-        // Private mode switch
-        that.privateModeMenuItem = new PopupMenu.PopupSwitchMenuItem(
-            _("Private mode"), PRIVATEMODE, { reactive: true });
-        that.privateModeMenuItem.connect('toggled',
-            that._onPrivateModeSwitch.bind(that));
-        that.privateModeMenuItem.insert_child_at_index(
-            new St.Icon({
-                icon_name: 'security-medium-symbolic',
-                style_class: 'clipboard-menu-icon',
-                y_align: Clutter.ActorAlign.CENTER
-            }),
-            0
-        );
-        that.menu.addMenuItem(that.privateModeMenuItem);
-
-        // Add 'Clear' button which removes all items from cache
-        this.clearMenuItem = new PopupMenu.PopupMenuItem(_('Clear history'));
-        this.clearMenuItem.insert_child_at_index(
-            new St.Icon({
-                icon_name: 'user-trash-symbolic',
-                style_class: 'clipboard-menu-icon',
-                y_align: Clutter.ActorAlign.CENTER
-            }),
-            0
-        );
-
-        let timerBox = new St.BoxLayout({
-            x_align: Clutter.ActorAlign.END,
+        this._privateBanner = new St.BoxLayout({
+            style_class: 'ci-private-banner',
+            vertical: true,
             x_expand: true
         });
+        this._privateBanner.add_child(new St.Label({
+            style_class: 'ci-private-banner-title',
+            text: _('Not recording')
+        }));
+        this._privateBanner.add_child(new St.Label({
+            text: _('What you copy is not being saved')
+        }));
+        header.add_child(this._privateBanner);
 
-        this.timerLabel = new St.Label({
-            text: '',
-            style: 'font-family: monospace;',
-            x_align: Clutter.ActorAlign.END,
-            x_expand: true
-        });
-
-        this.resetTimerButton = new St.Button({
-            style_class: 'ci-action-btn',
+        this.privateModeButton = new St.Button({
+            style_class: 'ci-private-button',
             can_focus: true,
-            child: new St.Icon({
-                icon_name: 'view-refresh-symbolic',
-                style_class: 'system-status-icon',
-                icon_size: 14
-            }),
-            x_align: Clutter.ActorAlign.END,
+            toggle_mode: true,
+            checked: PRIVATEMODE,
+            accessible_name: _('Private mode'),
             y_align: Clutter.ActorAlign.CENTER,
+            child: new St.Icon({ icon_name: 'security-high-symbolic' })
         });
+        this.privateModeButton.connect('notify::checked', this._onPrivateModeSwitch.bind(this));
+        header.add_child(this.privateModeButton);
 
-        this.resetTimerButton.connect('clicked', () => {
-            this._scheduleNextHistoryClear();
+        return header;
+    }
+
+    #createFilterChips() {
+        const names = {
+            all: _('All'),
+            pinned: _('Pinned'),
+            [ContentType.LINK]: _('Links'),
+            [ContentType.IMAGE]: _('Images'),
+            [ContentType.CODE]: _('Code')
+        };
+
+        const box = new St.BoxLayout({ style_class: 'ci-chips' });
+        this.filterChips = {};
+        for (const [filter, label] of Object.entries(names)) {
+            const chip = new St.Button({ style_class: 'ci-chip', can_focus: true, label });
+            chip.connect('clicked', () => this.#setFilter(filter));
+            this.filterChips[filter] = chip;
+            box.add_child(chip);
+        }
+
+        // Long translations scroll sideways instead of widening the menu
+        this._chipsView = new St.ScrollView({
+            hscrollbar_policy: St.PolicyType.EXTERNAL,
+            vscrollbar_policy: St.PolicyType.NEVER
         });
+        this._chipsView.add_child(box);
+        return this._chipsView;
+    }
 
-        timerBox.add_child(this.timerLabel);
-        timerBox.add_child(this.resetTimerButton);
-        this.clearMenuItem.add_child(timerBox);
+    #setFilter(filter) {
+        this._filter = filter;
+        for (const [name, chip] of Object.entries(this.filterChips)) {
+            if (name === filter) chip.add_style_pseudo_class('checked');
+            else chip.remove_style_pseudo_class('checked');
+        }
+        this.#updateVisibility();
+    }
 
-        this.clearMenuItem.connect('activate', that._removeAll.bind(that));
+    #createFooter() {
+        const footer = new St.BoxLayout({ style_class: 'ci-footer' });
 
-        // Add 'Settings' menu item to open settings
-        this.settingsMenuItem = new PopupMenu.PopupMenuItem(_('Settings'));
-        this.settingsMenuItem.insert_child_at_index(
-            new St.Icon({
-                icon_name: 'preferences-system-symbolic',
-                style_class: 'clipboard-menu-icon',
+        const addButton = (iconName, name, showName, onClicked) => {
+            const content = new St.BoxLayout();
+            content.add_child(new St.Icon({
+                icon_name: iconName,
                 y_align: Clutter.ActorAlign.CENTER
-            }),
-            0
-        );
-        that.menu.addMenuItem(this.settingsMenuItem);
-        this.settingsMenuItem.connect('activate', that._openSettings.bind(that));
+            }));
+            if (showName) {
+                content.add_child(new St.Label({ text: name, y_align: Clutter.ActorAlign.CENTER }));
+            }
+            const button = new St.Button({
+                style_class: 'ci-footer-button',
+                can_focus: true,
+                accessible_name: name,
+                child: content
+            });
+            button.connect('clicked', onClicked);
+            footer.add_child(button);
+            return button;
+        };
 
+        this.receiveButton = addButton('folder-download-symbolic', _('Receive Text'), true,
+            () => this._openClipboardSync());
 
-
-        // Empty state section
-        this.emptyStateSection = new St.BoxLayout({
-            style_class: 'clipboard-indicator-empty-state',
-            vertical: true
+        this.clearButton = addButton('user-trash-symbolic', _('Clear history'), true, () => {
+            this.menu.close();
+            this._removeAll();
         });
-        this.emptyStateSection.add_child(new St.Icon({
-            icon_name: INDICATOR_ICON,
-            style_class: 'system-status-icon clipboard-indicator-icon',
-            x_align: Clutter.ActorAlign.CENTER
-        }));
-        this.emptyStateSection.add_child(new St.Label({
-            text: _('Clipboard is empty'),
-            x_align: Clutter.ActorAlign.CENTER
-        }));
 
-        // Add cached items
-        clipHistory.forEach(entry => this._addEntry(entry));
+        // Time left until the history is cleared automatically
+        this.timerLabel = new St.Label({
+            style: 'font-family: monospace;',
+            y_align: Clutter.ActorAlign.CENTER
+        });
+        this.clearButton.child.add_child(this.timerLabel);
+        this.resetTimerButton = addButton('view-refresh-symbolic', _('Restart timer'), false,
+            () => this._scheduleNextHistoryClear());
 
-        if (lastIdx >= 0) {
-            that._selectMenuItem(clipItemsArr[lastIdx]);
+        footer.add_child(new St.Widget({ x_expand: true }));
+
+        this.settingsButton = addButton('preferences-system-symbolic', _('Settings'), false, () => {
+            this.menu.close();
+            this._openSettings();
+        });
+
+        return footer;
+    }
+
+    /* Show what fits the current state: the cards that match, or why there are none */
+    #updateVisibility() {
+        const matchesSearch = this.#createMatcher(this.searchEntry.get_text());
+        const matchesFilter = card => {
+            switch (this._filter) {
+                case 'all': return true;
+                case 'pinned': return card.entry.isFavorite();
+                default: return card.contentType === this._filter;
+            }
+        };
+
+        let anyVisible = false;
+        for (const card of this.clipItemsRadioGroup) {
+            card.visible = matchesFilter(card) && matchesSearch(card.clipContents);
+            anyVisible ||= card.visible;
         }
 
-        this.#showElements();
+        const hasHistory = this.clipItemsRadioGroup.length > 0;
+        this._privateBanner.visible = PRIVATEMODE;
+        this.searchEntry.visible = !PRIVATEMODE && hasHistory;
+        this._chipsView.visible = !PRIVATEMODE && hasHistory;
+        this._listSection.actor.visible = !PRIVATEMODE && anyVisible;
+        this.clearButton.visible = !PRIVATEMODE && hasHistory;
+        this._emptyState.visible = !PRIVATEMODE && !anyVisible;
+        this._emptyStateLabel.text = hasHistory ? _('Nothing found') : _('Clipboard is empty');
+
+        // Keep the toggle on the right when there is nothing next to it
+        this.privateModeButton.x_expand = !PRIVATEMODE && !hasHistory;
+        this.privateModeButton.x_align = Clutter.ActorAlign.END;
     }
 
-    #hideElements() {
-        if (this.menu.box.contains(this._entryItem)) this.menu.box.remove_child(this._entryItem);
-        if (this.menu.box.contains(this.favoritesSeparator)) this.menu.box.remove_child(this.favoritesSeparator);
-        if (this.menu.box.contains(this.historySeparator)) this.menu.box.remove_child(this.historySeparator);
-        if (this.menu.box.contains(this.clearMenuItem)) this.menu.box.remove_child(this.clearMenuItem);
-        if (this.menu.box.contains(this.emptyStateSection)) this.menu.box.remove_child(this.emptyStateSection);
-    }
-
-    #showElements() {
-        if (this.clipItemsRadioGroup.length > 0) {
-            if (this.menu.box.contains(this._entryItem) === false) {
-                this.menu.box.insert_child_at_index(this._entryItem, 0);
-            }
-            if (this.menu.box.contains(this.clearMenuItem) === false) {
-                this.menu.box.insert_child_below(this.clearMenuItem, this.settingsMenuItem);
-            }
-            if (this.menu.box.contains(this.emptyStateSection) === true) {
-                this.menu.box.remove_child(this.emptyStateSection);
-            }
-
-            if (this.favoritesSection._getMenuItems().length > 0) {
-                if (this.menu.box.contains(this.favoritesSeparator) === false) {
-                    this.menu.box.insert_child_above(this.favoritesSeparator, this.scrollViewFavoritesMenuSection.actor);
-                }
-            }
-            else if (this.menu.box.contains(this.favoritesSeparator) === true) {
-                this.menu.box.remove_child(this.favoritesSeparator);
-            }
-
-            if (this.historySection._getMenuItems().length > 0) {
-                if (this.menu.box.contains(this.historySeparator) === false) {
-                    this.menu.box.insert_child_above(this.historySeparator, this.scrollViewMenuSection.actor);
-                }
-            }
-            else if (this.menu.box.contains(this.historySeparator) === true) {
-                this.menu.box.remove_child(this.historySeparator);
-            }
-        }
-        else if (this.menu.box.contains(this.emptyStateSection) === false) {
-            this.#renderEmptyState();
-        }
-    }
-
-    #renderEmptyState() {
-        this.#hideElements();
-        this.menu.box.insert_child_at_index(this.emptyStateSection, 0);
-    }
-
-    /* When text change, this function will check, for each item of the
-    historySection and favoritesSestion, if it should be visible or not (based on words contained
-    in the clipContents attribute of the item). It doesn't destroy or create
-    items. It the entry is empty, the section is restored with all items
-    set as visible. */
     _onSearchTextChanged() {
+        this.#updateVisibility();
+    }
 
-        // Text to be searched converted to lowercase if search is case insensitive
-        let searchedText = this.searchEntry.get_text();
-        if (!CASE_SENSITIVE_SEARCH) searchedText = searchedText.toLowerCase();
+    #createMatcher(query) {
+        if (query === '') return () => true;
 
-        if (searchedText === '') {
-            this._getAllIMenuItems().forEach(function (mItem) {
-                mItem.actor.visible = true;
-            });
+        if (REGEX_SEARCH) {
+            try {
+                // 'm' so that ^ and $ match on every line of multiline content
+                const regex = new RegExp(query, CASE_SENSITIVE_SEARCH ? 'm' : 'mi');
+                return text => regex.test(text);
+            }
+            catch (e) {
+                // Not a valid pattern (yet), e.g. while still typing: search for it literally
+            }
         }
-        else {
-            this._getAllIMenuItems().forEach(function (mItem) {
-                // Clip content converted to lowercase if search is case insensitive
-                let text = mItem.clipContents;
-                if (!CASE_SENSITIVE_SEARCH) text = text.toLowerCase();
 
-                let isMatching = false;
-                if (REGEX_SEARCH) {
-                    /* Regex flags:
-                       - 'm' for multiline matching (when multiline content is copied)
-                       - 'i' for case insensitive matching when search is not set to case sensitive
-                    */
-                    let text_regex = new RegExp(searchedText, 'm' + (CASE_SENSITIVE_SEARCH ? '' : 'i'));
-                    isMatching = text_regex.test(text);
-                } else {
-                    isMatching = text.indexOf(searchedText) >= 0;
-                }
-                mItem.actor.visible = isMatching
-            });
-        }
+        if (CASE_SENSITIVE_SEARCH) return text => text.includes(query);
+
+        const lowerCaseQuery = query.toLowerCase();
+        return text => text.toLowerCase().includes(lowerCaseQuery);
     }
 
     _truncate(string, length) {
@@ -463,202 +440,68 @@ const ClipboardIndicator = GObject.registerClass({
         return shortened;
     }
 
-    _setEntryLabel(menuItem) {
-        const { entry } = menuItem;
-        if (entry.isText()) {
-            menuItem.label.set_text(this._truncate(entry.getStringValue(), MAX_ENTRY_LENGTH));
-        }
-        else if (entry.isImage()) {
-            this.registry.getEntryAsImage(entry).then(img => {
-                img.add_style_class_name('clipboard-menu-img-preview');
-                if (menuItem.previewImage) {
-                    menuItem.remove_child(menuItem.previewImage);
-                }
-                menuItem.previewImage = img;
-                menuItem.insert_child_below(img, menuItem.label);
-            });
-        }
+    /* Move the focus to the card below, or above if this is the last one */
+    #focusNeighbour(card) {
+        const cards = this._getAllIMenuItems().filter(item => item.visible);
+        const index = cards.indexOf(card);
+        const neighbour = cards[index + 1] ?? cards[index - 1] ?? this.privateModeButton;
+        neighbour.grab_key_focus();
     }
 
-    _findNextMenuItem(currentMenutItem) {
-        let currentIndex = this.clipItemsRadioGroup.indexOf(currentMenutItem);
-
-        // for only one item
-        if (this.clipItemsRadioGroup.length === 1) {
-            return null;
-        }
-
-        // when focus is in middle of the displayed list
-        for (let i = currentIndex - 1; i >= 0; i--) {
-            let menuItem = this.clipItemsRadioGroup[i];
-            if (menuItem.actor.visible) {
-                return menuItem;
-            }
-        }
-
-        // when focus is at the last element of the displayed list
-        let beforeMenuItem = this.clipItemsRadioGroup[currentIndex + 1];
-        if (beforeMenuItem.actor.visible) {
-            return beforeMenuItem;
-        }
-
-        return null;
+    #getCardPreferences() {
+        return { previewLines: PREVIEW_LINES, alwaysShowActions: ALWAYS_SHOW_ACTIONS };
     }
 
-    #selectNextMenuItem(menuItem) {
-        let nextMenuItem = this._findNextMenuItem(menuItem);
-
-        if (nextMenuItem) {
-            nextMenuItem.actor.grab_key_focus();
-        } else {
-            this.privateModeMenuItem.actor.grab_key_focus();
-        }
+    #chooseItem(card) {
+        this._onMenuItemSelectedAndMenuClose(card);
+        if (PASTE_ON_SELECT) this.#pasteItem(card);
     }
 
     _addEntry(entry, autoSelect, autoSetClip) {
-        let menuItem = new PopupMenu.PopupMenuItem('');
-
-        menuItem.menu = this.menu;
-        menuItem.entry = entry;
-        menuItem.clipContents = entry.getStringValue();
-        menuItem.radioGroup = this.clipItemsRadioGroup;
-        menuItem.buttonPressId = menuItem.connect('activate',
-            autoSet => this._onMenuItemSelectedAndMenuClose(menuItem, autoSet));
-        menuItem.connect('key-focus-in', () => {
-            const viewToScroll = menuItem.entry.isFavorite() ?
-                this.favoritesScrollView : this.historyScrollView;
-            AnimationUtils.ensureActorVisibleInScrollView(viewToScroll, menuItem);
+        const card = new ClipCard(entry, this.#getCardPreferences(), {
+            onPin: () => this._favoriteToggle(card),
+            onPaste: () => this.#pasteItem(card),
+            onShare: () => this.#generateAndShowQR(card),
+            onDelete: () => this._removeEntry(card, 'delete')
         });
-        menuItem.actor.connect('key-press-event', (actor, event) => {
+
+        card.connect('activate', () => this.#chooseItem(card));
+        card.connect('key-focus-in', () => {
+            AnimationUtils.ensureActorVisibleInScrollView(this.historyScrollView, card);
+        });
+        card.connect('key-press-event', (actor, event) => {
             switch (event.get_key_symbol()) {
                 case Clutter.KEY_Delete:
-                    this.#selectNextMenuItem(menuItem);
-                    this._removeEntry(menuItem, 'delete');
-                    break;
+                    this.#focusNeighbour(card);
+                    this._removeEntry(card, 'delete');
+                    return Clutter.EVENT_STOP;
                 case Clutter.KEY_p:
-                    this.#selectNextMenuItem(menuItem);
-                    this._favoriteToggle(menuItem);
-                    break;
+                    this._favoriteToggle(card);
+                    return Clutter.EVENT_STOP;
                 case Clutter.KEY_v:
-                    this.#pasteItem(menuItem);
-                    break;
+                    this.#pasteItem(card);
+                    return Clutter.EVENT_STOP;
                 case Clutter.KEY_KP_Enter:
                 case Clutter.KEY_Return:
-                    if (PASTE_ON_SELECT) {
-                        this.#pasteItem(menuItem);
-                    }
-                    this._onMenuItemSelectedAndMenuClose(menuItem, true);
-                    break;
+                    this.#chooseItem(card);
+                    return Clutter.EVENT_STOP;
             }
-        })
-
-        this._setEntryLabel(menuItem);
-        this.clipItemsRadioGroup.push(menuItem);
-
-        // Favorite button
-        let iconfav = new St.Icon({
-            icon_name: 'view-pin-symbolic',
-            style_class: 'system-status-icon'
+            return Clutter.EVENT_PROPAGATE;
         });
 
-        let icofavBtn = new St.Button({
-            style_class: 'ci-pin-btn ci-action-btn',
-            can_focus: true,
-            child: iconfav,
-            x_align: Clutter.ActorAlign.END,
-            x_expand: true,
-            y_expand: true
-        });
-
-        menuItem.actor.add_child(icofavBtn);
-        menuItem.icofavBtn = icofavBtn;
-        menuItem.favoritePressId = icofavBtn.connect('clicked',
-            () => this._favoriteToggle(menuItem)
-        );
-
-        // Paste button
-        menuItem.pasteBtn = new St.Button({
-            style_class: 'ci-action-btn',
-            can_focus: true,
-            child: new St.Icon({
-                icon_name: 'edit-paste-symbolic',
-                style_class: 'system-status-icon'
-            }),
-            x_align: Clutter.ActorAlign.END,
-            x_expand: false,
-            y_expand: true,
-            visible: PASTE_BUTTON
-        });
-
-        menuItem.pasteBtn.connect('clicked',
-            () => this.#pasteItem(menuItem)
-        );
-
-        menuItem.actor.add_child(menuItem.pasteBtn);
-
-        // QR Code button (only for text entries)
-        if (entry.isText()) {
-            menuItem.qrBtn = new St.Button({
-                style_class: 'ci-action-btn',
-                can_focus: true,
-                child: new St.Icon({
-                    icon_name: 'emblem-shared-symbolic',
-                    style_class: 'system-status-icon'
-                }),
-                x_align: Clutter.ActorAlign.END,
-                x_expand: false,
-                y_expand: true
-            });
-
-            menuItem.qrBtn.connect('clicked', () => {
-                this.#generateAndShowQR(menuItem);
-            });
-
-            menuItem.actor.add_child(menuItem.qrBtn);
-        }
-
-        // Delete button
-        let icon = new St.Icon({
-            icon_name: 'edit-delete-symbolic', //'mail-attachment-symbolic',
-            style_class: 'system-status-icon'
-        });
-
-        let icoBtn = new St.Button({
-            style_class: 'ci-action-btn',
-            can_focus: true,
-            child: icon,
-            x_align: Clutter.ActorAlign.END,
-            x_expand: false,
-            y_expand: true
-        });
-
-        menuItem.actor.add_child(icoBtn);
-        menuItem.icoBtn = icoBtn;
-        menuItem.deletePressId = icoBtn.connect('clicked',
-            () => this._removeEntry(menuItem, 'delete')
-        );
-
-        if (entry.isFavorite()) {
-            this.favoritesSection.addMenuItem(menuItem, 0);
-        } else {
-            this.historySection.addMenuItem(menuItem, 0);
-        }
+        this.clipItemsRadioGroup.push(card);
+        this.historySection.addMenuItem(card, 0);
 
         if (autoSelect === true) {
-            this._selectMenuItem(menuItem, autoSetClip);
+            this._selectMenuItem(card, autoSetClip);
         }
-        else {
-            menuItem.setOrnament(PopupMenu.Ornament.NONE);
-        }
-
-        this.#showElements();
     }
 
-    _favoriteToggle(menuItem) {
-        menuItem.entry.favorite = menuItem.entry.isFavorite() ? false : true;
-        this._moveItemFirst(menuItem);
+    _favoriteToggle(card) {
+        card.entry.favorite = !card.entry.isFavorite();
+        card.updateDetails();
         this._updateCache();
-        this.#showElements();
+        this.#updateVisibility();
     }
 
     async #generateAndShowQR(menuItem) {
@@ -675,11 +518,7 @@ const ClipboardIndicator = GObject.registerClass({
                 return;
             }
 
-            const qrPath = await generateQRCode(serverUrl, this.registry.REGISTRY_DIR);
-            if (qrPath) {
-                this.menu.close();
-                this.qrDialogManager.open(qrPath, serverUrl, this.textServer);
-            }
+            await this.#showQRDialog(serverUrl);
         } catch (e) {
             console.error('Failed to generate QR code:', e);
             this._showNotification(_('Failed to generate QR code. Is qrencode installed?'));
@@ -698,26 +537,30 @@ const ClipboardIndicator = GObject.registerClass({
                 return;
             }
 
-            const qrPath = await generateQRCode(serverUrl, this.registry.REGISTRY_DIR);
-            if (qrPath) {
-                this.menu.close();
-                this.qrDialogManager.open(qrPath, serverUrl, this.textServer);
-            }
+            await this.#showQRDialog(serverUrl);
         } catch (e) {
             console.error('Failed to start clipboard sync:', e);
             this._showNotification(_('Failed to start clipboard sync'));
         }
     }
 
-    _getCurrentClipboardText() {
-        // Get the most recent text entry from clipboard history
-        const items = this.historySection._getMenuItems();
-        for (const item of items) {
-            if (item.entry && item.entry.isText()) {
-                return item.entry.getStringValue();
-            }
+    async #showQRDialog(serverUrl) {
+        let qrPath;
+        try {
+            qrPath = await generateQRCode(serverUrl, this.registry.REGISTRY_DIR);
         }
-        return '';
+        catch (e) {
+            this.textServer.stop();
+            throw e;
+        }
+
+        if (this._destroyed) {
+            deleteQRCode(qrPath);
+            return;
+        }
+
+        this.menu.close();
+        this.qrDialogManager.open(qrPath, serverUrl, this.textServer);
     }
 
     #handleReceivedText(text) {
@@ -744,7 +587,7 @@ const ClipboardIndicator = GObject.registerClass({
 
     _clearHistory(invokedAutomatically = false) {
         // Don't remove pinned items
-        this.historySection._getMenuItems().forEach(mItem => {
+        this.clipItemsRadioGroup.filter(card => !card.entry.isFavorite()).forEach(mItem => {
             if (KEEP_SELECTED_ON_CLEAR === false || !mItem.currentlySelected) {
                 this._removeEntry(mItem, 'delete');
             }
@@ -784,7 +627,7 @@ const ClipboardIndicator = GObject.registerClass({
         }
 
         this._updateCache();
-        this.#showElements();
+        this.#updateVisibility();
     }
 
     _removeOldestEntries() {
@@ -809,20 +652,8 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     _onMenuItemSelected(menuItem, autoSet) {
-        for (let otherMenuItem of menuItem.radioGroup) {
-            let clipContents = menuItem.clipContents;
-
-            if (otherMenuItem === menuItem && clipContents) {
-                menuItem.setOrnament(PopupMenu.Ornament.DOT);
-                menuItem.currentlySelected = true;
-                if (autoSet !== false)
-                    this.#updateClipboard(menuItem.entry);
-            }
-            else {
-                otherMenuItem.setOrnament(PopupMenu.Ornament.NONE);
-                otherMenuItem.currentlySelected = false;
-            }
-        }
+        this.clipItemsRadioGroup.forEach(card => card.setCurrent(card === menuItem));
+        if (autoSet !== false) this.#updateClipboard(menuItem.entry);
     }
 
     _selectMenuItem(menuItem, autoSet) {
@@ -831,42 +662,81 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     _onMenuItemSelectedAndMenuClose(menuItem, autoSet) {
-        for (let otherMenuItem of menuItem.radioGroup) {
-            let clipContents = menuItem.clipContents;
-
-            if (menuItem === otherMenuItem && clipContents) {
-                menuItem.setOrnament(PopupMenu.Ornament.DOT);
-                menuItem.currentlySelected = true;
-                if (autoSet !== false)
-                    this.#updateClipboard(menuItem.entry);
-            }
-            else {
-                otherMenuItem.setOrnament(PopupMenu.Ornament.NONE);
-                otherMenuItem.currentlySelected = false;
-            }
-        }
-
-        menuItem.menu.close();
+        this._onMenuItemSelected(menuItem, autoSet);
+        this.menu.close();
     }
 
     _getCache() {
         return this.registry.read();
     }
 
-    #addToCache(entry) {
-        const entries = this.clipItemsRadioGroup
+    #getEntriesToSave() {
+        return this.clipItemsRadioGroup
             .map(menuItem => menuItem.entry)
-            .filter(entry => CACHE_ONLY_FAVORITE == false || entry.isFavorite())
-            .concat([entry]);
-        this.registry.write(entries);
+            .filter(entry => CACHE_ONLY_FAVORITE == false || entry.isFavorite());
     }
 
     _updateCache() {
-        const entries = this.clipItemsRadioGroup
-            .map(menuItem => menuItem.entry)
-            .filter(entry => CACHE_ONLY_FAVORITE == false || entry.isFavorite());
+        const entries = this.#getEntriesToSave();
+        return this.registry.write(entries).catch(e => {
+            console.error('Clipboard Indicator Plus: Failed to save the history');
+            console.error(e);
+        });
+    }
 
-        this.registry.write(entries);
+    #onStorageLocationChanged() {
+        // One after the other, because two settings make up the location
+        this._changingStorage = this._changingStorage
+            .then(() => this.#applyStorageLocation())
+            .catch(e => {
+                console.warn(`Clipboard history stays in ${this.registry.REGISTRY_DIR}: ${e.message}`);
+                this._showNotification(_('The storage folder cannot be used'));
+            });
+    }
+
+    async #applyStorageLocation() {
+        const previous = this.registry;
+        const next = new Registry(this.extension);
+        if (this._destroyed || next.REGISTRY_DIR === previous.REGISTRY_DIR) return;
+
+        if (next.hasSavedHistory()) {
+            // Never overwrite a history. Use the one in the folder, and leave the other where it is.
+            await previous.finishSaving();
+            const entries = await next.read();
+            if (this._destroyed) return;
+            this.registry = next;
+            this.#replaceHistory(entries);
+            this.#reportLoadingProblems();
+        }
+        else {
+            await next.write(this.#getEntriesToSave());
+            if (this._destroyed) return;
+            this.registry = next;
+            // Again, in case something was copied in the meantime
+            await this._updateCache();
+            await previous.finishSaving();
+            // Something that could not be read is only in the old place
+            if (previous.isFullyLoaded) previous.clearSavedHistory({ keepBackup: true });
+        }
+    }
+
+    #reportLoadingProblems() {
+        if (this.registry.isUnreadable) {
+            this._showNotification(_('The history file cannot be opened. New items will not be saved.'));
+        }
+        else if (this.registry.foundDamagedFile) {
+            this._showNotification(_('The history file was damaged. A copy of it is in the storage folder.'));
+        }
+    }
+
+    #replaceHistory(entries) {
+        const current = this._getCurrentlySelectedItem()?.entry;
+        this.clipItemsRadioGroup.splice(0).forEach(card => card.destroy());
+        entries.forEach(entry => this._addEntry(entry));
+
+        const card = this.clipItemsRadioGroup.find(({ entry }) => current?.equals(entry));
+        if (card) this._selectMenuItem(card, false);
+        this.#updateVisibility();
     }
 
     async _onSelectionChange(selection, selectionType, selectionSource) {
@@ -876,40 +746,26 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     async _refreshIndicator() {
-        if (PRIVATEMODE) return; // Private mode, do not.
-
         const focussedWindow = Shell.Global.get().display.focusWindow;
-        const wmClass = focussedWindow?.get_wm_class();
+        if (PRIVATEMODE || (focussedWindow && this.#isExcluded(focussedWindow))) {
+            // A read that is still going on may return what was just copied here
+            this._discardRead = true;
+            this._refreshAgain = false;
+            return;
+        }
 
-        if (wmClass && EXCLUDED_APPS.includes(wmClass)) return; // Excluded app, do not.
-
+        // If something is being read right now, it may already be outdated
+        this._refreshAgain = true;
         if (this.#refreshInProgress) return;
         this.#refreshInProgress = true;
 
         try {
-            const result = await this.#getClipboardContent();
-
-            if (result) {
-                for (let menuItem of this.clipItemsRadioGroup) {
-                    if (menuItem.entry.equals(result)) {
-                        this._selectMenuItem(menuItem, false);
-
-                        if (!menuItem.entry.isFavorite() && MOVE_ITEM_FIRST) {
-                            this._moveItemFirst(menuItem);
-                        }
-
-                        return;
-                    }
-                }
-
-                this.#addToCache(result);
-                this._addEntry(result, true, false);
-                this._removeOldestEntries();
-                if (NOTIFY_ON_COPY) {
-                    this._showNotification(_("Copied to clipboard"), notif => {
-                        notif.addAction(_('Cancel'), this._cancelNotification);
-                    });
-                }
+            while (this._refreshAgain) {
+                this._refreshAgain = false;
+                this._discardRead = false;
+                const entry = await this.#getClipboardContent();
+                if (this._destroyed) return;
+                if (entry && !this._discardRead) this.#recordCopy(entry);
             }
         }
         catch (e) {
@@ -921,9 +777,46 @@ const ClipboardIndicator = GObject.registerClass({
         }
     }
 
-    _moveItemFirst(item) {
-        this._removeEntry(item);
-        this._addEntry(item.entry, item.currentlySelected, false);
+    #recordCopy(entry) {
+        const existing = this.clipItemsRadioGroup.find(card => card.entry.equals(entry));
+        if (existing) {
+            this._selectMenuItem(existing, false);
+            if (MOVE_ITEM_FIRST) this._moveItemFirst(existing);
+            return;
+        }
+
+        this._addEntry(entry, true, false);
+        this.#updateVisibility();
+        this._updateCache();
+        this._removeOldestEntries();
+        if (NOTIFY_ON_COPY) {
+            this._showNotification(_("Copied to clipboard"), notif => {
+                notif.addAction(_('Cancel'), () => this._cancelNotification());
+            });
+        }
+    }
+
+    /* An app is known by several names. Settings may hold any of them: the launcher when
+       it was picked from the list, or a window class when it was typed in. */
+    #isExcluded(window) {
+        const normalize = name => name.toLowerCase().replace(/\.desktop$/, '');
+        const excluded = EXCLUDED_APPS.map(normalize);
+        const names = [
+            Shell.WindowTracker.get_default().get_window_app(window)?.get_id(),
+            window.get_wm_class(),
+            window.get_wm_class_instance(),
+            window.get_gtk_application_id(),
+            window.get_sandboxed_app_id()
+        ];
+        return names.some(name => name && excluded.includes(normalize(name)));
+    }
+
+    _moveItemFirst(card) {
+        const cards = this.clipItemsRadioGroup;
+        cards.push(...cards.splice(cards.indexOf(card), 1));
+        this.historySection.moveMenuItem(card, 0);
+        card.entry.timestamp = Date.now();
+        card.updateDetails();
         this._updateCache();
     }
 
@@ -937,7 +830,7 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     _getAllIMenuItems() {
-        return this.historySection._getMenuItems().concat(this.favoritesSection._getMenuItems());
+        return this.historySection._getMenuItems();
     }
 
     _setupListener() {
@@ -1117,10 +1010,7 @@ const ClipboardIndicator = GObject.registerClass({
         if (this.clipItemsRadioGroup.length >= 2) {
             let clipSecond = this.clipItemsRadioGroup.length - 2;
             let previousClip = this.clipItemsRadioGroup[clipSecond];
-            this.#updateClipboard(previousClip.entry);
-            previousClip.setOrnament(PopupMenu.Ornament.DOT);
-            previousClip.icoBtn.visible = false;
-            previousClip.currentlySelected = true;
+            this._selectMenuItem(previousClip);
         } else {
             this.#clearClipboard();
         }
@@ -1161,27 +1051,15 @@ const ClipboardIndicator = GObject.registerClass({
         this._notifSource.addNotification(notification);
     }
 
-    _createHistoryLabel() {
-        this._historyLabel = new St.Label({
-            style_class: 'ci-notification-label',
-            text: ''
-        });
-
-        global.stage.add_child(this._historyLabel);
-
-        this._historyLabel.hide();
-    }
-
     togglePrivateMode() {
-        this.privateModeMenuItem.toggle();
+        this.privateModeButton.checked = !this.privateModeButton.checked;
     }
 
     _onPrivateModeSwitch() {
         let that = this;
-        PRIVATEMODE = this.privateModeMenuItem.state;
-        // We hide the history in private ModeTypee because it will be out of sync (selected item will not reflect clipboard)
-        this.scrollViewMenuSection.actor.visible = !PRIVATEMODE;
-        this.scrollViewFavoritesMenuSection.actor.visible = !PRIVATEMODE;
+        PRIVATEMODE = this.privateModeButton.checked;
+        // The history is hidden in private mode, because the selected item will not reflect the clipboard
+        this.#updateVisibility();
         // If we get out of private mode then we restore the clipboard to old state
         if (!PRIVATEMODE) {
             let selectList = this.clipItemsRadioGroup.filter((item) => !!item.currentlySelected);
@@ -1199,17 +1077,19 @@ const ClipboardIndicator = GObject.registerClass({
             }).catch(e => console.error(e));
 
             this.hbox.remove_style_class_name('private-mode');
-            this.#showElements();
         } else {
             this.hbox.add_style_class_name('private-mode');
             this.#updateIndicatorContent(null);
-            this.#hideElements();
         }
     }
 
     _loadSettings() {
         this._settingsChangedId = this.extension.settings.connect('changed',
             this._onSettingsChange.bind(this));
+        this.extension.settings.connectObject(
+            `changed::${PrefsFields.USE_CUSTOM_STORAGE}`, () => this.#onStorageLocationChanged(),
+            `changed::${PrefsFields.CUSTOM_STORAGE_PATH}`, () => this.#onStorageLocationChanged(),
+            this);
 
         this._fetchSettings();
 
@@ -1220,7 +1100,6 @@ const ClipboardIndicator = GObject.registerClass({
     _fetchSettings() {
         const { settings } = this.extension;
         MAX_REGISTRY_LENGTH = settings.get_int(PrefsFields.HISTORY_SIZE);
-        MAX_ENTRY_LENGTH = settings.get_int(PrefsFields.PREVIEW_SIZE);
         CACHE_ONLY_FAVORITE = settings.get_boolean(PrefsFields.CACHE_ONLY_FAVORITE);
         DELETE_ENABLED = settings.get_boolean(PrefsFields.DELETE);
         MOVE_ITEM_FIRST = settings.get_boolean(PrefsFields.MOVE_ITEM_FIRST);
@@ -1235,8 +1114,8 @@ const ClipboardIndicator = GObject.registerClass({
         DISABLE_DOWN_ARROW = settings.get_boolean(PrefsFields.DISABLE_DOWN_ARROW);
         STRIP_TEXT = settings.get_boolean(PrefsFields.STRIP_TEXT);
         KEEP_SELECTED_ON_CLEAR = settings.get_boolean(PrefsFields.KEEP_SELECTED_ON_CLEAR);
-        PASTE_BUTTON = settings.get_boolean(PrefsFields.PASTE_BUTTON);
-        PINNED_ON_BOTTOM = settings.get_boolean(PrefsFields.PINNED_ON_BOTTOM);
+        PREVIEW_LINES = settings.get_int(PrefsFields.PREVIEW_LINES);
+        ALWAYS_SHOW_ACTIONS = settings.get_int(PrefsFields.SHOW_ACTIONS) === 1;
         CACHE_IMAGES = settings.get_boolean(PrefsFields.CACHE_IMAGES);
         EXCLUDED_APPS = settings.get_strv(PrefsFields.EXCLUDED_APPS);
         CLEAR_HISTORY_ON_INTERVAL = settings.get_boolean(PrefsFields.CLEAR_HISTORY_ON_INTERVAL);
@@ -1256,15 +1135,13 @@ const ClipboardIndicator = GObject.registerClass({
             // Remove old entries in case the registry size changed
             that._removeOldestEntries();
 
-            // Re-set menu-items lables in case preview size changed
-            this._getAllIMenuItems().forEach(function (mItem) {
-                that._setEntryLabel(mItem);
-                mItem.pasteBtn.visible = PASTE_BUTTON;
-            });
+            this._getAllIMenuItems().forEach(card => card.setPreferences(this.#getCardPreferences()));
 
             //update topbar
             this._updateTopbarLayout();
-            that.#updateIndicatorContent(await this.#getClipboardContent());
+            const content = await this.#getClipboardContent();
+            if (this._destroyed) return;
+            that.#updateIndicatorContent(content);
 
             // Bind or unbind shortcuts
             if (ENABLE_KEYBINDING)
@@ -1342,6 +1219,7 @@ const ClipboardIndicator = GObject.registerClass({
         if (!this._settingsChangedId)
             return;
 
+        this.extension.settings.disconnectObject(this);
         this.extension.settings.disconnect(this._settingsChangedId);
         this._settingsChangedId = null;
 
@@ -1444,7 +1322,10 @@ const ClipboardIndicator = GObject.registerClass({
 
     #pasteItem(menuItem) {
         this.menu.close();
-        const currentlySelected = this._getCurrentlySelectedItem();
+        // When pasting several items in a row, go back to the one from before the first
+        if (this._pastingResetTimeout) clearTimeout(this._pastingResetTimeout);
+        else this._selectedBeforePaste = this._getCurrentlySelectedItem();
+        const previous = this._selectedBeforePaste;
         this.preventIndicatorUpdate = true;
         this.#updateClipboard(menuItem.entry);
         this._pastingKeypressTimeout = setTimeout(() => {
@@ -1463,11 +1344,18 @@ const ClipboardIndicator = GObject.registerClass({
                 this.keyboard.release(Clutter.KEY_Shift_L);
             }
 
-            this._pastingResetTimeout = setTimeout(() => {
-                this.preventIndicatorUpdate = false;
-                this.#updateClipboard(currentlySelected.entry);
-            }, 50);
         }, 50);
+
+        this._pastingResetTimeout = setTimeout(() => {
+            this._pastingResetTimeout = null;
+            this.preventIndicatorUpdate = false;
+
+            // Unless something else was copied in the meantime, or the item was deleted
+            const current = this._getCurrentlySelectedItem();
+            const undisturbed = current === menuItem || current === previous;
+            if (undisturbed && this.clipItemsRadioGroup.includes(previous)) this.#updateClipboard(previous.entry);
+            else if (current) this.#updateIndicatorContent(current.entry);
+        }, PASTE_RESTORE_DELAY);
     }
 
     #clearTimeouts() {
@@ -1517,9 +1405,11 @@ const ClipboardIndicator = GObject.registerClass({
                     type = "text/plain;charset=utf-8";
                 }
 
-                const entry = new ClipboardEntry(type, bytes.get_data(), false);
-                if (CACHE_IMAGES && entry.isImage()) {
-                    this.registry.writeEntryFile(entry);
+                let entry = new ClipboardEntry(type, bytes.get_data(), false);
+                if (STRIP_TEXT && entry.isText()) {
+                    const stripped = entry.getStringValue().trim();
+                    entry = stripped === '' ? null :
+                        new ClipboardEntry(type, new TextEncoder().encode(stripped), false);
                 }
                 resolve(entry);
             }));

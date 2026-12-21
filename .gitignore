@@ -1,3 +1,5 @@
 *.zip
 
 .idea/
+tests/output/
+__pycache__/

@@ -1,6 +1,5 @@
 export const PrefsFields = {
     HISTORY_SIZE: 'history-size',
-    PREVIEW_SIZE: 'preview-size',
     CACHE_FILE_SIZE: 'cache-size',
     CACHE_ONLY_FAVORITE: 'cache-only-favorites',
     DELETE: 'enable-deletion',
@@ -14,8 +13,8 @@ export const PrefsFields = {
     DISABLE_DOWN_ARROW: 'disable-down-arrow',
     STRIP_TEXT: 'strip-text',
     KEEP_SELECTED_ON_CLEAR: 'keep-selected-on-clear',
-    PASTE_BUTTON: 'paste-button',
-    PINNED_ON_BOTTOM: 'pinned-on-bottom',
+    PREVIEW_LINES: 'preview-lines',
+    SHOW_ACTIONS: 'show-actions',
     BINDING_TOGGLE_MENU: 'toggle-menu',
     BINDING_CLEAR_HISTORY: 'clear-history',
     BINDING_PREV_ENTRY: 'prev-entry',
@@ -32,4 +31,5 @@ export const PrefsFields = {
     REGEX_SEARCH: 'regex-search',
     USE_CUSTOM_STORAGE: 'use-custom-storage',
     CUSTOM_STORAGE_PATH: 'custom-storage-path',
+    LAST_BOOT_ID: 'last-boot-id',
 };

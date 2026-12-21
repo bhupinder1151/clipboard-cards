@@ -11,9 +11,9 @@ compile-locales:
 		msgfmt $(file) -o $(subst .po,.mo,$(file));)
 
 update-po-files:
-	xgettext -L Python --from-code=UTF-8 -k_ -kN_ -o clipboard-indicator.pot *.js
+	xgettext -L JavaScript --from-code=UTF-8 -k_ -o clipboard-indicator.pot *.js
 	$(foreach file, $(wildcard locale/*/LC_MESSAGES/*.po), \
-		msgmerge $(file) clipboard-indicator.pot -o $(file);)
+		msgmerge --no-fuzzy-matching $(file) clipboard-indicator.pot -o $(file);)
 
 install: all
 	rm -rf $(INSTALLPATH)
@@ -28,3 +28,6 @@ nested-session:
 
 bundle: all
 	zip -FSr bundle.zip $(MODULES)
+
+test:
+	./tests/run.sh

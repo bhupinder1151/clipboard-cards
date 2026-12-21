@@ -1,75 +1,223 @@
+/* Top bar ---------------------------------------------------------------- */
 .clipboard-indicator-hbox.private-mode {
     color: rgba(255,255,255,0.3);
 }
 
-.ci-notification-label {
-    font-weight: bold;
-    color: #ffffff;
-    background-color: rgba(10,10,10,0.7);
-    border-radius: 6px;
-    font-size:2em;
-    padding:.5em;
-    width:400px;
-}
-
-.ci-history-menu-section .popup-menu-item {
-    margin-right: .8em;
-}
-
-.popup-menu-item .ci-action-btn StIcon {
-    icon-size:1.2em;
-    margin-left:.25em;
-}
-
-.popup-menu-item StEntry StIcon {
-    icon-size:1em;
-    margin:0 .25em;
-}
-
-.clipboard-indicator-empty-state {
-    width:350px;
-    color:#aaa;
-}
-
-.clipboard-indicator-empty-state StIcon {
-    icon-size:5em;
-    margin-top:3em;
-}
-
-.clipboard-indicator-empty-state StLabel {
-    margin:1em 0 3em 0;
-}
-
-.ci-history-menu-section {
-    max-height:450px;
-}
-
-.ci-main-menu-section StButton.ci-pin-btn {
-    color: rgba(255,255,255,0.3);
-}
-
-.clipboard-hidden {
-    display:none!important;
-}
-
-.clipboard-menu-icon {
-    width:1em;
-    height:1em;
-    margin-right:.5em;
-}
-
-.clipboard-menu-img-preview {
-    border:solid 1px white;
-    overflow:hidden;
-    width:1.5em;
-    height:1.5em;
-    margin:0;
-    padding:0;
-}
-
 .clipboard-indicator-img-preview {
-    border:solid 1px white;
-    width:1em;
-    height:1em;
-    margin-right:.25em;
+    border: solid 1px white;
+    width: 1em;
+    height: 1em;
+    margin-right: .25em;
+}
+
+/* Menu -------------------------------------------------------------------- */
+.ci-menu {
+    background-color: #1e1e20;
+    border: 1px solid #38383b;
+    color: #f2f2f3;
+    padding: 12px;
+    width: 410px;
+}
+
+.ci-header {
+    spacing: 8px;
+}
+
+.ci-menu .ci-search {
+    background-color: #2c2c2f;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    box-shadow: none;
+    color: #f2f2f3;
+    padding: 7px 10px;
+}
+
+.ci-menu .ci-search:focus {
+    box-shadow: none;
+    border-color: #5a5a5f;
+}
+
+.ci-menu .ci-search StIcon {
+    color: #a5a5ab;
+    icon-size: 16px;
+    padding: 0 4px;
+}
+
+.ci-private-button {
+    border-radius: 12px;
+    color: #a5a5ab;
+    padding: 9px 11px;
+}
+
+.ci-private-button StIcon {
+    icon-size: 18px;
+}
+
+.ci-private-button:hover, .ci-private-button:focus {
+    background-color: #38383b;
+    color: #ffffff;
+}
+
+.ci-private-button:checked {
+    background-color: #e5a50a;
+    color: #1e1e20;
+}
+
+.ci-private-banner {
+    background-color: rgba(229,165,10,0.18);
+    border-radius: 12px;
+    color: #f8d784;
+    padding: 9px 14px;
+}
+
+.ci-private-banner-title {
+    font-weight: bold;
+}
+
+/* Filter chips ------------------------------------------------------------ */
+.ci-chips {
+    spacing: 6px;
+    padding: 12px 0 10px 0;
+}
+
+.ci-chip {
+    background-color: #2c2c2f;
+    border-radius: 99px;
+    color: #c8c8cd;
+    padding: 5px 13px;
+}
+
+.ci-chip:hover, .ci-chip:focus {
+    background-color: #434347;
+    color: #ffffff;
+}
+
+/* The second value is the user's accent color, known from GNOME 47 on */
+.ci-chip:checked {
+    background-color: #3584e4;
+    background-color: -st-accent-color;
+    color: #ffffff;
+    color: -st-accent-fg-color;
+}
+
+/* Cards ------------------------------------------------------------------- */
+.ci-list {
+    -st-vfade-offset: 24px;
+    max-height: 460px;
+}
+
+.ci-cards {
+    spacing: 8px;
+}
+
+.ci-card {
+    background-color: #2c2c2f;
+    border-radius: 12px;
+    color: #f2f2f3;
+    padding: 10px 10px 6px 6px;
+    spacing: 8px;
+}
+
+.ci-card-highlighted {
+    background-color: #38383b;
+    color: #ffffff;
+}
+
+.ci-card-bar {
+    background-color: #3584e4;
+    background-color: -st-accent-color;
+    border-radius: 2px;
+    margin-bottom: 4px;
+    width: 4px;
+}
+
+.ci-card-type {
+    background-color: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    color: #c8c8cd;
+    height: 30px;
+    width: 30px;
+}
+
+.ci-card-type StIcon {
+    icon-size: 16px;
+}
+
+.ci-card-body {
+    spacing: 2px;
+}
+
+.ci-card-code {
+    font-family: monospace;
+    font-size: .9em;
+}
+
+.ci-card-footer {
+    spacing: 2px;
+}
+
+.ci-card-details {
+    color: #a5a5ab;
+    font-size: .85em;
+}
+
+.ci-card-pin {
+    color: #c8c8cd;
+    icon-size: 12px;
+    margin-right: 4px;
+}
+
+.ci-card-action {
+    border-radius: 8px;
+    color: #c8c8cd;
+    padding: 6px;
+}
+
+.ci-card-action StIcon {
+    icon-size: 15px;
+}
+
+.ci-card-action:hover, .ci-card-action:focus {
+    background-color: rgba(255,255,255,0.16);
+    color: #ffffff;
+}
+
+.ci-card-action:checked {
+    color: #ffffff;
+}
+
+/* Messages in place of the cards ------------------------------------------ */
+.ci-empty {
+    color: #a5a5ab;
+    padding: 40px 0;
+    spacing: 14px;
+}
+
+.ci-empty StIcon {
+    icon-size: 48px;
+}
+
+/* Bottom bar -------------------------------------------------------------- */
+.ci-footer {
+    margin-top: 10px;
+    spacing: 4px;
+}
+
+.ci-footer-button {
+    border-radius: 10px;
+    color: #c8c8cd;
+    padding: 7px 11px;
+}
+
+.ci-footer-button StBoxLayout {
+    spacing: 7px;
+}
+
+.ci-footer-button StIcon {
+    icon-size: 16px;
+}
+
+.ci-footer-button:hover, .ci-footer-button:focus {
+    background-color: #38383b;
+    color: #ffffff;
 }

@@ -27,22 +27,27 @@ This fork adds the following features on top of the original extension:
 
 **Custom Storage Location**
   - Choose a custom folder for storing clipboard history instead of ``~/.cache/``
-  - Toggle in preferences under "Storage" section
+  - Turn it on in the settings under "History". Your history moves along right away
   - Useful for keeping clipboard data on encrypted drives or custom locations
 
-**QR Code Generation**
-  - Generate QR codes from any clipboard text item
-  - Click the QR button (📷) on any text entry in the clipboard menu
-  - Uses local web server for sharing text of any size
-  - Mobile-friendly web page with "Copy to Clipboard" button
-  - Designed for quick laptop-to-mobile text transfer
+**Card layout**
+  - Every entry is a card with a two-line preview, its type and its age
+  - Links, images, code and colors are recognised and previewed accordingly
+  - Filter by pinned items, links, images or code
+  - Actions appear when you point at a card or select it with the keyboard
+
+**Sharing with your phone**
+  - Share button on a text entry: scan the QR code to open the text on your phone
+  - *Receive Text*: scan the QR code to send text from your phone to the clipboard
+  - Both devices must be on the same network. The address contains a random code and
+    stops working when the dialog is closed
 
 🧰 Original Features
 ---------------------
 
 - Highly customizable
 - Supports both text and images
-- Allows pinning items to top
+- Allows pinning items, which keeps them when the history is cleared
 - Includes a "private" mode
 - Has configurable shortcuts
 - Keyboard control
@@ -50,7 +55,7 @@ This fork adds the following features on top of the original extension:
 In-Menu Keyboard Controls
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-- Use arrows to navigate
+- Use up and down to move between cards, left and right to reach a card's buttons
 - :code:`v` to paste directly from menu
 - :code:`p` to pin item
 - :code:`<Delete>` to delete an item
@@ -73,6 +78,13 @@ Enable the extension::
 ::
 
     $ sudo apt install qrencode
+
+🧪 Tests
+---------
+
+``make test`` installs the extension in a Docker container and tests it in a real
+GNOME Shell. Nothing is installed on your computer. Logs and screenshots are written
+to ``tests/output``. Use ``UBUNTU=25.10 make test`` to test on GNOME 49.
 
 📋 Requirements
 ----------------

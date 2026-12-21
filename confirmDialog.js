@@ -3,6 +3,7 @@ import GObject from 'gi://GObject';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import { deleteQRCode } from './qrcode.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -12,12 +13,19 @@ export class DialogManager {
   open(title, message, sub_message, ok_label, cancel_label, callback) {
     if (this.#openDialog) return;
     this.#openDialog = new ConfirmDialog(title, message + "\n" + sub_message, ok_label, cancel_label, callback);
-    this.#openDialog.onFinish = () => this.#openDialog = null;
-    this.#openDialog.open();
+    const dialog = this.#openDialog;
+    const forget = () => {
+      if (this.#openDialog === dialog) this.#openDialog = null;
+    };
+    dialog.onFinish = forget;
+    dialog.connect('destroy', forget); // closed in any other way
+    dialog.open();
   }
 
   destroy() {
-    if (this.#openDialog) this.#openDialog.destroy();
+    // Release the input grab first: destroying alone skips the closing steps
+    this.#openDialog?.popModal();
+    this.#openDialog?.destroy();
     this.#openDialog = null;
   }
 }
@@ -28,12 +36,19 @@ export class QRDialogManager {
   open(qrImagePath, originalText, textServer = null) {
     if (this.#openDialog) return;
     this.#openDialog = new QRDialog(qrImagePath, originalText, textServer);
-    this.#openDialog.onFinish = () => this.#openDialog = null;
-    this.#openDialog.open();
+    const dialog = this.#openDialog;
+    const forget = () => {
+      if (this.#openDialog === dialog) this.#openDialog = null;
+    };
+    dialog.onFinish = forget;
+    dialog.connect('destroy', forget); // closed in any other way
+    dialog.open();
   }
 
   destroy() {
-    if (this.#openDialog) this.#openDialog.destroy();
+    // Release the input grab first: destroying alone skips the closing steps
+    this.#openDialog?.popModal();
+    this.#openDialog?.destroy();
     this.#openDialog = null;
   }
 }
@@ -75,7 +90,7 @@ const ConfirmDialog = GObject.registerClass(
             this.close();
             this.onFinish();
           },
-          key: Clutter.Escape
+          key: Clutter.KEY_Escape
         },
         {
           label: ok_label,
@@ -98,6 +113,9 @@ const QRDialog = GObject.registerClass(
       this._qrImagePath = qrImagePath;
       this._textServer = textServer;
       this._isServerMode = textServer !== null;
+
+      // However the dialog goes away, stop sharing
+      this.connect('destroy', () => this._cleanup());
 
       let main_box = new St.BoxLayout({
         vertical: true,
@@ -155,11 +173,10 @@ const QRDialog = GObject.registerClass(
         {
           label: _('Close'),
           action: () => {
-            this._cleanup();
             this.close();
             this.onFinish();
           },
-          key: Clutter.Escape
+          key: Clutter.KEY_Escape
         },
         {
           label: _('Save to Downloads'),
@@ -170,11 +187,17 @@ const QRDialog = GObject.registerClass(
       ]);
     }
 
+    close(timestamp) {
+      // Right away, not after the closing animation
+      this._cleanup();
+      super.close(timestamp);
+    }
+
     _cleanup() {
-      if (this._textServer) {
-        this._textServer.stop();
-        this._textServer = null;
-      }
+      if (this._cleanedUp) return;
+      this._cleanedUp = true;
+      this._textServer?.stop();
+      deleteQRCode(this._qrImagePath);
     }
 
     _saveToDownloads() {

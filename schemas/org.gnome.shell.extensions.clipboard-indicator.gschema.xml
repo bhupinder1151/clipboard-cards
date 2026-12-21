@@ -2,20 +2,19 @@
     <schema id="org.gnome.shell.extensions.clipboard-indicator"
         path="/org/gnome/shell/extensions/clipboard-indicator/">
 
-    <key name="paste-button" type="b">
-        <default>true</default>
-        <summary>Add button to paste an entry</summary>
-        <description>
-            If true, adds another button to each menu entry that lets you immediately paste it
-        </description>
+    <key type="i" name="preview-lines">
+        <default>2</default>
+        <summary>Number of lines to show of each clipboard item</summary>
+        <range min="1" max="3"/>
     </key>
 
-    <key name="pinned-on-bottom" type="b">
-        <default>false</default>
-        <summary>Display the pinned section on the bottom</summary>
+    <key type="i" name="show-actions">
+        <default>0</default>
+        <summary>When to show the buttons of an item</summary>
         <description>
-            If true, places the "pinned" section on the bottom
+            0 - when it is pointed at or selected, 1 - always
         </description>
+        <range min="0" max="1"/>
     </key>
 
     <key name="enable-deletion" type="b">
@@ -52,16 +51,6 @@
     <key name="paste-on-select" type="b">
         <default>false</default>
         <summary>Paste on select</summary>
-    </key>
-
-    <key type="i" name="preview-size">
-        <default>30</default>
-        <summary>Amount of visible characters for clipboard items </summary>
-        <description>
-            The number of characters to display for every clipboard item in
-            the history menu
-        </description>
-        <range min="10" max="100"/>
     </key>
 
     <key type="i" name="topbar-preview-size">
@@ -239,6 +228,13 @@
             <description>
                 The custom folder path where clipboard history will be stored.
                 Only used when use-custom-storage is enabled.
+            </description>
+        </key>
+        <key name="last-boot-id" type="s">
+            <default>''</default>
+            <summary>Boot in which the extension last ran</summary>
+            <description>
+                Used internally to clear the history once per boot.
             </description>
         </key>
     </schema>

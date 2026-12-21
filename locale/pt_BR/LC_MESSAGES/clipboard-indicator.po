@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-04 21:43+0530\n"
+"POT-Creation-Date: 2026-12-22 02:30+0530\n"
 "PO-Revision-Date: 2017-11-09 03:01-0300\n"
 "Last-Translator: Diego R Lima <contact@diegoribeiro.net>\n"
 "Language-Team: \n"
@@ -21,387 +21,570 @@ msgstr ""
 "X-Poedit-SearchPath-0: prefs.js\n"
 "X-Poedit-SearchPath-1: extension.js\n"
 
-#: confirmDialog.js:112
+#: clipCard.js:21
+msgid "Text"
+msgstr "Texto"
+
+#: clipCard.js:22
+msgid "Link"
+msgstr "Link"
+
+#: clipCard.js:23
+msgid "Image"
+msgstr "Imagem"
+
+#: clipCard.js:24 extension.js:298
+msgid "Code"
+msgstr "Código"
+
+#: clipCard.js:25
+msgid "Color"
+msgstr "Cor"
+
+#: clipCard.js:30
+msgid "just now"
+msgstr "agora mesmo"
+
+#: clipCard.js:31
+#, javascript-format
+msgid "%d min"
+msgstr "%d min"
+
+#: clipCard.js:32
+#, javascript-format
+msgid "%d h"
+msgstr "%d h"
+
+#: clipCard.js:33
+#, javascript-format
+msgid "%d d"
+msgstr "%d d"
+
+#: clipCard.js:144 clipCard.js:283
+msgid "Pin"
+msgstr "Fixar"
+
+#: clipCard.js:145
+msgid "Paste"
+msgstr "Colar"
+
+#: clipCard.js:148
+msgid "Share"
+msgstr "Compartilhar"
+
+#: clipCard.js:151
+msgid "Delete"
+msgstr "Excluir"
+
+#: clipCard.js:283
+msgid "Unpin"
+msgstr "Desafixar"
+
+#: confirmDialog.js:130
 msgid "QR Code (URL)"
 msgstr "Código QR (URL)"
 
-#: confirmDialog.js:112
+#: confirmDialog.js:130
 msgid "QR Code"
 msgstr "Código QR"
 
-#: confirmDialog.js:138
+#: confirmDialog.js:156
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "Escaneie QR ou digite URL na mesma rede WiFi"
 
-#: confirmDialog.js:156
+#: confirmDialog.js:174
 msgid "Close"
 msgstr "Fechar"
 
-#: confirmDialog.js:165
+#: confirmDialog.js:182
 msgid "Save to Downloads"
 msgstr "Salvar em Downloads"
 
-#: extension.js:114
+#: extension.js:122
 msgid "Text will be here"
 msgstr "O texto estará aqui"
 
-#: extension.js:190
+#: extension.js:252
 msgid "Type here to search..."
 msgstr "Digite aqui para pesquisar..."
 
-#: extension.js:258
-msgid "Receive Text"
-msgstr ""
+#: extension.js:270
+msgid "Not recording"
+msgstr "Não está gravando"
 
-#: extension.js:272 prefs.js:319
+#: extension.js:273
+msgid "What you copy is not being saved"
+msgstr "O que você copia não está sendo salvo"
+
+#: extension.js:282 prefs.js:300
 msgid "Private mode"
 msgstr "Modo privado"
 
-#: extension.js:286 prefs.js:321
+#: extension.js:294
+msgid "All"
+msgstr "Todos"
+
+#: extension.js:295
+msgid "Pinned"
+msgstr "Fixados"
+
+#: extension.js:296
+msgid "Links"
+msgstr "Links"
+
+#: extension.js:297
+msgid "Images"
+msgstr "Imagens"
+
+#: extension.js:351
+msgid "Receive Text"
+msgstr "Receber texto"
+
+#: extension.js:354 prefs.js:299
 msgid "Clear history"
 msgstr "Apagar histórico"
 
-#: extension.js:331
+#: extension.js:365
+msgid "Restart timer"
+msgstr "Reiniciar temporizador"
+
+#: extension.js:370
 msgid "Settings"
 msgstr "Configurações"
 
-#: extension.js:356
+#: extension.js:402
+msgid "Nothing found"
+msgstr "Nada encontrado"
+
+#: extension.js:402
 #, fuzzy
 msgid "Clipboard is empty"
 msgstr "Conteúdo da área de transferência"
 
-#: extension.js:674
+#: extension.js:517
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:685
+#: extension.js:524
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:700
+#: extension.js:536
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:711
+#: extension.js:543
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "Copiado para a área de transferência"
 
-#: extension.js:734
+#: extension.js:574
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:738
+#: extension.js:578
 msgid "Clear all?"
 msgstr "Deseja limpar tudo?"
 
-#: extension.js:739
+#: extension.js:579
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr ""
 "Tem certeza de que deseja excluir todos os itens da área de transferência?"
 
-#: extension.js:740
+#: extension.js:580
 msgid "This operation cannot be undone."
 msgstr "Esta operação não pode ser desfeita"
 
-#: extension.js:742
+#: extension.js:582
 msgid "Clear"
 msgstr "Limpar"
 
-#: extension.js:742 extension.js:913
+#: extension.js:582 extension.js:794
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: extension.js:757
+#: extension.js:597
 msgid "Clipboard history cleared"
 msgstr "Histórico da área de transferência apagado"
 
-#: extension.js:760
+#: extension.js:600
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Histórico da área de transferência apagado"
 
-#: extension.js:912
+#: extension.js:693
+msgid "The storage folder cannot be used"
+msgstr "A pasta de armazenamento não pode ser usada"
+
+#: extension.js:725
+msgid "The history file cannot be opened. New items will not be saved."
+msgstr ""
+"O arquivo do histórico não pode ser aberto. Novos itens não serão salvos."
+
+#: extension.js:728
+msgid "The history file was damaged. A copy of it is in the storage folder."
+msgstr ""
+"O arquivo do histórico estava danificado. Há uma cópia na pasta de "
+"armazenamento."
+
+#: extension.js:793
 msgid "Copied to clipboard"
 msgstr "Copiado para a área de transferência"
 
-#: prefs.js:33
-msgid "History Size"
-msgstr "Tamanho do histórico"
-
-#: prefs.js:42
-msgid "Preview Size (characters)"
-msgstr "Tamanho da visualização (caracteres)"
-
-#: prefs.js:51
-#, fuzzy
-msgid "Max cache file size (MB)"
-msgstr "Tamanho máximo do arquivo de cache (kb)"
-
-#: prefs.js:60
-msgid "Number of characters in top bar"
-msgstr "Número de caracteres na barra superior"
-
-#: prefs.js:69
+#: prefs.js:79
 msgid "What to show in top bar"
 msgstr "O que mostrar na barra superior"
 
-#: prefs.js:74
+#: prefs.js:80
+msgid "Icon"
+msgstr "Ícone"
+
+#: prefs.js:80
+msgid "Clipboard Content"
+msgstr "Conteúdo da área de transferência"
+
+#: prefs.js:80
+msgid "Both"
+msgstr "Ambos"
+
+#: prefs.js:80
+msgid "Neither"
+msgstr ""
+
+#: prefs.js:82
+msgid "Number of characters in top bar"
+msgstr "Número de caracteres na barra superior"
+
+#: prefs.js:83
 #, fuzzy
 msgid "Remove down arrow in top bar"
 msgstr "Número de caracteres na barra superior"
 
-#: prefs.js:78
-#, fuzzy
-msgid "Cache only pinned items"
-msgstr "Manter cache apenas de favoritos"
+#: prefs.js:93
+msgid "General"
+msgstr "Geral"
 
-#: prefs.js:82
+#: prefs.js:94
+msgid "Menu"
+msgstr "Menu"
+
+#: prefs.js:95
+msgid "Preview lines"
+msgstr "Linhas da prévia"
+
+#: prefs.js:96
+msgid "Show actions"
+msgstr "Mostrar ações"
+
+#: prefs.js:96
+msgid "On hover"
+msgstr "Ao passar o mouse"
+
+#: prefs.js:96
+msgid "Always"
+msgstr "Sempre"
+
+#: prefs.js:98
+msgid "When selecting an item"
+msgstr "Ao selecionar um item"
+
+#: prefs.js:99
+msgid "Paste it immediately"
+msgstr "Colar imediatamente"
+
+#: prefs.js:100
+msgid "Move it to the top"
+msgstr "Mover para o topo"
+
+#: prefs.js:102
+msgid "Search"
+msgstr "Pesquisa"
+
+#: prefs.js:103
+msgid "Case-sensitive search"
+msgstr "Diferenciar maiúsculas de minúsculas"
+
+#: prefs.js:104
+msgid "Regular expression matching in search"
+msgstr "Expressões regulares na pesquisa"
+
+#: prefs.js:106
+msgid "Top bar"
+msgstr "Barra superior"
+
+#: prefs.js:107
+msgid "Notifications"
+msgstr ""
+
+#: prefs.js:108
 msgid "Show notification on copy"
 msgstr "Mostrar notificação sobre cópia"
 
-#: prefs.js:86
+#: prefs.js:109
 #, fuzzy
 msgid "Show notification on cycle"
 msgstr "Mostrar notificação sobre cópia"
 
-#: prefs.js:90
-#, fuzzy
-msgid "Show confirmation on Clear History"
-msgstr "Mostrar notificação sobre cópia"
-
-#: prefs.js:94
-msgid "Remove whitespace around text"
-msgstr "Remover os espaços em branco ao redor do texto"
-
-#: prefs.js:98
-msgid "Move item to the top after selection"
-msgstr "Mover o item para o topo após a seleção"
-
-#: prefs.js:102
-msgid "Keep selected entry after Clear History"
-msgstr ""
-
-#: prefs.js:106
-msgid "Show paste buttons"
-msgstr ""
-
-#: prefs.js:107
-msgid "Adds a paste button to each entry that lets you paste it directly"
-msgstr ""
-
-#: prefs.js:111
-msgid "Place the pinned section on the bottom"
-msgstr ""
-
-#: prefs.js:112
-msgid "Requires restarting the extension"
-msgstr ""
-
-#: prefs.js:116
-#, fuzzy
-msgid "Clear clipboard history on system reboot"
-msgstr "Histórico da área de transferência apagado"
-
-#: prefs.js:120
-msgid "Paste on select"
-msgstr ""
-
-#: prefs.js:124
-msgid "Cache images"
-msgstr ""
-
-#: prefs.js:129
-msgid "Excluded Apps"
-msgstr ""
-
-#: prefs.js:130
-msgid "Content copied will not be saved while these apps are in focus"
-msgstr ""
-
-#: prefs.js:141
-msgid "Case-sensitive search"
-msgstr ""
-
-#: prefs.js:145
-msgid "Regular expression matching in search"
-msgstr ""
-
-#: prefs.js:150
+#: prefs.js:117
 msgid "Use custom storage location"
 msgstr "Usar local de armazenamento personalizado"
 
-#: prefs.js:151
-msgid "Store clipboard history in a custom folder instead of ~/.cache/"
-msgstr ""
-"Armazenar histórico da área de transferência em pasta personalizada em vez "
-"de ~/.cache/"
+#: prefs.js:118
+msgid "Your history moves along, unless the folder already contains one"
+msgstr "O histórico é movido junto, a menos que a pasta já contenha um"
 
-#: prefs.js:155
+#: prefs.js:122
+msgid "History"
+msgstr "Histórico"
+
+#: prefs.js:123
+msgid "Saving"
+msgstr "Salvamento"
+
+#: prefs.js:124
+msgid "History Size"
+msgstr "Tamanho do histórico"
+
+#: prefs.js:125
+msgid "Pinned items do not count"
+msgstr "Itens fixados não contam"
+
+#: prefs.js:126
+msgid "Save images in history"
+msgstr "Salvar imagens no histórico"
+
+#: prefs.js:127
+msgid "Remove whitespace around text"
+msgstr "Remover os espaços em branco ao redor do texto"
+
+#: prefs.js:129
+msgid "“Clear history” button"
+msgstr "Botão “Limpar histórico”"
+
+#: prefs.js:130
+msgid "Ask before clearing"
+msgstr "Perguntar antes de limpar"
+
+#: prefs.js:131
+msgid "Keep the current item"
+msgstr "Manter o item atual"
+
+#: prefs.js:133
+msgid "Storage"
+msgstr "Armazenamento"
+
+#: prefs.js:136
+msgid "Maximum file size (MB)"
+msgstr "Tamanho máximo do arquivo (MB)"
+
+#: prefs.js:137
+msgid ""
+"If the history file reaches this size, the next start keeps only the pinned "
+"items. The old file is kept as a backup."
+msgstr ""
+"Se o arquivo do histórico atingir esse tamanho, o próximo início manterá "
+"apenas os itens fixados. O arquivo antigo é mantido como backup."
+
+#: prefs.js:144
 msgid "Storage folder"
 msgstr "Pasta de armazenamento"
 
-#: prefs.js:156
-msgid "Not set"
-msgstr ""
-
-#: prefs.js:160
+#: prefs.js:145
 msgid "Browse..."
-msgstr ""
+msgstr "Procurar..."
 
-#: prefs.js:186
+#: prefs.js:150
+msgid "Not set"
+msgstr "Não definida"
+
+#: prefs.js:156
+msgid "Select Storage Folder"
+msgstr "Selecionar pasta de armazenamento"
+
+#: prefs.js:176
 #, fuzzy
 msgid "Clear clipboard history on interval"
 msgstr "Histórico da área de transferência apagado"
 
-#: prefs.js:190
+#: prefs.js:178
 msgid "History clear interval (in minutes)"
-msgstr ""
+msgstr "Intervalo de limpeza do histórico (em minutos)"
 
-#: prefs.js:202
-msgid "UI"
-msgstr ""
+#: prefs.js:181
+msgid "Privacy"
+msgstr "Privacidade"
+
+#: prefs.js:183
+msgid "Automatic clearing"
+msgstr "Limpeza automática"
+
+#: prefs.js:184
+#, fuzzy
+msgid "Clear clipboard history on system reboot"
+msgstr "Histórico da área de transferência apagado"
+
+#: prefs.js:185
+msgid "Pinned items are cleared too"
+msgstr "Os itens fixados também são apagados"
+
+#: prefs.js:189
+msgid "Disk"
+msgstr "Disco"
+
+#: prefs.js:190
+msgid "Save only pinned items to disk"
+msgstr "Salvar em disco apenas itens fixados"
+
+#: prefs.js:191
+msgid "Other items are lost when you lock the screen or log out"
+msgstr "Os outros itens são perdidos ao bloquear a tela ou encerrar a sessão"
 
 #: prefs.js:203
-msgid "Behavior"
-msgstr ""
-
-#: prefs.js:205
-msgid "Storage"
-msgstr "Armazenamento"
-
-#: prefs.js:206
-msgid "Changes require restarting GNOME Shell to take effect"
-msgstr "Alterações requerem reinicialização do GNOME Shell"
-
-#: prefs.js:208
-msgid "Exclusion"
-msgstr ""
-
-#: prefs.js:209
-msgid "Limits"
-msgstr ""
-
-#: prefs.js:210
-msgid "Topbar"
-msgstr ""
+msgid "Choose from installed applications"
+msgstr "Escolher entre os aplicativos instalados"
 
 #: prefs.js:211
-msgid "Notifications"
+msgid "Window class name, e.g. \"KeePassXC\""
 msgstr ""
 
-#: prefs.js:212
-msgid "Shortcuts"
+#: prefs.js:219
+msgid "Excluded Apps"
 msgstr ""
 
-#: prefs.js:213
-msgid "Search"
+#: prefs.js:220
+msgid "Content copied will not be saved while these apps are in focus"
 msgstr ""
 
-#: prefs.js:283
-msgid "Select Storage Folder"
-msgstr ""
+#: prefs.js:244
+msgid "Remove"
+msgstr "Remover"
 
-#: prefs.js:306
-msgid "Icon"
-msgstr "Ícone"
+#: prefs.js:254
+msgid "Search applications..."
+msgstr "Pesquisar aplicativos..."
 
-#: prefs.js:307
-msgid "Clipboard Content"
-msgstr "Conteúdo da área de transferência"
+#: prefs.js:288
+msgid "Choose an application"
+msgstr "Escolher um aplicativo"
 
-#: prefs.js:308
-msgid "Both"
-msgstr "Ambos"
-
-#: prefs.js:309
-msgid "Neither"
-msgstr ""
-
-#: prefs.js:320
-msgid "Toggle the menu"
-msgstr "Abrir menu"
-
-#: prefs.js:322
-msgid "Previous entry"
-msgstr "Entrada anterior"
-
-#: prefs.js:323
-msgid "Next entry"
-msgstr "Próxima entrada"
-
-#: prefs.js:328
+#: prefs.js:294
 #, fuzzy
 msgid "Enable shortcuts"
 msgstr "Atalhos do teclado"
 
-#: prefs.js:353
+#: prefs.js:296
+msgid "Toggle the menu"
+msgstr "Abrir menu"
+
+#: prefs.js:297
+msgid "Previous entry"
+msgstr "Entrada anterior"
+
+#: prefs.js:298
+msgid "Next entry"
+msgstr "Próxima entrada"
+
+#: prefs.js:304
+msgid "Shortcuts"
+msgstr ""
+
+#: prefs.js:307
+msgid ""
+"Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
+"it off."
+msgstr ""
+"Clique em um atalho para alterá-lo. Pressione Escape para cancelar ou "
+"Backspace para desativá-lo."
+
+#: prefs.js:322
 msgid "Disabled"
 msgstr ""
 
-#: prefs.js:362
+#: prefs.js:359
 #, fuzzy
 msgid "Enter shortcut"
 msgstr "Atalhos do teclado"
 
-#: prefs.js:449
-msgid "Window class name, e.g. \"KeePassXC\""
-msgstr ""
-
-#: prefs.js:461
-msgid "Choose from installed applications"
-msgstr ""
-
-#: prefs.js:478
-msgid "Search applications..."
-msgstr ""
-
-#: qrcode.js:109
+#: qrcode.js:138
 #, fuzzy
-msgid "Clipboard Sync"
-msgstr "Conteúdo da área de transferência"
+msgid "Clipboard Indicator Plus"
+msgstr "Clipboard Indicator Plus"
 
-#: qrcode.js:110
+#: qrcode.js:139
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:111
+#: qrcode.js:140
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:112 qrcode.js:118
+#: qrcode.js:141 qrcode.js:147
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:113
+#: qrcode.js:142
 msgid "Copy Text"
 msgstr "Copiar texto"
 
-#: qrcode.js:114
+#: qrcode.js:143
 msgid "Copied!"
 msgstr "Copiado!"
 
-#: qrcode.js:115
+#: qrcode.js:144
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:116
+#: qrcode.js:145
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:117
+#: qrcode.js:146
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Digite aqui para pesquisar..."
 
-#: qrcode.js:119
+#: qrcode.js:148
 #, fuzzy
 msgid "Connected to same WiFi network"
 msgstr "Escaneie QR ou digite URL na mesma rede WiFi"
 
+#~ msgid ""
+#~ "If the history file reaches this size, the next start begins with an "
+#~ "empty history, without pinned items. The old file is kept as a backup."
+#~ msgstr ""
+#~ "Se o arquivo do histórico atingir esse tamanho, o próximo início começará "
+#~ "com um histórico vazio, sem itens fixados. O arquivo antigo é mantido "
+#~ "como backup."
+
+#~ msgid "Preview Size (characters)"
+#~ msgstr "Tamanho da visualização (caracteres)"
+
 #, fuzzy
-#~ msgid "Clipboard Indicator Plus"
-#~ msgstr "Clipboard Indicator Plus"
+#~ msgid "Max cache file size (MB)"
+#~ msgstr "Tamanho máximo do arquivo de cache (kb)"
+
+#, fuzzy
+#~ msgid "Cache only pinned items"
+#~ msgstr "Manter cache apenas de favoritos"
+
+#, fuzzy
+#~ msgid "Show confirmation on Clear History"
+#~ msgstr "Mostrar notificação sobre cópia"
+
+#~ msgid "Move item to the top after selection"
+#~ msgstr "Mover o item para o topo após a seleção"
+
+#~ msgid "Store clipboard history in a custom folder instead of ~/.cache/"
+#~ msgstr ""
+#~ "Armazenar histórico da área de transferência em pasta personalizada em "
+#~ "vez de ~/.cache/"
+
+#~ msgid "Changes require restarting GNOME Shell to take effect"
+#~ msgstr "Alterações requerem reinicialização do GNOME Shell"
+
+#, fuzzy
+#~ msgid "Clipboard Sync"
+#~ msgstr "Conteúdo da área de transferência"
 
 #~ msgid "Manage and access your copied items"
 #~ msgstr "Gerenciar e acessar seus itens copiados"

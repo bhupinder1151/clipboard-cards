@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-shell-extension-clipboard-indicator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-04 21:43+0530\n"
+"POT-Creation-Date: 2026-12-22 02:30+0530\n"
 "PO-Revision-Date: 2020-10-05 23:34+0200\n"
 "Last-Translator: Ibai Oihanguren Sala <ibai@oihanguren.com>\n"
 "Language-Team: \n"
@@ -15,382 +15,544 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: confirmDialog.js:112
+#: clipCard.js:21
+msgid "Text"
+msgstr ""
+
+#: clipCard.js:22
+msgid "Link"
+msgstr ""
+
+#: clipCard.js:23
+msgid "Image"
+msgstr ""
+
+#: clipCard.js:24 extension.js:298
+msgid "Code"
+msgstr ""
+
+#: clipCard.js:25
+msgid "Color"
+msgstr ""
+
+#: clipCard.js:30
+msgid "just now"
+msgstr ""
+
+#: clipCard.js:31
+#, javascript-format
+msgid "%d min"
+msgstr ""
+
+#: clipCard.js:32
+#, javascript-format
+msgid "%d h"
+msgstr ""
+
+#: clipCard.js:33
+#, javascript-format
+msgid "%d d"
+msgstr ""
+
+#: clipCard.js:144 clipCard.js:283
+msgid "Pin"
+msgstr ""
+
+#: clipCard.js:145
+msgid "Paste"
+msgstr ""
+
+#: clipCard.js:148
+msgid "Share"
+msgstr ""
+
+#: clipCard.js:151
+msgid "Delete"
+msgstr ""
+
+#: clipCard.js:283
+msgid "Unpin"
+msgstr ""
+
+#: confirmDialog.js:130
 msgid "QR Code (URL)"
 msgstr ""
 
-#: confirmDialog.js:112
+#: confirmDialog.js:130
 msgid "QR Code"
 msgstr ""
 
-#: confirmDialog.js:138
+#: confirmDialog.js:156
 msgid "Scan QR or type URL on same WiFi network"
 msgstr ""
 
-#: confirmDialog.js:156
+#: confirmDialog.js:174
 msgid "Close"
 msgstr ""
 
-#: confirmDialog.js:165
+#: confirmDialog.js:182
 msgid "Save to Downloads"
 msgstr ""
 
-#: extension.js:114
+#: extension.js:122
 msgid "Text will be here"
 msgstr "Testua hemen azalduko da"
 
-#: extension.js:190
+#: extension.js:252
 msgid "Type here to search..."
 msgstr "Idatzi hemen bilatzeko..."
 
-#: extension.js:258
-msgid "Receive Text"
+#: extension.js:270
+msgid "Not recording"
 msgstr ""
 
-#: extension.js:272 prefs.js:319
+#: extension.js:273
+msgid "What you copy is not being saved"
+msgstr ""
+
+#: extension.js:282 prefs.js:300
 msgid "Private mode"
 msgstr "Modu pribatua"
 
-#: extension.js:286 prefs.js:321
+#: extension.js:294
+msgid "All"
+msgstr ""
+
+#: extension.js:295
+msgid "Pinned"
+msgstr ""
+
+#: extension.js:296
+msgid "Links"
+msgstr ""
+
+#: extension.js:297
+msgid "Images"
+msgstr ""
+
+#: extension.js:351
+msgid "Receive Text"
+msgstr ""
+
+#: extension.js:354 prefs.js:299
 msgid "Clear history"
 msgstr "Garbitu historia"
 
-#: extension.js:331
+#: extension.js:365
+msgid "Restart timer"
+msgstr ""
+
+#: extension.js:370
 msgid "Settings"
 msgstr "Ezarpenak"
 
-#: extension.js:356
+#: extension.js:402
+msgid "Nothing found"
+msgstr ""
+
+#: extension.js:402
 #, fuzzy
 msgid "Clipboard is empty"
 msgstr "Arbelaren edukia"
 
-#: extension.js:674
+#: extension.js:517
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:685
+#: extension.js:524
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:700
+#: extension.js:536
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:711
+#: extension.js:543
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "Arbelera kopiatuta"
 
-#: extension.js:734
+#: extension.js:574
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:738
+#: extension.js:578
 msgid "Clear all?"
 msgstr "Guztia garbitu?"
 
-#: extension.js:739
+#: extension.js:579
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Ziur arbeleko elementu guztiak kendu nahi dituzula?"
 
-#: extension.js:740
+#: extension.js:580
 msgid "This operation cannot be undone."
 msgstr "Ezin da eragiketa hau desegin."
 
-#: extension.js:742
+#: extension.js:582
 msgid "Clear"
 msgstr "Garbitu"
 
-#: extension.js:742 extension.js:913
+#: extension.js:582 extension.js:794
 msgid "Cancel"
 msgstr "Utzi"
 
-#: extension.js:757
+#: extension.js:597
 msgid "Clipboard history cleared"
 msgstr "Arbelaren historia garbituta"
 
-#: extension.js:760
+#: extension.js:600
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Arbelaren historia garbituta"
 
-#: extension.js:912
+#: extension.js:693
+msgid "The storage folder cannot be used"
+msgstr ""
+
+#: extension.js:725
+msgid "The history file cannot be opened. New items will not be saved."
+msgstr ""
+
+#: extension.js:728
+msgid "The history file was damaged. A copy of it is in the storage folder."
+msgstr ""
+
+#: extension.js:793
 msgid "Copied to clipboard"
 msgstr "Arbelera kopiatuta"
 
-#: prefs.js:33
-msgid "History Size"
-msgstr "Historiaren tamaina"
-
-#: prefs.js:42
-msgid "Preview Size (characters)"
-msgstr "Aurrebistaren tamaina (karaktereak)"
-
-#: prefs.js:51
-#, fuzzy
-msgid "Max cache file size (MB)"
-msgstr "Cache fitxategiaren gehienezko tamaina (kb)"
-
-#: prefs.js:60
-msgid "Number of characters in top bar"
-msgstr "Goiko barrako karaktere kopurua"
-
-#: prefs.js:69
+#: prefs.js:79
 msgid "What to show in top bar"
 msgstr "Zer erakutsi goiko barran"
 
-#: prefs.js:74
+#: prefs.js:80
+msgid "Icon"
+msgstr "Ikonoa"
+
+#: prefs.js:80
+msgid "Clipboard Content"
+msgstr "Arbelaren edukia"
+
+#: prefs.js:80
+msgid "Both"
+msgstr "Biak"
+
+#: prefs.js:80
+msgid "Neither"
+msgstr ""
+
+#: prefs.js:82
+msgid "Number of characters in top bar"
+msgstr "Goiko barrako karaktere kopurua"
+
+#: prefs.js:83
 msgid "Remove down arrow in top bar"
 msgstr "Kendu beheranzko gezia goiko barran"
 
-#: prefs.js:78
-#, fuzzy
-msgid "Cache only pinned items"
-msgstr "Cacheratu gogokoak soilik"
+#: prefs.js:93
+msgid "General"
+msgstr ""
 
-#: prefs.js:82
+#: prefs.js:94
+msgid "Menu"
+msgstr ""
+
+#: prefs.js:95
+msgid "Preview lines"
+msgstr ""
+
+#: prefs.js:96
+msgid "Show actions"
+msgstr ""
+
+#: prefs.js:96
+msgid "On hover"
+msgstr ""
+
+#: prefs.js:96
+msgid "Always"
+msgstr ""
+
+#: prefs.js:98
+msgid "When selecting an item"
+msgstr ""
+
+#: prefs.js:99
+msgid "Paste it immediately"
+msgstr ""
+
+#: prefs.js:100
+msgid "Move it to the top"
+msgstr ""
+
+#: prefs.js:102
+msgid "Search"
+msgstr ""
+
+#: prefs.js:103
+msgid "Case-sensitive search"
+msgstr ""
+
+#: prefs.js:104
+msgid "Regular expression matching in search"
+msgstr ""
+
+#: prefs.js:106
+msgid "Top bar"
+msgstr ""
+
+#: prefs.js:107
+msgid "Notifications"
+msgstr ""
+
+#: prefs.js:108
 msgid "Show notification on copy"
 msgstr "Erakutsi jakinarazpena kopiatzean"
 
-#: prefs.js:86
+#: prefs.js:109
 #, fuzzy
 msgid "Show notification on cycle"
 msgstr "Erakutsi jakinarazpena kopiatzean"
 
-#: prefs.js:90
-#, fuzzy
-msgid "Show confirmation on Clear History"
-msgstr "Erakutsi jakinarazpena kopiatzean"
-
-#: prefs.js:94
-msgid "Remove whitespace around text"
-msgstr "Kendu testuaren inguruko hutsuneak"
-
-#: prefs.js:98
-msgid "Move item to the top after selection"
-msgstr "Eraman elementua goraino hautatu ostean"
-
-#: prefs.js:102
-msgid "Keep selected entry after Clear History"
-msgstr ""
-
-#: prefs.js:106
-msgid "Show paste buttons"
-msgstr ""
-
-#: prefs.js:107
-msgid "Adds a paste button to each entry that lets you paste it directly"
-msgstr ""
-
-#: prefs.js:111
-msgid "Place the pinned section on the bottom"
-msgstr ""
-
-#: prefs.js:112
-msgid "Requires restarting the extension"
-msgstr ""
-
-#: prefs.js:116
-#, fuzzy
-msgid "Clear clipboard history on system reboot"
-msgstr "Arbelaren historia garbituta"
-
-#: prefs.js:120
-msgid "Paste on select"
-msgstr ""
-
-#: prefs.js:124
-msgid "Cache images"
-msgstr ""
-
-#: prefs.js:129
-msgid "Excluded Apps"
-msgstr ""
-
-#: prefs.js:130
-msgid "Content copied will not be saved while these apps are in focus"
-msgstr ""
-
-#: prefs.js:141
-msgid "Case-sensitive search"
-msgstr ""
-
-#: prefs.js:145
-msgid "Regular expression matching in search"
-msgstr ""
-
-#: prefs.js:150
+#: prefs.js:117
 msgid "Use custom storage location"
 msgstr ""
 
-#: prefs.js:151
-msgid "Store clipboard history in a custom folder instead of ~/.cache/"
+#: prefs.js:118
+msgid "Your history moves along, unless the folder already contains one"
 msgstr ""
 
-#: prefs.js:155
+#: prefs.js:122
+msgid "History"
+msgstr ""
+
+#: prefs.js:123
+msgid "Saving"
+msgstr ""
+
+#: prefs.js:124
+msgid "History Size"
+msgstr "Historiaren tamaina"
+
+#: prefs.js:125
+msgid "Pinned items do not count"
+msgstr ""
+
+#: prefs.js:126
+msgid "Save images in history"
+msgstr ""
+
+#: prefs.js:127
+msgid "Remove whitespace around text"
+msgstr "Kendu testuaren inguruko hutsuneak"
+
+#: prefs.js:129
+msgid "“Clear history” button"
+msgstr ""
+
+#: prefs.js:130
+msgid "Ask before clearing"
+msgstr ""
+
+#: prefs.js:131
+msgid "Keep the current item"
+msgstr ""
+
+#: prefs.js:133
+msgid "Storage"
+msgstr ""
+
+#: prefs.js:136
+msgid "Maximum file size (MB)"
+msgstr ""
+
+#: prefs.js:137
+msgid ""
+"If the history file reaches this size, the next start keeps only the pinned "
+"items. The old file is kept as a backup."
+msgstr ""
+
+#: prefs.js:144
 msgid "Storage folder"
 msgstr ""
 
-#: prefs.js:156
-msgid "Not set"
-msgstr ""
-
-#: prefs.js:160
+#: prefs.js:145
 msgid "Browse..."
 msgstr ""
 
-#: prefs.js:186
+#: prefs.js:150
+msgid "Not set"
+msgstr ""
+
+#: prefs.js:156
+msgid "Select Storage Folder"
+msgstr ""
+
+#: prefs.js:176
 #, fuzzy
 msgid "Clear clipboard history on interval"
 msgstr "Arbelaren historia garbituta"
 
-#: prefs.js:190
+#: prefs.js:178
 msgid "History clear interval (in minutes)"
 msgstr ""
 
-#: prefs.js:202
-msgid "UI"
+#: prefs.js:181
+msgid "Privacy"
+msgstr ""
+
+#: prefs.js:183
+msgid "Automatic clearing"
+msgstr ""
+
+#: prefs.js:184
+#, fuzzy
+msgid "Clear clipboard history on system reboot"
+msgstr "Arbelaren historia garbituta"
+
+#: prefs.js:185
+msgid "Pinned items are cleared too"
+msgstr ""
+
+#: prefs.js:189
+msgid "Disk"
+msgstr ""
+
+#: prefs.js:190
+msgid "Save only pinned items to disk"
+msgstr ""
+
+#: prefs.js:191
+msgid "Other items are lost when you lock the screen or log out"
 msgstr ""
 
 #: prefs.js:203
-msgid "Behavior"
-msgstr ""
-
-#: prefs.js:205
-msgid "Storage"
-msgstr ""
-
-#: prefs.js:206
-msgid "Changes require restarting GNOME Shell to take effect"
-msgstr ""
-
-#: prefs.js:208
-msgid "Exclusion"
-msgstr ""
-
-#: prefs.js:209
-msgid "Limits"
-msgstr ""
-
-#: prefs.js:210
-msgid "Topbar"
+msgid "Choose from installed applications"
 msgstr ""
 
 #: prefs.js:211
-msgid "Notifications"
+msgid "Window class name, e.g. \"KeePassXC\""
 msgstr ""
 
-#: prefs.js:212
-msgid "Shortcuts"
+#: prefs.js:219
+msgid "Excluded Apps"
 msgstr ""
 
-#: prefs.js:213
-msgid "Search"
+#: prefs.js:220
+msgid "Content copied will not be saved while these apps are in focus"
 msgstr ""
 
-#: prefs.js:283
-msgid "Select Storage Folder"
+#: prefs.js:244
+msgid "Remove"
 msgstr ""
 
-#: prefs.js:306
-msgid "Icon"
-msgstr "Ikonoa"
-
-#: prefs.js:307
-msgid "Clipboard Content"
-msgstr "Arbelaren edukia"
-
-#: prefs.js:308
-msgid "Both"
-msgstr "Biak"
-
-#: prefs.js:309
-msgid "Neither"
+#: prefs.js:254
+msgid "Search applications..."
 msgstr ""
 
-#: prefs.js:320
-msgid "Toggle the menu"
-msgstr "Erakutsi/ezkutatu menua"
+#: prefs.js:288
+msgid "Choose an application"
+msgstr ""
 
-#: prefs.js:322
-msgid "Previous entry"
-msgstr "Aurreko sarrera"
-
-#: prefs.js:323
-msgid "Next entry"
-msgstr "Hurrengo sarrera"
-
-#: prefs.js:328
+#: prefs.js:294
 #, fuzzy
 msgid "Enable shortcuts"
 msgstr "Laster-teklak"
 
-#: prefs.js:353
+#: prefs.js:296
+msgid "Toggle the menu"
+msgstr "Erakutsi/ezkutatu menua"
+
+#: prefs.js:297
+msgid "Previous entry"
+msgstr "Aurreko sarrera"
+
+#: prefs.js:298
+msgid "Next entry"
+msgstr "Hurrengo sarrera"
+
+#: prefs.js:304
+msgid "Shortcuts"
+msgstr ""
+
+#: prefs.js:307
+msgid ""
+"Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
+"it off."
+msgstr ""
+
+#: prefs.js:322
 msgid "Disabled"
 msgstr ""
 
-#: prefs.js:362
+#: prefs.js:359
 #, fuzzy
 msgid "Enter shortcut"
 msgstr "Laster-teklak"
 
-#: prefs.js:449
-msgid "Window class name, e.g. \"KeePassXC\""
-msgstr ""
-
-#: prefs.js:461
-msgid "Choose from installed applications"
-msgstr ""
-
-#: prefs.js:478
-msgid "Search applications..."
-msgstr ""
-
-#: qrcode.js:109
+#: qrcode.js:138
 #, fuzzy
-msgid "Clipboard Sync"
-msgstr "Arbelaren edukia"
+msgid "Clipboard Indicator Plus"
+msgstr "Arbelaren historia garbituta"
 
-#: qrcode.js:110
+#: qrcode.js:139
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:111
+#: qrcode.js:140
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:112 qrcode.js:118
+#: qrcode.js:141 qrcode.js:147
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:113
+#: qrcode.js:142
 msgid "Copy Text"
 msgstr ""
 
-#: qrcode.js:114
+#: qrcode.js:143
 msgid "Copied!"
 msgstr ""
 
-#: qrcode.js:115
+#: qrcode.js:144
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:116
+#: qrcode.js:145
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:117
+#: qrcode.js:146
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Idatzi hemen bilatzeko..."
 
-#: qrcode.js:119
+#: qrcode.js:148
 msgid "Connected to same WiFi network"
 msgstr ""
 
+#~ msgid "Preview Size (characters)"
+#~ msgstr "Aurrebistaren tamaina (karaktereak)"
+
 #, fuzzy
-#~ msgid "Clipboard Indicator Plus"
-#~ msgstr "Arbelaren historia garbituta"
+#~ msgid "Max cache file size (MB)"
+#~ msgstr "Cache fitxategiaren gehienezko tamaina (kb)"
+
+#, fuzzy
+#~ msgid "Cache only pinned items"
+#~ msgstr "Cacheratu gogokoak soilik"
+
+#, fuzzy
+#~ msgid "Show confirmation on Clear History"
+#~ msgstr "Erakutsi jakinarazpena kopiatzean"
+
+#~ msgid "Move item to the top after selection"
+#~ msgstr "Eraman elementua goraino hautatu ostean"
+
+#, fuzzy
+#~ msgid "Clipboard Sync"
+#~ msgstr "Arbelaren edukia"
 
 #~ msgid "Refresh Interval (ms)"
 #~ msgstr "Berritze-maiztasuna (ms)"

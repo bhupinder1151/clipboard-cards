@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: unnamed project\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-04 21:43+0530\n"
+"POT-Creation-Date: 2026-12-22 02:30+0530\n"
 "PO-Revision-Date: 2025-09-09 20:02+0200\n"
 "Last-Translator: Adam Lewicki <a.lewick95@gmail.com>\n"
 "Language-Team: Polish\n"
@@ -22,379 +22,577 @@ msgstr ""
 "|| n%100>=20) ? 1 : 2);\n"
 "X-Generator: Poedit 3.7\n"
 
-#: confirmDialog.js:112
+#: clipCard.js:21
+msgid "Text"
+msgstr ""
+
+#: clipCard.js:22
+msgid "Link"
+msgstr ""
+
+#: clipCard.js:23
+msgid "Image"
+msgstr ""
+
+#: clipCard.js:24 extension.js:298
+msgid "Code"
+msgstr ""
+
+#: clipCard.js:25
+msgid "Color"
+msgstr ""
+
+#: clipCard.js:30
+msgid "just now"
+msgstr ""
+
+#: clipCard.js:31
+#, javascript-format
+msgid "%d min"
+msgstr ""
+
+#: clipCard.js:32
+#, javascript-format
+msgid "%d h"
+msgstr ""
+
+#: clipCard.js:33
+#, javascript-format
+msgid "%d d"
+msgstr ""
+
+#: clipCard.js:144 clipCard.js:283
+msgid "Pin"
+msgstr ""
+
+#: clipCard.js:145
+msgid "Paste"
+msgstr ""
+
+#: clipCard.js:148
+msgid "Share"
+msgstr ""
+
+#: clipCard.js:151
+msgid "Delete"
+msgstr ""
+
+#: clipCard.js:283
+msgid "Unpin"
+msgstr ""
+
+#: confirmDialog.js:130
 msgid "QR Code (URL)"
 msgstr ""
 
-#: confirmDialog.js:112
+#: confirmDialog.js:130
 msgid "QR Code"
 msgstr ""
 
-#: confirmDialog.js:138
+#: confirmDialog.js:156
 msgid "Scan QR or type URL on same WiFi network"
 msgstr ""
 
-#: confirmDialog.js:156
+#: confirmDialog.js:174
 msgid "Close"
 msgstr ""
 
-#: confirmDialog.js:165
+#: confirmDialog.js:182
 msgid "Save to Downloads"
 msgstr ""
 
-#: extension.js:114
+#: extension.js:122
 msgid "Text will be here"
 msgstr "Treść będzie tutaj"
 
-#: extension.js:190
+#: extension.js:252
 msgid "Type here to search..."
 msgstr "Wpisz tutaj, aby wyszukać..."
 
-#: extension.js:258
-msgid "Receive Text"
+#: extension.js:270
+msgid "Not recording"
 msgstr ""
 
-#: extension.js:272 prefs.js:319
+#: extension.js:273
+msgid "What you copy is not being saved"
+msgstr ""
+
+#: extension.js:282 prefs.js:300
 msgid "Private mode"
 msgstr "Tryb prywatny"
 
-#: extension.js:286 prefs.js:321
+#: extension.js:294
+msgid "All"
+msgstr ""
+
+#: extension.js:295
+msgid "Pinned"
+msgstr ""
+
+#: extension.js:296
+msgid "Links"
+msgstr ""
+
+#: extension.js:297
+msgid "Images"
+msgstr ""
+
+#: extension.js:351
+msgid "Receive Text"
+msgstr ""
+
+#: extension.js:354 prefs.js:299
 msgid "Clear history"
 msgstr "Wyczyść historię"
 
-#: extension.js:331
+#: extension.js:365
+msgid "Restart timer"
+msgstr ""
+
+#: extension.js:370
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: extension.js:356
+#: extension.js:402
+msgid "Nothing found"
+msgstr ""
+
+#: extension.js:402
 msgid "Clipboard is empty"
 msgstr "Schowek jest pusty"
 
-#: extension.js:674
+#: extension.js:517
 msgid "Failed to start text server"
 msgstr ""
 
-#: extension.js:685
+#: extension.js:524
 msgid "Failed to generate QR code. Is qrencode installed?"
 msgstr ""
 
-#: extension.js:700
+#: extension.js:536
 msgid "Failed to start sync server"
 msgstr ""
 
-#: extension.js:711
+#: extension.js:543
 #, fuzzy
 msgid "Failed to start clipboard sync"
 msgstr "Skopiowano do schowka"
 
-#: extension.js:734
+#: extension.js:574
 msgid "Text received from phone"
 msgstr ""
 
-#: extension.js:738
+#: extension.js:578
 msgid "Clear all?"
 msgstr "Wyczyścić wszystko?"
 
-#: extension.js:739
+#: extension.js:579
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Czy jesteś pewien, że chcesz usunąć wszystkie elementy ze schowka?"
 
-#: extension.js:740
+#: extension.js:580
 msgid "This operation cannot be undone."
 msgstr "Tej operacji nie będzie można cofnąć."
 
-#: extension.js:742
+#: extension.js:582
 msgid "Clear"
 msgstr "Wyczyść"
 
-#: extension.js:742 extension.js:913
+#: extension.js:582 extension.js:794
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: extension.js:757
+#: extension.js:597
 msgid "Clipboard history cleared"
 msgstr "Wyczyszczono historię schowka"
 
-#: extension.js:760
+#: extension.js:600
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Wyczyszczono historię schowka"
 
-#: extension.js:912
+#: extension.js:693
+msgid "The storage folder cannot be used"
+msgstr ""
+
+#: extension.js:725
+msgid "The history file cannot be opened. New items will not be saved."
+msgstr ""
+
+#: extension.js:728
+msgid "The history file was damaged. A copy of it is in the storage folder."
+msgstr ""
+
+#: extension.js:793
 msgid "Copied to clipboard"
 msgstr "Skopiowano do schowka"
 
-#: prefs.js:33
-msgid "History Size"
-msgstr "Rozmiar historii"
-
-#: prefs.js:42
-msgid "Preview Size (characters)"
-msgstr "Rozmiar podglądu (znaki)"
-
-#: prefs.js:51
-msgid "Max cache file size (MB)"
-msgstr "Maksymalny rozmiar buforu (MB)"
-
-#: prefs.js:60
-msgid "Number of characters in top bar"
-msgstr "Liczba znaków na panelu"
-
-#: prefs.js:69
+#: prefs.js:79
 msgid "What to show in top bar"
 msgstr "Pokazywanie na panelu"
 
-#: prefs.js:74
+#: prefs.js:80
+msgid "Icon"
+msgstr "Ikona"
+
+#: prefs.js:80
+msgid "Clipboard Content"
+msgstr "Zawartość schowka"
+
+#: prefs.js:80
+msgid "Both"
+msgstr "Oba"
+
+#: prefs.js:80
+msgid "Neither"
+msgstr "Żaden"
+
+#: prefs.js:82
+msgid "Number of characters in top bar"
+msgstr "Liczba znaków na panelu"
+
+#: prefs.js:83
 msgid "Remove down arrow in top bar"
 msgstr "Usuń strzałkę w dół na panelu"
 
-#: prefs.js:78
-msgid "Cache only pinned items"
-msgstr "Pamięć podręczna tylko dla przypiętych elementów"
+#: prefs.js:93
+msgid "General"
+msgstr ""
 
-#: prefs.js:82
+#: prefs.js:94
+msgid "Menu"
+msgstr ""
+
+#: prefs.js:95
+msgid "Preview lines"
+msgstr ""
+
+#: prefs.js:96
+msgid "Show actions"
+msgstr ""
+
+#: prefs.js:96
+msgid "On hover"
+msgstr ""
+
+#: prefs.js:96
+msgid "Always"
+msgstr ""
+
+#: prefs.js:98
+msgid "When selecting an item"
+msgstr ""
+
+#: prefs.js:99
+msgid "Paste it immediately"
+msgstr ""
+
+#: prefs.js:100
+msgid "Move it to the top"
+msgstr ""
+
+#: prefs.js:102
+msgid "Search"
+msgstr ""
+
+#: prefs.js:103
+msgid "Case-sensitive search"
+msgstr ""
+
+#: prefs.js:104
+msgid "Regular expression matching in search"
+msgstr ""
+
+#: prefs.js:106
+msgid "Top bar"
+msgstr ""
+
+#: prefs.js:107
+msgid "Notifications"
+msgstr "Powiadomienia"
+
+#: prefs.js:108
 msgid "Show notification on copy"
 msgstr "Pokaż powiadomienie po skopiowaniu"
 
-#: prefs.js:86
+#: prefs.js:109
 msgid "Show notification on cycle"
 msgstr "Pokaż powiadomienie po przełączeniu"
 
-#: prefs.js:90
-msgid "Show confirmation on Clear History"
-msgstr "Pokaż powiadomienie po wyczyszczeniu historii"
+#: prefs.js:117
+msgid "Use custom storage location"
+msgstr ""
 
-#: prefs.js:94
+#: prefs.js:118
+msgid "Your history moves along, unless the folder already contains one"
+msgstr ""
+
+#: prefs.js:122
+msgid "History"
+msgstr ""
+
+#: prefs.js:123
+msgid "Saving"
+msgstr ""
+
+#: prefs.js:124
+msgid "History Size"
+msgstr "Rozmiar historii"
+
+#: prefs.js:125
+msgid "Pinned items do not count"
+msgstr ""
+
+#: prefs.js:126
+msgid "Save images in history"
+msgstr ""
+
+#: prefs.js:127
 msgid "Remove whitespace around text"
 msgstr "Usuń białe znaki przed/po tekście"
 
-#: prefs.js:98
-msgid "Move item to the top after selection"
-msgstr "Przenieś na początek po wybraniu"
-
-#: prefs.js:102
-msgid "Keep selected entry after Clear History"
-msgstr "Zachowaj wybraną pozycję po wyczyszczeniu historii"
-
-#: prefs.js:106
-msgid "Show paste buttons"
-msgstr "Pokaż przyciski wklejania"
-
-#: prefs.js:107
-msgid "Adds a paste button to each entry that lets you paste it directly"
+#: prefs.js:129
+msgid "“Clear history” button"
 msgstr ""
-"Dodaje przycisk wklejania przy każdym wpisie, który pozwala wkleić go "
-"bezpośrednio"
 
-#: prefs.js:111
-msgid "Place the pinned section on the bottom"
-msgstr "Umieść sekcje z przypiętymi pozycjami na dole"
+#: prefs.js:130
+msgid "Ask before clearing"
+msgstr ""
 
-#: prefs.js:112
-msgid "Requires restarting the extension"
-msgstr "Wymaga ponownego uruchomienia rozszerzenia"
+#: prefs.js:131
+msgid "Keep the current item"
+msgstr ""
 
-#: prefs.js:116
+#: prefs.js:133
+msgid "Storage"
+msgstr ""
+
+#: prefs.js:136
+msgid "Maximum file size (MB)"
+msgstr ""
+
+#: prefs.js:137
+msgid ""
+"If the history file reaches this size, the next start keeps only the pinned "
+"items. The old file is kept as a backup."
+msgstr ""
+
+#: prefs.js:144
+msgid "Storage folder"
+msgstr ""
+
+#: prefs.js:145
+msgid "Browse..."
+msgstr ""
+
+#: prefs.js:150
+msgid "Not set"
+msgstr ""
+
+#: prefs.js:156
+msgid "Select Storage Folder"
+msgstr ""
+
+#: prefs.js:176
+#, fuzzy
+msgid "Clear clipboard history on interval"
+msgstr "Wyczyść historię przy uruchamianiu systemu"
+
+#: prefs.js:178
+msgid "History clear interval (in minutes)"
+msgstr ""
+
+#: prefs.js:181
+msgid "Privacy"
+msgstr ""
+
+#: prefs.js:183
+msgid "Automatic clearing"
+msgstr ""
+
+#: prefs.js:184
 msgid "Clear clipboard history on system reboot"
 msgstr "Wyczyść historię przy uruchamianiu systemu"
 
-#: prefs.js:120
-msgid "Paste on select"
-msgstr "Wklej po wybraniu"
+#: prefs.js:185
+msgid "Pinned items are cleared too"
+msgstr ""
 
-#: prefs.js:124
-msgid "Cache images"
-msgstr "Bufor obrazów"
+#: prefs.js:189
+msgid "Disk"
+msgstr ""
 
-#: prefs.js:129
+#: prefs.js:190
+msgid "Save only pinned items to disk"
+msgstr ""
+
+#: prefs.js:191
+msgid "Other items are lost when you lock the screen or log out"
+msgstr ""
+
+#: prefs.js:203
+#, fuzzy
+msgid "Choose from installed applications"
+msgstr "Lista wykluczonych aplikacji"
+
+#: prefs.js:211
+msgid "Window class name, e.g. \"KeePassXC\""
+msgstr "Nazwa klasy okna, np. \"KeePassXC\""
+
+#: prefs.js:219
 msgid "Excluded Apps"
 msgstr "Wykluczone aplikacje"
 
-#: prefs.js:130
+#: prefs.js:220
 msgid "Content copied will not be saved while these apps are in focus"
 msgstr ""
 "Kopiowana treść nie zostanie zapisana, gdy te aplikacje są na pierwszym "
 "planie"
 
-#: prefs.js:141
-msgid "Case-sensitive search"
+#: prefs.js:244
+msgid "Remove"
 msgstr ""
 
-#: prefs.js:145
-msgid "Regular expression matching in search"
-msgstr ""
-
-#: prefs.js:150
-msgid "Use custom storage location"
-msgstr ""
-
-#: prefs.js:151
-msgid "Store clipboard history in a custom folder instead of ~/.cache/"
-msgstr ""
-
-#: prefs.js:155
-msgid "Storage folder"
-msgstr ""
-
-#: prefs.js:156
-msgid "Not set"
-msgstr ""
-
-#: prefs.js:160
-msgid "Browse..."
-msgstr ""
-
-#: prefs.js:186
-#, fuzzy
-msgid "Clear clipboard history on interval"
-msgstr "Wyczyść historię przy uruchamianiu systemu"
-
-#: prefs.js:190
-msgid "History clear interval (in minutes)"
-msgstr ""
-
-#: prefs.js:202
-msgid "UI"
-msgstr "Interfejs użytkownika"
-
-#: prefs.js:203
-msgid "Behavior"
-msgstr "Zachowanie"
-
-#: prefs.js:205
-msgid "Storage"
-msgstr ""
-
-#: prefs.js:206
-msgid "Changes require restarting GNOME Shell to take effect"
-msgstr ""
-
-#: prefs.js:208
-msgid "Exclusion"
-msgstr "Wykluczanie"
-
-#: prefs.js:209
-msgid "Limits"
-msgstr "Limity"
-
-#: prefs.js:210
-msgid "Topbar"
-msgstr "Panel systemowy"
-
-#: prefs.js:211
-msgid "Notifications"
-msgstr "Powiadomienia"
-
-#: prefs.js:212
-msgid "Shortcuts"
-msgstr "Skróty klawiszowe"
-
-#: prefs.js:213
-msgid "Search"
-msgstr ""
-
-#: prefs.js:283
-msgid "Select Storage Folder"
-msgstr ""
-
-#: prefs.js:306
-msgid "Icon"
-msgstr "Ikona"
-
-#: prefs.js:307
-msgid "Clipboard Content"
-msgstr "Zawartość schowka"
-
-#: prefs.js:308
-msgid "Both"
-msgstr "Oba"
-
-#: prefs.js:309
-msgid "Neither"
-msgstr "Żaden"
-
-#: prefs.js:320
-msgid "Toggle the menu"
-msgstr "Pokaż zawartość schowka"
-
-#: prefs.js:322
-msgid "Previous entry"
-msgstr "Poprzednia pozycja"
-
-#: prefs.js:323
-msgid "Next entry"
-msgstr "Następna pozycja"
-
-#: prefs.js:328
-msgid "Enable shortcuts"
-msgstr "Włącz skróty klawiszowe"
-
-#: prefs.js:353
-msgid "Disabled"
-msgstr "Wyłączony"
-
-#: prefs.js:362
-msgid "Enter shortcut"
-msgstr "Wprowadź skrót klawiszowy"
-
-#: prefs.js:449
-msgid "Window class name, e.g. \"KeePassXC\""
-msgstr "Nazwa klasy okna, np. \"KeePassXC\""
-
-#: prefs.js:461
-#, fuzzy
-msgid "Choose from installed applications"
-msgstr "Lista wykluczonych aplikacji"
-
-#: prefs.js:478
+#: prefs.js:254
 msgid "Search applications..."
 msgstr ""
 
-#: qrcode.js:109
-#, fuzzy
-msgid "Clipboard Sync"
-msgstr "Zawartość schowka"
+#: prefs.js:288
+msgid "Choose an application"
+msgstr ""
 
-#: qrcode.js:110
+#: prefs.js:294
+msgid "Enable shortcuts"
+msgstr "Włącz skróty klawiszowe"
+
+#: prefs.js:296
+msgid "Toggle the menu"
+msgstr "Pokaż zawartość schowka"
+
+#: prefs.js:297
+msgid "Previous entry"
+msgstr "Poprzednia pozycja"
+
+#: prefs.js:298
+msgid "Next entry"
+msgstr "Następna pozycja"
+
+#: prefs.js:304
+msgid "Shortcuts"
+msgstr "Skróty klawiszowe"
+
+#: prefs.js:307
+msgid ""
+"Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
+"it off."
+msgstr ""
+
+#: prefs.js:322
+msgid "Disabled"
+msgstr "Wyłączony"
+
+#: prefs.js:359
+msgid "Enter shortcut"
+msgstr "Wprowadź skrót klawiszowy"
+
+#: qrcode.js:138
+#, fuzzy
+msgid "Clipboard Indicator Plus"
+msgstr "Wyczyszczono historię schowka"
+
+#: qrcode.js:139
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:111
+#: qrcode.js:140
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:112 qrcode.js:118
+#: qrcode.js:141 qrcode.js:147
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:113
+#: qrcode.js:142
 msgid "Copy Text"
 msgstr ""
 
-#: qrcode.js:114
+#: qrcode.js:143
 msgid "Copied!"
 msgstr ""
 
-#: qrcode.js:115
+#: qrcode.js:144
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:116
+#: qrcode.js:145
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:117
+#: qrcode.js:146
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Wpisz tutaj, aby wyszukać..."
 
-#: qrcode.js:119
+#: qrcode.js:148
 msgid "Connected to same WiFi network"
 msgstr ""
 
+#~ msgid "Preview Size (characters)"
+#~ msgstr "Rozmiar podglądu (znaki)"
+
+#~ msgid "Max cache file size (MB)"
+#~ msgstr "Maksymalny rozmiar buforu (MB)"
+
+#~ msgid "Cache only pinned items"
+#~ msgstr "Pamięć podręczna tylko dla przypiętych elementów"
+
+#~ msgid "Show confirmation on Clear History"
+#~ msgstr "Pokaż powiadomienie po wyczyszczeniu historii"
+
+#~ msgid "Move item to the top after selection"
+#~ msgstr "Przenieś na początek po wybraniu"
+
+#~ msgid "Keep selected entry after Clear History"
+#~ msgstr "Zachowaj wybraną pozycję po wyczyszczeniu historii"
+
+#~ msgid "Show paste buttons"
+#~ msgstr "Pokaż przyciski wklejania"
+
+#~ msgid "Adds a paste button to each entry that lets you paste it directly"
+#~ msgstr ""
+#~ "Dodaje przycisk wklejania przy każdym wpisie, który pozwala wkleić go "
+#~ "bezpośrednio"
+
+#~ msgid "Place the pinned section on the bottom"
+#~ msgstr "Umieść sekcje z przypiętymi pozycjami na dole"
+
+#~ msgid "Requires restarting the extension"
+#~ msgstr "Wymaga ponownego uruchomienia rozszerzenia"
+
+#~ msgid "Paste on select"
+#~ msgstr "Wklej po wybraniu"
+
+#~ msgid "Cache images"
+#~ msgstr "Bufor obrazów"
+
+#~ msgid "UI"
+#~ msgstr "Interfejs użytkownika"
+
+#~ msgid "Behavior"
+#~ msgstr "Zachowanie"
+
+#~ msgid "Exclusion"
+#~ msgstr "Wykluczanie"
+
+#~ msgid "Limits"
+#~ msgstr "Limity"
+
+#~ msgid "Topbar"
+#~ msgstr "Panel systemowy"
+
 #, fuzzy
-#~ msgid "Clipboard Indicator Plus"
-#~ msgstr "Wyczyszczono historię schowka"
+#~ msgid "Clipboard Sync"
+#~ msgstr "Zawartość schowka"
 
 #~ msgid "Add button to paste an entry"
 #~ msgstr "Dodaj przycisk, aby wkleić wpis"

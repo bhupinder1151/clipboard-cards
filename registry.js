@@ -3,15 +3,33 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 import { PrefsFields } from './constants.js';
 
-const FileQueryInfoFlags = Gio.FileQueryInfoFlags;
 const FileCopyFlags = Gio.FileCopyFlags;
 const FileTest = GLib.FileTest;
+
+function loadContents(path) {
+    return new Promise((resolve, reject) => {
+        Gio.File.new_for_path(path).load_contents_async(null, (file, result) => {
+            try {
+                resolve(file.load_contents_finish(result)[1]);
+            }
+            catch (e) {
+                reject(e);
+            }
+        });
+    });
+}
 
 export class Registry {
     constructor({ settings, uuid }) {
         this.uuid = uuid;
         this.settings = settings;
         this.REGISTRY_FILE = 'registry.txt';
+        this._saving = Promise.resolve();
+        this.foundDamagedFile = false;
+        // The file exists but cannot be opened, so it must not be overwritten
+        this.isUnreadable = false;
+        // Pinned items that could not be read. They are saved again as they were.
+        this._unreadablePins = [];
 
         // Check if custom storage is enabled and has a valid path
         const useCustomStorage = settings.get_boolean(PrefsFields.USE_CUSTOM_STORAGE);
@@ -27,13 +45,20 @@ export class Registry {
         this.BACKUP_REGISTRY_PATH = this.REGISTRY_PATH + '~';
     }
 
+    /**
+     * Save the history. Resolves once it is on disk, rejects if that failed.
+     */
     write(entries) {
+        if (this.isUnreadable) return Promise.resolve();
+
         const registryContent = [];
+        const images = [];
 
         for (let entry of entries) {
             const item = {
                 favorite: entry.isFavorite(),
-                mimetype: entry.mimetype()
+                mimetype: entry.mimetype(),
+                timestamp: entry.timestamp
             };
 
             registryContent.push(item);
@@ -44,11 +69,36 @@ export class Registry {
             else if (entry.isImage()) {
                 const filename = this.getEntryFilename(entry);
                 item.contents = filename;
-                this.writeEntryFile(entry);
+                images.push(entry);
             }
         }
 
-        this.writeToFile(registryContent);
+        registryContent.unshift(...this._unreadablePins);
+
+        // One at a time, so that an older version never ends up on top of a newer one
+        const save = async () => {
+            await Promise.all(images.map(entry => this.writeEntryFile(entry)));
+            await this.writeToFile(registryContent);
+        };
+        this._saving = this._saving.then(save, save);
+        return this._saving;
+    }
+
+    /** Resolves when nothing is being saved anymore */
+    async finishSaving() {
+        await this._saving.catch(() => {});
+    }
+
+    /** Whether everything in the file was loaded, so that nothing is lost by deleting it */
+    get isFullyLoaded() {
+        return !this.isUnreadable && this._unreadablePins.length === 0;
+    }
+
+    /** Whether there is a history with at least one item in it. Throws if it cannot be opened. */
+    hasSavedHistory() {
+        if (!GLib.file_test(this.REGISTRY_PATH, FileTest.EXISTS)) return false;
+        const [, contents] = GLib.file_get_contents(this.REGISTRY_PATH);
+        return new TextDecoder().decode(contents).trim() !== '[]';
     }
 
     writeToFile(registry) {
@@ -58,86 +108,99 @@ export class Registry {
         // Make sure dir exists
         GLib.mkdir_with_parents(this.REGISTRY_DIR, parseInt('0775', 8));
 
-        // Write contents to file asynchronously
-        let file = Gio.file_new_for_path(this.REGISTRY_PATH);
-        file.replace_async(null, false, Gio.FileCreateFlags.NONE,
-            GLib.PRIORITY_DEFAULT, null, (obj, res) => {
-
-                let stream = obj.replace_finish(res);
-
-                stream.write_bytes_async(contents, GLib.PRIORITY_DEFAULT,
-                    null, (w_obj, w_res) => {
-
-                        w_obj.write_bytes_finish(w_res);
-                        stream.close(null);
-                    });
+        const file = Gio.file_new_for_path(this.REGISTRY_PATH);
+        return new Promise((resolve, reject) => {
+            file.replace_contents_bytes_async(contents, null, false, Gio.FileCreateFlags.NONE, null, (_file, result) => {
+                try {
+                    file.replace_contents_finish(result);
+                    resolve();
+                }
+                catch (e) {
+                    reject(e);
+                }
             });
+        });
     }
 
+    /**
+     * Read the saved history. Always resolves, because nothing is recorded until it does.
+     */
     async read() {
-        return new Promise(resolve => {
-            if (GLib.file_test(this.REGISTRY_PATH, FileTest.EXISTS)) {
-                let file = Gio.file_new_for_path(this.REGISTRY_PATH);
-                let CACHE_FILE_SIZE = this.settings.get_int(PrefsFields.CACHE_FILE_SIZE);
+        if (!GLib.file_test(this.REGISTRY_PATH, FileTest.EXISTS)) return [];
 
-                file.query_info_async('*', FileQueryInfoFlags.NONE,
-                    GLib.PRIORITY_DEFAULT, null, (src, res) => {
-                        // Check if file size is larger than CACHE_FILE_SIZE
-                        // If so, make a backup of file, and resolve with empty array
-                        let file_info = src.query_info_finish(res);
+        let contents, saved;
+        try {
+            contents = await loadContents(this.REGISTRY_PATH);
+        }
+        catch (e) {
+            // Perhaps only for now, so leave the file alone
+            console.warn(`The clipboard history cannot be opened: ${e.message}`);
+            this.isUnreadable = true;
+            return [];
+        }
 
-                        if (file_info.get_size() >= CACHE_FILE_SIZE * 1024 * 1024) {
-                            let destination = Gio.file_new_for_path(this.BACKUP_REGISTRY_PATH);
+        try {
+            saved = JSON.parse(new TextDecoder().decode(contents));
+            if (!Array.isArray(saved)) throw new Error('not a list');
+        }
+        catch (e) {
+            this.#setDamagedFileAside(e);
+            return [];
+        }
 
-                            file.move(destination, FileCopyFlags.OVERWRITE, null, null);
-                            resolve([]);
-                            return;
-                        }
+        if (contents.length >= this.settings.get_int(PrefsFields.CACHE_FILE_SIZE) * 1024 * 1024 &&
+            this.#backUp(saved)) {
+            saved = saved.filter(item => item?.favorite);
+        }
 
-                        file.load_contents_async(null, (obj, res) => {
-                            let [success, contents] = obj.load_contents_finish(res);
+        const entries = (await Promise.all(saved.map(item => ClipboardEntry.fromJSON(item).catch(e => {
+            console.warn(`Skipped a clipboard history item that cannot be read: ${e.message}`);
+            if (item?.favorite && item.contents) this._unreadablePins.push(item);
+            return null;
+        })))).filter(entry => entry !== null);
 
-                            if (success) {
-                                let max_size = this.settings.get_int(PrefsFields.HISTORY_SIZE);
-                                const registry = JSON.parse(new TextDecoder().decode(contents));
-                                const entriesPromises = registry.map(
-                                    jsonEntry => {
-                                        return ClipboardEntry.fromJSON(jsonEntry)
-                                    }
-                                );
+        // Drop the oldest ones over the limit, but never pinned ones
+        let excess = entries.filter(entry => !entry.isFavorite()).length -
+            this.settings.get_int(PrefsFields.HISTORY_SIZE);
+        return entries.filter(entry => entry.isFavorite() || excess-- <= 0);
+    }
 
-                                Promise.all(entriesPromises).then(clipboardEntries => {
-                                    clipboardEntries = clipboardEntries
-                                        .filter(entry => entry !== null);
+    /* Keep a copy of a history that has become too large. False if there is no need to, or it failed. */
+    #backUp(saved) {
+        // Pinned items stay anyway, and must not replace a backup that has more in it
+        if (saved.every(item => item?.favorite)) return false;
 
-                                    let registryNoFavorite = clipboardEntries
-                                        .filter(entry => entry.isFavorite());
+        try {
+            Gio.File.new_for_path(this.REGISTRY_PATH).copy(
+                Gio.File.new_for_path(this.BACKUP_REGISTRY_PATH), FileCopyFlags.OVERWRITE, null, null);
+            return true;
+        }
+        catch (e) {
+            console.warn(`Could not back up the clipboard history: ${e.message}`);
+            return false;
+        }
+    }
 
-                                    while (registryNoFavorite.length > max_size) {
-                                        let oldestNoFavorite = registryNoFavorite.shift();
-                                        let itemIdx = clipboardEntries.indexOf(oldestNoFavorite);
-                                        clipboardEntries.splice(itemIdx, 1);
+    /* Otherwise the next save would overwrite what may still be rescued from it */
+    #setDamagedFileAside(error) {
+        const path = `${this.REGISTRY_PATH}.damaged-${Date.now()}`;
+        console.warn(`The clipboard history cannot be read (${error.message}), moving it to ${path}`);
+        if (GLib.rename(this.REGISTRY_PATH, path) === 0) this.foundDamagedFile = true;
+        else this.isUnreadable = true;
+    }
 
-                                        registryNoFavorite = clipboardEntries.filter(
-                                            entry => entry.isFavorite()
-                                        );
-                                    }
-
-                                    resolve(clipboardEntries);
-                                }).catch(e => {
-                                    console.error(e);
-                                });
-                            }
-                            else {
-                                console.error('Clipboard Indicator Plus: failed to open registry file');
-                            }
-                        });
-                    });
-            }
-            else {
-                resolve([]);
-            }
-        });
+    #getDamagedFiles() {
+        const names = [];
+        try {
+            const dir = GLib.Dir.open(this.REGISTRY_DIR, 0);
+            for (let name = dir.read_name(); name !== null; name = dir.read_name()) names.push(name);
+            dir.close();
+        }
+        catch {
+            // There is no folder yet
+        }
+        return names.filter(name => /^registry\.txt\.damaged-\d+$/.test(name))
+            .map(name => `${this.REGISTRY_DIR}/${name}`);
     }
 
     #entryFileExists(entry) {
@@ -146,17 +209,8 @@ export class Registry {
     }
 
     async getEntryAsImage(entry) {
-        const filename = this.getEntryFilename(entry);
-
-        if (entry.isImage() === false) return;
-
-        if (this.#entryFileExists(entry) == false) {
-            await this.writeEntryFile(entry);
-        }
-
-        const gicon = Gio.icon_new_for_string(this.getEntryFilename(entry));
-        const stIcon = new St.Icon({ gicon });
-        return stIcon;
+        // From memory, so that images which should not be saved never reach the disk
+        return new St.Icon({ gicon: Gio.BytesIcon.new(entry.asBytes()) });
     }
 
     getEntryFilename(entry) {
@@ -166,22 +220,20 @@ export class Registry {
     async writeEntryFile(entry) {
         if (this.#entryFileExists(entry)) return;
 
+        GLib.mkdir_with_parents(this.REGISTRY_DIR, parseInt('0775', 8));
+
         let file = Gio.file_new_for_path(this.getEntryFilename(entry));
 
-        return new Promise(resolve => {
-            file.replace_async(null, false, Gio.FileCreateFlags.NONE,
-                GLib.PRIORITY_DEFAULT, null, (obj, res) => {
-
-                    let stream = obj.replace_finish(res);
-
-                    stream.write_bytes_async(entry.asBytes(), GLib.PRIORITY_DEFAULT,
-                        null, (w_obj, w_res) => {
-
-                            w_obj.write_bytes_finish(w_res);
-                            stream.close(null);
-                            resolve();
-                        });
-                });
+        return new Promise((resolve, reject) => {
+            file.replace_contents_bytes_async(entry.asBytes(), null, false, Gio.FileCreateFlags.NONE, null, (_file, result) => {
+                try {
+                    file.replace_contents_finish(result);
+                    resolve();
+                }
+                catch (e) {
+                    reject(e);
+                }
+            });
         });
     }
 
@@ -196,21 +248,50 @@ export class Registry {
         }
     }
 
-    clearCacheFolder() {
+    /**
+     * True the first time this is called after the computer has booted.
+     * The extension is also re-enabled on every screen unlock, which is not a boot.
+     */
+    isFirstRunSinceBoot() {
+        const [, contents] = GLib.file_get_contents('/proc/sys/kernel/random/boot_id');
+        const bootId = new TextDecoder().decode(contents).trim();
+        if (this.settings.get_string(PrefsFields.LAST_BOOT_ID) === bootId) return false;
 
-        const CANCELLABLE = null;
+        this.settings.set_string(PrefsFields.LAST_BOOT_ID, bootId);
+        return true;
+    }
+
+    /**
+     * Delete the saved history. The folder may be one the user picked and keeps
+     * other files in, so only files this extension wrote are removed.
+     */
+    clearSavedHistory({ keepBackup = false } = {}) {
+        const paths = new Set([this.REGISTRY_PATH, ...this.#getSavedImages(this.REGISTRY_PATH)]);
+        const backup = [this.BACKUP_REGISTRY_PATH, ...this.#getSavedImages(this.BACKUP_REGISTRY_PATH)];
+
+        if (!keepBackup) backup.push(...this.#getDamagedFiles());
+        for (const path of backup) {
+            if (keepBackup) paths.delete(path);
+            else paths.add(path);
+        }
+
+        for (const path of paths) GLib.unlink(path);
+    }
+
+    #getSavedImages(registryPath) {
+        if (!GLib.file_test(registryPath, FileTest.EXISTS)) return [];
+
         try {
-            const folder = Gio.file_new_for_path(this.REGISTRY_DIR);
-            const enumerator = folder.enumerate_children("", 1, CANCELLABLE);
-
-            let file;
-            while ((file = enumerator.iterate(CANCELLABLE)[2]) != null) {
-                file.delete(CANCELLABLE);
-            }
-
+            const [, contents] = GLib.file_get_contents(registryPath);
+            return JSON.parse(new TextDecoder().decode(contents))
+                .filter(({ mimetype, contents: path }) => mimetype?.startsWith('image/') &&
+                    GLib.path_get_dirname(path) === this.REGISTRY_DIR &&
+                    /^\d+$/.test(GLib.path_get_basename(path)))
+                .map(({ contents: path }) => path);
         }
         catch (e) {
             console.error(e);
+            return [];
         }
     }
 }
@@ -230,52 +311,27 @@ export class ClipboardEntry {
             mimetype === 'UTF8_STRING';
     }
 
-    static async fromJSON(jsonEntry) {
-        const mimetype = jsonEntry.mimetype || 'text/plain;charset=utf-8';
-        const favorite = jsonEntry.favorite;
-        let bytes;
+    /** Null if its image is gone. Rejects if the entry or its image cannot be read. */
+    static async fromJSON({ mimetype = 'text/plain;charset=utf-8', favorite, contents, timestamp = null }) {
+        if (typeof contents !== 'string') throw new Error('it has no contents');
 
+        let bytes;
         if (ClipboardEntry.__isText(mimetype)) {
-            bytes = new TextEncoder().encode(jsonEntry.contents);
+            bytes = new TextEncoder().encode(contents);
         }
         else {
-            const filename = jsonEntry.contents;
-            if (!GLib.file_test(filename, FileTest.EXISTS)) return null;
-
-            let file = Gio.file_new_for_path(filename);
-
-            const contentType = await file.query_info_async('*', FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null, (obj, res) => {
-                try {
-                    const fileInfo = obj.query_info_finish(res);
-                    return fileInfo.get_content_type();
-                } catch (e) {
-                    console.error(e);
-                }
-            });
-
-            if (contentType && !contentType.startsWith('image/') && !contentType.startsWith('text/')) {
-                bytes = new TextEncoder().encode(jsonEntry.contents);
-            }
-            else {
-                bytes = await new Promise((resolve, reject) => file.load_contents_async(null, (obj, res) => {
-                    let [success, contents] = obj.load_contents_finish(res);
-
-                    if (success) {
-                        resolve(contents);
-                    }
-                    else {
-                        reject(
-                            new Error('Clipboard Indicator Plus: could not read image file from cache')
-                        );
-                    }
-                }));
-            }
+            if (!GLib.file_test(contents, FileTest.EXISTS)) return null;
+            bytes = await loadContents(contents);
         }
 
-        return new ClipboardEntry(mimetype, bytes, favorite);
+        return new ClipboardEntry(mimetype, bytes, !!favorite, timestamp);
     }
 
-    constructor(mimetype, bytes, favorite) {
+    /**
+     * @param {number|null} timestamp - When it was copied; unknown for entries saved by old versions
+     */
+    constructor(mimetype, bytes, favorite, timestamp = Date.now()) {
+        this.timestamp = timestamp;
         this.#mimetype = mimetype;
         this.#bytes = bytes;
         this.#favorite = favorite;

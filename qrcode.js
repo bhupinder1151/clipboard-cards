@@ -19,6 +19,7 @@ export class TextServer {
     #port = DEFAULT_PORT;
     #onTextReceived = null;
     #receiveOnly = false;
+    #token = '';
 
     /**
      * Start serving the given text
@@ -35,13 +36,25 @@ export class TextServer {
         this.#text = text || '';
         this.#onTextReceived = onTextReceived;
         this.#receiveOnly = receiveOnly;
+        this.#token = this.#createToken();
         this.#server = new Soup.Server();
 
         // Add handler for root path (GET - show page)
         this.#server.add_handler('/', (server, msg, path, query) => {
+            // Only whoever has the full address (from the QR code) may read or send text
+            if (path !== `/${this.#token}`) {
+                msg.set_status(404, null);
+                return;
+            }
+
             const method = msg.get_method();
 
             if (method === 'POST') {
+                // The page has nothing to send with while sharing, so this is someone else
+                if (!this.#receiveOnly) {
+                    msg.set_status(405, null);
+                    return;
+                }
                 // Handle POST - receive text from phone
                 this.#handlePost(msg);
                 return;
@@ -60,6 +73,7 @@ export class TextServer {
             } catch (e) {
                 if (port === DEFAULT_PORT + 19) {
                     console.error('Failed to start server on any port');
+                    this.stop();
                     return null;
                 }
             }
@@ -72,7 +86,16 @@ export class TextServer {
             return null;
         }
 
-        return `http://${localIp}:${this.#port}/`;
+        return `http://${localIp}:${this.#port}/${this.#token}`;
+    }
+
+    // Short and without look-alike characters, because the address can be typed by hand
+    #createToken() {
+        const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';
+        const stream = Gio.File.new_for_path('/dev/urandom').read(null);
+        const bytes = stream.read_bytes(10, null).get_data();
+        stream.close(null);
+        return Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
     }
 
     #handlePost(msg) {
@@ -92,9 +115,12 @@ export class TextServer {
                 }
             }
 
-            if (receivedText && this.#onTextReceived) {
-                this.#onTextReceived(receivedText);
+            if (!receivedText) {
+                msg.set_status(400, null);
+                return;
             }
+
+            this.#onTextReceived?.(receivedText);
 
             // Send success response
             const response = JSON.stringify({ success: true, message: 'Text received!' });
@@ -262,10 +288,12 @@ export class TextServer {
         if (copyBtn) {
             copyBtn.addEventListener('click', async () => {
                 laptopText.select();
-                laptopText.setSelectionRange(0, 99999);
+                laptopText.setSelectionRange(0, laptopText.value.length);
+                let copied = true;
                 try {
                     await navigator.clipboard.writeText(laptopText.value);
-                } catch { document.execCommand('copy'); }
+                } catch { copied = document.execCommand('copy'); }
+                if (!copied) return; // The text stays selected, to copy it by hand
                 copyBtn.innerHTML = icons.check + ' ${copiedStr}';
                 copyBtn.classList.add('success');
                 setTimeout(() => {
@@ -475,11 +503,6 @@ export function isQREncodeAvailable() {
  * Delete a QR code file
  * @param {string} filePath - Path to the QR code file
  */
-export async function deleteQRCode(filePath) {
-    try {
-        const file = Gio.file_new_for_path(filePath);
-        await file.delete_async(GLib.PRIORITY_DEFAULT, null);
-    } catch (e) {
-        console.error('Failed to delete QR code:', e);
-    }
+export function deleteQRCode(filePath) {
+    GLib.unlink(filePath);
 }

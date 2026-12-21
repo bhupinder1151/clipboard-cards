@@ -1,0 +1,952 @@
+"""End-to-end tests: every test drives the installed extension in a real GNOME Shell."""
+import html, json, os, shutil, struct, subprocess, sys, time, unittest, zlib
+import urllib.error, urllib.parse, urllib.request
+
+sys.path.insert(0, os.path.dirname(__file__))
+from shell import CACHE, EXT_DIR, HOME, OUTPUT, SCHEMA, UUID, Shell, wait
+
+shell = None
+
+
+def make_png(width=16, height=16):
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    rows = b''.join(b'\0' + bytes(c for x in range(width) for c in (
+        40 + 180 * x // width, 90 + 100 * y // height, 200 - 120 * x // width)) for y in range(height))
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+
+
+def setUpModule():
+    global shell
+    shell = Shell()
+
+
+def tearDownModule():
+    shell.stop()
+
+
+def http(url, data=None):
+    body = urllib.parse.urlencode(data).encode() if data else None
+    try:
+        with urllib.request.urlopen(url, body, timeout=3) as r:
+            return r.status, r.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, ''
+
+
+def server_up(url):
+    try:
+        http(url)
+        return True
+    except OSError:
+        return False
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.apps = []
+        self.log_start = shell.log_position()
+        shell.js('T.move(100, 700); 0')
+        if shell.js('!!T.ind'):
+            shell.disable()
+        time.sleep(0.2)
+        shutil.rmtree(CACHE, ignore_errors=True)
+        shell.reset_settings()
+        shell.js('T.St.Clipboard.get_default().set_text(T.St.ClipboardType.CLIPBOARD, ""); 0')
+        time.sleep(0.1)
+        shell.enable()
+
+    def tearDown(self):
+        for app in self.apps:
+            app.kill()
+            app.wait()
+        failed = any(e for _, e in getattr(self._outcome, 'errors', [])) or \
+            any(t is self for t, _ in self._outcome.result.failures + self._outcome.result.errors)
+        if failed:
+            shell.screenshot(f'FAILED-{self.id().split(".", 1)[1]}')
+        # Clean up anything a failed test left open.
+        shell.js('for (const d of T.dialogs()) d.close(); T.ind?.textServer?.stop(); T.ind?.menu.close();'
+                 'if (T.ind?.privateModeButton.checked) T.ind.togglePrivateMode(); 0')
+        if not failed:
+            errors = shell.errors_since(self.log_start)
+            self.assertFalse(errors, 'the extension logged errors:\n' + '\n'.join(errors[:3]))
+
+    # Helpers -------------------------------------------------------------
+    def copy_raw(self, data):
+        subprocess.run(['xclip', '-selection', 'clipboard'], input=data, check=True, timeout=5,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def copy(self, *texts):
+        """Copy text from another app and wait for it to show up."""
+        for text in texts:
+            self.copy_raw(text.encode())
+            wait(lambda: self.selected() == text, f'{text!r} to be recorded')
+            time.sleep(0.05)
+
+    def copy_image(self, *size):
+        # Not xclip: it answers requests for text with the image, unlike real apps.
+        with open(f'{HOME}/image.png', 'wb') as f:
+            f.write(make_png(*size))
+        shell.js(f'T.St.Clipboard.get_default().set_content(T.St.ClipboardType.CLIPBOARD, "image/png",'
+                 f' new T.GLib.Bytes(T.GLib.file_get_contents("{HOME}/image.png")[1])); 0')
+        wait(lambda: (self.selected() or '').startswith('[Image'), 'image to be recorded')
+
+    def open_menu(self):
+        shell.js('T.ind.menu.open(); 0')
+        wait(lambda: shell.js('global.stage.key_focus === T.ind.searchEntry.clutter_text'), 'search to have focus')
+        time.sleep(0.3)  # opening animation
+
+    def key(self, name):
+        shell.js(f'T.key(T.Clutter.KEY_{name}); 0')
+        time.sleep(0.15)
+
+    def point_at(self, actor, click=False):
+        x, y = shell.js(f'(() => {{ const a = {actor}; const [x, y] = a.get_transformed_position();'
+                        ' return [x + a.width / 2, y + a.height / 2]; })()')
+        shell.js(f'T.move({x}, {y}); 0')
+        time.sleep(0.25)
+        if click:
+            shell.js('T.clickHere(); 0')
+            time.sleep(0.25)
+
+    def history(self):
+        return shell.js('T.items().map(i => i.entry.getStringValue())')
+
+    def selected(self):
+        return shell.js('T.ind._getCurrentlySelectedItem()?.entry.getStringValue() ?? null')
+
+    def clipboard(self):
+        return shell.js_async('T.clip()')
+
+    def visible(self):
+        return shell.js('T.items().filter(i => i.visible).map(i => i.entry.getStringValue())')
+
+    def search(self, text):
+        shell.js(f'T.ind.searchEntry.set_text({json.dumps(text)}); 0')
+        return self.visible()
+
+    def click(self, text, button):
+        shell.js(f'T.item({json.dumps(text)}).{button}.emit("clicked", 0); 0')
+
+    def pin(self, text):
+        self.click(text, 'pinBtn')
+        time.sleep(0.1)
+
+    def saved(self, folder=CACHE):
+        try:
+            with open(f'{folder}/registry.txt') as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return []
+
+    def saved_text(self, folder=CACHE):
+        return [e['contents'] for e in self.saved(folder)]
+
+    def press(self, label):
+        wait(lambda: shell.js(f'T.press({json.dumps(label)})'), f'dialog button {label!r}')
+
+    def open_window(self):
+        path = f'{HOME}/typed.txt'
+        open(path, 'w').close()
+        self.apps.append(subprocess.Popen(['gjs', '-m', '/src/tests/typing_window.js', path]))
+        wait(lambda: shell.js('global.display.focus_window?.title') == 'Typing window', 'window focus', 10)
+        time.sleep(0.3)
+
+        def typed():
+            with open(path) as f:
+                return f.read()
+        return typed
+
+
+class Basics(Base):
+    def test_extension_loads(self):
+        info = shell.js(f'(() => {{ const e = T.Main.extensionManager.lookup("{UUID}"); return [e.state, e.error ?? ""]; }})()')
+        self.assertEqual(info, [1, ''])
+
+    def test_survives_repeated_disable_and_enable(self):
+        for _ in range(5):
+            shell.reload()
+        self.copy('still works')
+
+    def test_nothing_is_left_behind_after_disabling(self):
+        shell.reload()
+        count = shell.js('global.stage.get_n_children()')
+        for _ in range(3):
+            shell.reload()
+        self.assertEqual(shell.js('global.stage.get_n_children()'), count)
+
+    def test_disabling_right_after_opening_and_closing_the_menu(self):
+        # tearDown checks that this logs no errors
+        for _ in range(5):
+            shell.js(f'T.ind.menu.open(); T.ind.menu.close(); T.Main.extensionManager.disableExtension("{UUID}"); 0')
+            wait(lambda: shell.js('!T.ind'), 'extension to be disabled')
+            time.sleep(0.2)
+            shell.js('imports.system.gc(); 0')
+            shell.enable()
+
+    def test_empty_menu(self):
+        shell.js('T.ind.menu.open(); 0')
+        time.sleep(0.5)
+        self.assertEqual(shell.js('T.ind._emptyStateLabel.text'), 'Clipboard is empty')
+        shell.screenshot('menu-empty')
+
+
+class History(Base):
+    def test_copied_text_is_recorded_and_saved(self):
+        self.copy('hello', 'world')
+        self.assertEqual(self.history(), ['hello', 'world'])
+        wait(lambda: self.saved_text() == ['hello', 'world'], 'history to be saved')
+
+    def test_unicode_and_multiline_text(self):
+        text = 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ 👋\nline two\t<b>&amp;</b>'
+        self.copy(text)
+        shell.reload()
+        self.assertEqual(self.history(), [text])
+
+    def test_last_of_several_quick_copies_is_recorded(self):
+        for round in range(5):
+            shell.js('for (let i = 0; i < 20; i++) T.St.Clipboard.get_default()'
+                     f'.set_text(T.St.ClipboardType.CLIPBOARD, "{round}-" + i); 0')
+            wait(lambda: self.selected() == f'{round}-19', 'the last copy to be recorded', 2)
+
+    def test_duplicates_are_not_added_twice(self):
+        self.copy('a', 'b', 'a')
+        self.assertEqual(self.history(), ['a', 'b'])
+
+    def test_copied_image_is_recorded_and_survives_reload(self):
+        self.copy_image()
+        wait(lambda: len(self.history()) == 1, 'image')
+        self.assertTrue(shell.js('T.items()[0].entry.isImage()'))
+        shell.reload()
+        self.assertTrue(shell.js('T.items().length === 1 && T.items()[0].entry.isImage()'))
+
+    def test_history_survives_reload(self):
+        self.copy('one', 'two')
+        shell.reload()
+        self.assertEqual(self.history(), ['one', 'two'])
+
+    def test_oldest_entries_are_dropped_at_the_limit(self):
+        shell.setting('history-size', '3')
+        self.copy('1', '2', '3', '4', '5')
+        self.assertEqual(self.history(), ['3', '4', '5'])
+
+    def test_delete_button(self):
+        self.copy('keep', 'remove')
+        self.click('remove', 'deleteBtn')
+        self.assertEqual(self.history(), ['keep'])
+
+    def test_selecting_an_item_copies_it(self):
+        self.copy('old', 'new')
+        shell.js('T.item("old").activate(null); 0')
+        wait(lambda: self.clipboard() == 'old', 'clipboard to change')
+
+    def test_next_and_previous_shortcuts(self):
+        self.copy('a', 'b', 'c')
+        shell.js('T.ind._nextEntry(); 0')
+        wait(lambda: self.clipboard() == 'b', 'next entry')
+        shell.js('T.ind._previousEntry(); 0')
+        wait(lambda: self.clipboard() == 'c', 'previous entry')
+
+    def test_clear_history_keeps_pinned_items(self):
+        self.copy('pinned', 'normal')
+        self.pin('pinned')
+        shell.js('T.ind._removeAll(); 0')
+        self.press('Clear')
+        wait(lambda: self.history() == ['pinned'], 'history to be cleared')
+
+    def test_overdue_automatic_clear_runs(self):
+        self.copy('secret')
+        time.sleep(0.3)
+        shell.disable()
+        shell.setting('clear-history-on-interval', 'true')
+        shell.setting('next-history-clear', '1000')
+        shell.enable()
+        wait(lambda: self.history() == [], 'automatic clear')
+
+
+class Cards(Base):
+    def actions_shown(self, text):
+        return shell.js(f'T.item({json.dumps(text)})._actions.map(b => b.opacity)')
+
+    def test_content_types(self):
+        samples = {
+            'https://github.com/user/repo': 'link', 'www.example.com': 'link', 'http://localhost:8080/x?y=1': 'link',
+            '#ff8800': 'color', 'rgb(10, 20, 30)': 'color', '#hashtag': 'text',
+            'function add(a, b) {\n  return a + b;\n}': 'code', 'def f(x):\n    return x == 1 and {}': 'code',
+            'git commit -m "x"': 'code', '{\n  "name": "x",\n  "n": 1\n}': 'code',
+            '<div class="a">\n  <p>hi</p>\n</div>': 'code', 'SELECT * FROM users;': 'code',
+            'Hello sir, the help center page is now live.': 'text', 'see https://example.com for more': 'text',
+            'Dear team,\n\nPlease return the form (by Friday); thanks!\n- Sam': 'text', '12:30 -> lunch': 'text',
+        }
+        found = {}
+        for text in samples:
+            self.copy(text)
+            found[text] = shell.js(f'T.item({json.dumps(text)}).contentType')
+        self.assertEqual(found, samples)
+
+    def test_filter_chips(self):
+        self.copy('plain', 'https://example.com/a', 'git status --short', 'https://example.com/b')
+        self.pin('plain')
+        self.open_menu()
+        expected = {'pinned': ['plain'], 'link': ['https://example.com/a', 'https://example.com/b'],
+                    'code': ['git status --short'], 'image': [], 'all': self.history()}
+        for name, items in expected.items():
+            self.point_at(f'T.ind.filterChips["{name}"]', click=True)
+            self.assertEqual(self.visible(), items, name)
+        self.point_at('T.ind.filterChips.link', click=True)
+        self.assertEqual(self.search('/b'), ['https://example.com/b'])
+
+    def test_no_matches_message(self):
+        self.copy('something')
+        self.open_menu()
+        self.search('zzz')
+        self.assertTrue(shell.js('T.ind._emptyState.visible'))
+        self.assertEqual(shell.js('T.ind._emptyStateLabel.text'), 'Nothing found')
+
+    def test_mouse_wheel_scrolls(self):
+        self.copy(*[f'item {i}' for i in range(12)])
+        self.open_menu()
+        self.point_at('T.ind.historyScrollView')
+        shell.js('T.scrollDown(); 0')
+        time.sleep(0.4)
+        self.assertGreater(shell.js('T.ind.historyScrollView.vadjustment.value'), 0)
+
+    def test_preview_height_follows_the_text(self):
+        long_text = 'many words that need several lines to fit ' * 20
+        self.copy('short', long_text)
+        self.open_menu()
+        short, long = (shell.js(f'T.item({json.dumps(t)}).label_actor.height') for t in ('short', long_text))
+        self.assertAlmostEqual(long / short, 2, delta=0.2)
+
+    def test_actions_appear_on_hover_only(self):
+        self.copy('a', 'b')
+        self.open_menu()
+        self.assertEqual(set(self.actions_shown('a')), {0})
+        self.point_at('T.item("a")')
+        self.assertEqual(set(self.actions_shown('a')), {255})
+        self.assertEqual(set(self.actions_shown('b')), {0})
+
+    def test_mouse_clicks_reach_card_and_buttons(self):
+        self.copy('a', 'b', 'c')
+        self.open_menu()
+        self.point_at('T.item("b")')
+        self.point_at('T.item("b").deleteBtn', click=True)
+        self.assertEqual(self.history(), ['a', 'c'])
+        self.point_at('T.item("a")', click=True)
+        wait(lambda: self.clipboard() == 'a', 'clipboard to change')
+        self.assertFalse(shell.js('T.ind.menu.isOpen'))
+
+    def test_keyboard_control(self):
+        self.copy('a', 'b', 'c')
+        self.open_menu()
+        for _ in range(8):  # past the chips to the first card
+            if shell.js('T.item("c").has_key_focus()'):
+                break
+            self.key('Down')
+        self.assertTrue(shell.js('T.item("c").has_key_focus()'), 'the arrow keys do not reach the cards')
+        self.assertEqual(set(self.actions_shown('c')), {255})
+        self.key('p')
+        self.assertTrue(shell.js('T.item("c").entry.isFavorite()'))
+        for button in ('pinBtn', 'pasteBtn', 'qrBtn', 'deleteBtn'):
+            self.key('Right')
+            self.assertTrue(shell.js(f'T.item("c").{button}.has_key_focus()'), button)
+            self.assertEqual(set(self.actions_shown('c')), {255})
+        for _ in range(4):
+            self.key('Left')
+        self.assertTrue(shell.js('T.item("c").has_key_focus()'))
+        self.key('Down')
+        self.key('Delete')
+        self.assertEqual(self.history(), ['a', 'c'])
+        self.key('Return')
+        wait(lambda: self.clipboard() == 'a', 'clipboard to change')
+
+    def test_private_mode_banner(self):
+        self.copy('a')
+        self.open_menu()
+        self.point_at('T.ind.privateModeButton', click=True)
+        self.assertTrue(shell.js('T.ind._privateBanner.visible'))
+        self.assertFalse(shell.js('T.ind._listSection.actor.visible || T.ind.searchEntry.visible'))
+        shell.screenshot('private-mode')
+        self.point_at('T.ind.privateModeButton', click=True)
+        self.assertTrue(shell.js('T.ind._listSection.actor.visible && !T.ind._privateBanner.visible'))
+
+    def test_age_survives_reload(self):
+        self.copy('a')
+        shell.js('T.item("a").entry.timestamp -= 5 * 60000; T.ind._updateCache(); 0')
+        shell.reload()
+        self.assertEqual(shell.js('T.item("a")._details.text'), 'Text · 5 min')
+
+    def test_move_to_top_keeps_images(self):
+        shell.setting('move-item-first', 'true')
+        self.copy_image()
+        self.copy('text')
+        shell.js('T.items()[0].activate(null); 0')
+        wait(lambda: self.history()[0] == 'text', 'image to move to the top')
+        shell.reload()
+        self.assertEqual(len(self.history()), 2)
+
+    def test_appearance(self):
+        self.copy('Meeting moved to Thursday', '#e66100', 'const total = items\n    .filter(i => i.ok)\n    .length;')
+        self.copy_image(1920, 1080)
+        self.copy('Hello sir, the help center page is now live and you can review it whenever you have time. '
+                  'Please tell me if anything is missing or needs to change.', 'https://github.com/user/repo')
+        self.pin('Meeting moved to Thursday')
+        self.open_menu()
+        wait(lambda: shell.js('T.items().some(i => i._imageSize === "1920×1080")'), 'thumbnail')
+        heights = shell.js('T.items().map(i => i.height)')
+        self.assertLess(max(heights), 170)
+        self.point_at('T.items()[4]')
+        shell.screenshot('menu')
+        shell.js('T.item("#e66100").grab_key_focus(); 0')
+        time.sleep(0.5)
+        shell.screenshot('menu-scrolled')
+
+
+class Pinning(Base):
+    def test_pin_survives_reload(self):
+        self.copy('pinned', 'normal')
+        self.pin('pinned')
+        shell.reload()
+        self.assertTrue(shell.js('T.item("pinned").entry.isFavorite()'))
+        self.assertFalse(shell.js('T.item("normal").entry.isFavorite()'))
+
+    def test_history_limit_never_drops_pinned_items_on_reload(self):
+        self.copy('p1', 'p2', 'p3')
+        for p in ('p1', 'p2', 'p3'):
+            self.pin(p)
+        shell.setting('history-size', '2')
+        shell.reload()
+        self.assertEqual(sorted(self.history()), ['p1', 'p2', 'p3'])
+
+
+class Search(Base):
+    def test_plain_search(self):
+        self.copy('Apple pie', 'banana')
+        self.assertEqual(self.search('apple'), ['Apple pie'])
+        self.assertEqual(self.search(''), ['Apple pie', 'banana'])
+
+    def test_case_sensitive_search(self):
+        shell.setting('case-sensitive-search', 'true')
+        self.copy('Apple pie', 'apple tart')
+        self.assertEqual(self.search('Apple'), ['Apple pie'])
+
+    def test_regex_search(self):
+        shell.setting('regex-search', 'true')
+        self.copy('order 123', 'order abc')
+        self.assertEqual(self.search('order [0-9]+'), ['order 123'])
+
+    def test_regex_uppercase_classes(self):
+        shell.setting('regex-search', 'true')
+        self.copy('12345', 'abc')
+        self.assertEqual(self.search(r'^\D+$'), ['abc'])
+
+    def test_unfinished_regex_does_not_raise_errors(self):
+        shell.setting('regex-search', 'true')
+        self.copy('call(me)')
+        self.search('call(')  # tearDown fails the test if an error is logged
+
+
+class Privacy(Base):
+    def test_private_mode_records_nothing(self):
+        self.copy('public')
+        shell.js('T.ind.togglePrivateMode(); 0')
+        self.copy_raw(b'secret')
+        time.sleep(0.5)
+        self.assertEqual(self.history(), ['public'])
+
+    def test_secret_copied_while_another_copy_is_being_read_is_not_recorded(self):
+        for round in range(5):
+            # Reading an image takes several steps, so the second copy comes in between
+            shell.js('(() => { const clip = T.St.Clipboard.get_default(), type = T.St.ClipboardType.CLIPBOARD;'
+                     f'clip.set_content(type, "image/webp", new T.GLib.Bytes("image {round}"));'
+                     f'T.ind.togglePrivateMode(); clip.set_content(type, "text/plain", new T.GLib.Bytes("secret {round}")); }})(); 0')
+            time.sleep(0.4)
+            self.assertFalse([text for text in self.history() if 'secret' in text])
+            shell.js('T.ind.togglePrivateMode(); 0')
+            time.sleep(0.2)
+
+    def test_excluded_app_is_not_recorded(self):
+        self.open_window()
+        wm_class = shell.js('global.display.focus_window.get_wm_class()')
+        self.copy('before')
+        shell.setting('excluded-apps', f"['{wm_class}']")
+        self.copy_raw(b'secret')
+        time.sleep(0.5)
+        self.assertNotIn('secret', self.history())
+
+    def test_app_picked_from_the_list_is_not_recorded(self):
+        # The list saves the launcher name, which differs from this window's class name
+        shell.setting('excluded-apps', "['my-password-safe']")
+        self.open_window()
+        self.assertNotEqual(shell.js('global.display.focus_window.get_wm_class()'), 'my-password-safe')
+        self.copy_raw(b'secret')
+        time.sleep(0.5)
+        self.assertEqual(self.history(), [])
+
+    def test_cache_only_pinned_never_writes_other_items_to_disk(self):
+        shell.setting('cache-only-favorites', 'true')
+        self.copy('my password')
+        time.sleep(0.5)
+        self.assertNotIn('my password', self.saved_text())
+        shell.setting('display-mode', '2')
+        self.copy_image()
+        time.sleep(0.5)
+        self.assertEqual(sorted(set(os.listdir(CACHE)) - {'registry.txt', 'registry.txt~'}), [])
+
+
+class Options(Base):
+    def test_pasting_twice_and_copying_right_after_pasting(self):
+        typed = self.open_window()
+        self.copy('one ', 'two ', 'before')
+        self.click('one ', 'pasteBtn')
+        wait(lambda: typed() == 'one ', 'first paste')
+        self.click('two ', 'pasteBtn')
+        wait(lambda: typed() == 'one two ', 'second paste')
+        wait(lambda: self.clipboard() == 'before', 'clipboard to be restored')
+        self.click('one ', 'pasteBtn')
+        wait(lambda: typed() == 'one two one ', 'third paste')
+        self.copy_raw(b'new')
+        time.sleep(1)
+        self.assertEqual(self.clipboard(), 'new')
+
+    def test_strip_whitespace(self):
+        shell.setting('strip-text', 'true')
+        self.copy_raw(b'  padded  ')
+        wait(lambda: self.history(), 'text')
+        self.assertEqual(self.history(), ['padded'])
+
+    def test_preview_lines_and_always_shown_actions(self):
+        text = 'many words that need several lines to fit ' * 20
+        code = 'const a = 1;\nconst b = 2;\nconst c = 3;\nconst d = 4;'
+        self.copy('short', text, code)
+        self.open_menu()
+        height = 'T.item({}).label_actor.height'
+        line = shell.js(height.format('"short"'))
+        for lines in (1, 3, 2):
+            shell.setting('preview-lines', str(lines))
+            time.sleep(0.1)
+            self.assertAlmostEqual(shell.js(height.format(json.dumps(text))) / line, lines, delta=0.2)
+            self.assertEqual(shell.js(f'T.item({json.dumps(code)}).label_actor.text').count('\n'), lines - 1)
+        self.assertEqual(shell.js('T.item("short").pinBtn.opacity'), 0)
+        shell.setting('show-actions', '1')
+        self.assertEqual(shell.js('T.item("short").pinBtn.opacity'), 255)
+
+    def test_paste_on_select(self):
+        typed = self.open_window()
+        shell.setting('paste-on-select', 'true')
+        self.copy('paste me', 'other')
+        self.open_menu()
+        self.point_at('T.item("paste me")', click=True)
+        wait(lambda: typed() == 'paste me', 'text to be pasted')
+        time.sleep(0.8)
+        self.assertEqual((self.clipboard(), self.selected()), ('paste me', 'paste me'))
+
+    def test_cancel_button_on_copy_notification(self):
+        shell.setting('notify-on-copy', 'true')
+        self.copy('first', 'second')
+        wait(lambda: shell.js('!!T.ind._notifSource?.notifications[0]?.actions.length'), 'notification')
+        shell.js('T.ind._notifSource.notifications[0].actions[0].activate(); 0')
+        time.sleep(0.4)
+        self.assertEqual(self.history(), ['first'])
+        self.assertEqual(self.clipboard(), 'first')
+
+    def test_paste_button_types_into_the_focused_window(self):
+        typed = self.open_window()
+        self.copy('paste me', 'other')
+        self.click('paste me', 'pasteBtn')
+        wait(lambda: typed() == 'paste me', 'text to be pasted')
+        wait(lambda: self.clipboard() == 'other', 'clipboard to be restored')
+
+
+class SettingsWindow:
+    """The real settings window, controlled with JavaScript."""
+    def __init__(self):
+        self.errors = open(f'{OUTPUT}/settings-window.log', 'w+')
+        lib = '/usr/lib/gnome-shell'
+        self.process = subprocess.Popen(
+            ['gjs', '-m', '/src/tests/settings_window.js', UUID], text=True,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors,
+            env={**os.environ, 'GI_TYPELIB_PATH': f'{lib}/girepository-1.0:{lib}', 'LD_LIBRARY_PATH': lib})
+        wait(lambda: shell.js('global.display.focus_window?.title') == 'Clipboard Indicator Plus', 'settings window', 15)
+        time.sleep(0.5)
+
+    def js(self, code):
+        self.process.stdin.write(code + '\n')
+        self.process.stdin.flush()
+        line = self.process.stdout.readline()
+        answer = json.loads(line or '{"error": "the settings window has crashed"}')
+        assert 'error' not in answer, f'{answer}\n{code}'
+        return answer['value']
+
+    def close(self):
+        self.process.kill()
+        self.process.wait()
+        self.process.stdin.close()
+        self.process.stdout.close()
+        self.errors.seek(0)
+        lines = [line for line in self.errors if 'CRITICAL' in line or 'JS ERROR' in line or 'Adwaita-WARNING' in line]
+        self.errors.close()
+        return lines
+
+
+class Settings(Base):
+    def setUp(self):
+        super().setUp()
+        self.window = SettingsWindow()
+
+    def tearDown(self):
+        errors = self.window.close()
+        super().tearDown()
+        self.assertFalse(errors, 'the settings window logged errors')
+
+    def get(self, key):
+        return subprocess.run(['gsettings', '--schemadir', f'{EXT_DIR}/schemas', 'get', SCHEMA, key],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def expect(self, key, value):
+        # Changes made in the window take a moment to reach other processes
+        wait(lambda: self.get(key) == value, f'{key} to become {value}')
+
+    def show(self, page):
+        self.window.js(f'win.visible_page_name = "{page}"; 0')
+        time.sleep(0.4)
+
+    def sensitive(self, title):
+        return self.window.js(f'row({json.dumps(title)}).sensitive')
+
+    def test_every_page_fits_both_themes_and_a_narrow_window(self):
+        for page in ('general', 'history', 'privacy', 'shortcuts'):
+            self.show(page)
+            shell.screenshot(f'settings-{page}')
+        self.window.js('Adw.StyleManager.get_default().color_scheme = Adw.ColorScheme.FORCE_DARK; 0')
+        self.show('privacy')
+        shell.screenshot('settings-dark')
+        self.window.js('win.set_default_size(360, 600); 0')
+        time.sleep(0.5)
+        self.assertLessEqual(self.window.js('win.get_width()'), 360)
+        shell.screenshot('settings-narrow')
+
+    def test_rows_show_and_change_saved_settings(self):
+        shell.setting('history-size', '77')
+        shell.setting('display-mode', '2')
+        self.assertEqual(self.window.js('row("History Size").value'), 77)
+        self.assertEqual(self.window.js('row("What to show in top bar").selected'), 2)
+        self.window.js('row("Show actions").selected = 1; row("Preview lines").value = 3; 0')
+        self.expect('show-actions', '1')
+        self.expect('preview-lines', '3')
+
+    def test_every_setting_has_a_row(self):
+        # Set each through its row at least once: a row bound to the wrong setting shows up here
+        rows = self.window.js('all(Adw.SwitchRow).map(r => r.title)')
+        self.assertEqual(len(rows), len(set(rows)))
+        before = self.dump()
+        self.window.js('all(Adw.SwitchRow).forEach(r => { r.active = !r.active; }); 0')
+        time.sleep(0.4)
+        changed = [k for k, v in self.dump().items() if before[k] != v and k not in ('last-boot-id', 'next-history-clear')]
+        self.assertEqual(len(changed), len(rows), changed)
+
+    def dump(self):
+        out = subprocess.run(['gsettings', '--schemadir', f'{EXT_DIR}/schemas', 'list-recursively', SCHEMA],
+                             capture_output=True, text=True, check=True).stdout
+        return {line.split(' ', 2)[1]: line.split(' ', 2)[2] for line in out.splitlines()}
+
+    def test_dependent_rows_are_grayed_out(self):
+        expected = {
+            'Storage folder': ('use-custom-storage', 'true', 'false'),
+            'History clear interval (in minutes)': ('clear-history-on-interval', 'true', 'false'),
+            'Toggle the menu': ('enable-keybindings', 'true', 'false'),
+            'Number of characters in top bar': ('display-mode', '1', '0'),
+            'Remove down arrow in top bar': ('display-mode', '0', '3'),
+        }
+        for title, (key, on, off) in expected.items():
+            shell.setting(key, on)
+            self.assertTrue(self.sensitive(title), title)
+            shell.setting(key, off)
+            self.assertFalse(self.sensitive(title), title)
+
+    def edit_shortcut(self):
+        self.window.js('buttonIn("Next entry").emit("clicked"); 0')
+        time.sleep(0.2)
+
+    def label(self):
+        return self.window.js('buttonIn("Next entry").label')
+
+    def test_shortcut_can_be_changed_and_turned_off(self):
+        self.show('shortcuts')
+        self.assertEqual(self.label(), 'Ctrl+F12')
+        self.edit_shortcut()
+        self.assertEqual(self.label(), 'Enter shortcut')
+        self.key('Control_L')  # a modifier alone, or a letter, is not a shortcut
+        self.key('a')
+        time.sleep(0.5)
+        self.assertEqual(self.get('next-entry'), "['<Control>F12']")
+        self.key('F7')
+        self.expect('next-entry', "['F7']")
+        self.edit_shortcut()
+        self.key('BackSpace')
+        self.expect('next-entry', '@as []')
+        self.assertEqual(self.label(), 'Disabled')
+
+    def test_cancelled_shortcut_does_not_change(self):
+        self.show('shortcuts')
+        self.edit_shortcut()
+        self.key('Escape')
+        self.assertEqual(self.label(), 'Ctrl+F12')
+        self.key('F7')
+        self.edit_shortcut()
+        self.edit_shortcut()  # clicking again cancels as well
+        self.key('F7')
+        self.edit_shortcut()
+        self.window.js('row("Enable shortcuts").grab_focus(); 0')  # and so does going elsewhere
+        self.key('F7')
+        time.sleep(0.5)
+        self.assertEqual((self.get('next-entry'), self.label()), ("['<Control>F12']", 'Ctrl+F12'))
+
+    def test_excluded_apps_can_be_added_and_removed(self):
+        self.show('privacy')
+        self.window.js('const e = row(\'Window class name, e.g. "KeePassXC"\'); e.text = " Secret & Co "; e.emit("apply"); 0')
+        self.expect('excluded-apps', "['Secret & Co']")
+        self.window.js('buttonIn("Secret & Co").emit("clicked"); 0')
+        self.expect('excluded-apps', '@as []')
+        self.window.js('row("Choose from installed applications").activate(); 0')
+        time.sleep(0.6)
+        shell.screenshot('settings-app-chooser')
+        self.window.js('row("Password Safe").activate(); 0')
+        self.expect('excluded-apps', "['my-password-safe']")
+        time.sleep(0.6)
+        self.assertTrue(self.window.js('!!row("Password Safe")'))
+
+
+class Storage(Base):
+    folder = f'{HOME}/my-files'
+
+    def reboot(self):
+        time.sleep(0.3)
+        shell.disable()
+        shell.setting('last-boot-id', "'previous boot'")
+        shell.enable()
+
+    def use_custom_folder(self, prepare=None):
+        shutil.rmtree(self.folder, ignore_errors=True)
+        os.makedirs(self.folder)
+        with open(f'{HOME}/other.txt', 'w') as f:
+            json.dump([{'favorite': False, 'mimetype': 'text/plain;charset=utf-8', 'contents': 'theirs'}], f)
+        if prepare:
+            prepare()
+        shell.setting('custom-storage-path', f"'{self.folder}'")
+        shell.setting('use-custom-storage', 'true')
+
+    def test_history_moves_to_the_custom_folder_and_back(self):
+        self.copy('one', 'two')
+        self.copy_image()
+        self.pin('one')
+        history = self.history()
+        for target, source in ((self.folder, CACHE), (CACHE, self.folder)):
+            if target == self.folder:
+                self.use_custom_folder()
+            else:
+                shell.setting('use-custom-storage', 'false')
+            wait(lambda: len(self.saved(target)) == 3, 'history in the new place')
+            wait(lambda: not os.listdir(source), 'old copy to be removed')
+            self.assertEqual(self.history(), history)
+            shell.reload()
+            self.assertEqual(self.history(), history)
+            self.assertTrue(shell.js('T.item("one").entry.isFavorite()'))
+        shell.setting('use-custom-storage', 'true')
+        self.copy('three')
+        wait(lambda: 'three' in self.saved_text(self.folder), 'new items in the custom folder')
+
+    def test_history_in_the_chosen_folder_is_not_overwritten(self):
+        self.copy('mine')
+        self.use_custom_folder(lambda: shutil.copy(f'{HOME}/other.txt', f'{self.folder}/registry.txt'))
+        wait(lambda: self.history() == ['theirs'], 'history of the chosen folder')
+        self.assertEqual(self.saved_text(self.folder), ['theirs'])
+        self.assertEqual(self.saved_text(), ['mine'])
+
+    def test_unusable_folder_keeps_the_history_where_it_is(self):
+        self.copy('safe')
+        shell.setting('custom-storage-path', "'/proc/nope'")
+        shell.setting('use-custom-storage', 'true')
+        self.copy('still saved')
+        wait(lambda: self.saved_text() == ['safe', 'still saved'], 'history in the old place')
+
+    def start_with(self, contents):
+        shell.disable()
+        os.makedirs(CACHE, exist_ok=True)
+        with open(f'{CACHE}/registry.txt', 'w') as f:
+            f.write(contents)
+        shell.enable()
+
+    def test_damaged_history_is_set_aside_and_recording_goes_on(self):
+        good = json.dumps([{'favorite': True, 'mimetype': 'text/plain', 'contents': 'precious'}])
+        for number, damaged in enumerate((good[:-9], '', '{}', 'null'), 1):
+            self.start_with(damaged)
+            self.assertEqual(self.history(), [])
+            kept = [f for f in os.listdir(CACHE) if f.startswith('registry.txt.damaged-')]
+            self.assertEqual(len(kept), number)
+            self.copy('new')
+            wait(lambda: self.saved_text() == ['new'], 'new items to be saved')
+        contents = [open(f'{CACHE}/{name}').read() for name in kept]
+        self.assertIn(good[:-9], contents)
+
+        shell.setting('clear-on-boot', 'true')
+        shell.setting('last-boot-id', "'earlier'")
+        shell.reload()
+        self.assertEqual([f for f in os.listdir(CACHE) if 'damaged' in f], [])
+
+    def test_one_bad_entry_does_not_lose_the_others(self):
+        os.makedirs(f'{CACHE}/123', exist_ok=True)  # exists, but cannot be read as a file
+        text = {'favorite': False, 'mimetype': 'text/plain'}
+        self.start_with(json.dumps([
+            {**text, 'contents': 'before'}, None, text,
+            {'favorite': True, 'mimetype': 'image/png', 'contents': f'{CACHE}/123'},
+            {**text, 'contents': 'after'}]))
+        self.assertEqual(self.history(), ['before', 'after'])
+        # A pinned item is not given up, because the problem may be temporary
+        self.copy('new')
+        wait(lambda: 'new' in self.saved_text(), 'new items to be saved')
+        self.assertIn({'favorite': True, 'mimetype': 'image/png', 'contents': f'{CACHE}/123'}, self.saved())
+
+    def test_history_that_cannot_be_opened_is_left_alone(self):
+        contents = json.dumps([{'favorite': True, 'mimetype': 'text/plain', 'contents': 'precious'}])
+        for folder in (CACHE, self.folder):
+            shutil.rmtree(folder, ignore_errors=True)
+            os.makedirs(folder)
+            with open(f'{folder}/registry.txt', 'w') as f:
+                f.write(contents)
+            os.chmod(f'{folder}/registry.txt', 0)
+        shell.reload()
+        self.copy('new')
+        # Neither saving nor choosing another folder may replace a file that cannot be read
+        shell.setting('custom-storage-path', f"'{self.folder}'")
+        shell.setting('use-custom-storage', 'true')
+        self.copy('newer')
+        time.sleep(0.5)
+        for folder in (CACHE, self.folder):
+            self.assertEqual(os.listdir(folder), ['registry.txt'])
+            os.chmod(f'{folder}/registry.txt', 0o600)
+            self.assertEqual(self.saved_text(folder), ['precious'])
+        shell.setting('use-custom-storage', 'false')
+        shell.reload()
+        self.assertEqual(self.history(), ['precious'])
+
+    def test_reaching_the_size_limit_keeps_pinned_items(self):
+        shell.setting('cache-size', '1')
+        text = {'favorite': False, 'mimetype': 'text/plain'}
+        big = json.dumps([{**text, 'contents': 'pinned', 'favorite': True}, {**text, 'contents': 'x' * 1100000}])
+        self.start_with(big)
+        self.assertEqual(self.history(), ['pinned'])
+        with open(f'{CACHE}/registry.txt~') as f:
+            self.assertEqual(f.read(), big)
+        # Pinned items alone may exceed the limit. They must not replace the backup.
+        self.start_with(json.dumps([{**text, 'contents': 'y' * 1100000, 'favorite': True}]))
+        self.assertEqual(len(self.history()), 1)
+        with open(f'{CACHE}/registry.txt~') as f:
+            self.assertEqual(f.read(), big)
+
+    def test_clear_on_reboot_clears_history(self):
+        self.copy('old')
+        shell.setting('clear-on-boot', 'true')
+        self.reboot()
+        self.assertEqual(self.history(), [])
+        self.assertEqual(self.saved(), [])
+
+    def test_clear_on_reboot_keeps_history_when_screen_is_unlocked(self):
+        self.copy('today')
+        shell.setting('clear-on-boot', 'true')
+        shell.reload()  # locking and unlocking disables and enables the extension
+        self.assertEqual(self.history(), ['today'])
+
+    def test_clear_on_reboot_does_not_delete_other_files(self):
+        self.use_custom_folder()
+        with open(f'{self.folder}/family-photo.jpg', 'w') as f:
+            f.write('precious')
+        shell.setting('clear-on-boot', 'true')
+        self.reboot()
+        self.assertTrue(os.path.exists(f'{self.folder}/family-photo.jpg'),
+                        "the user's own file was deleted from the storage folder")
+
+
+class Sharing(Base):
+    def share(self, text):
+        """Click the QR button and return the address encoded in the QR code."""
+        self.copy(text)
+        self.click(text, 'qrBtn')
+        return self.scan()
+
+    def scan(self):
+        wait(lambda: shell.js('T.dialogs().length'), 'QR dialog')
+        path = shell.js('T.dialogs()[0]._qrImagePath')
+        return subprocess.run(['zbarimg', '-q', '--raw', path], capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_phone_can_read_shared_text(self):
+        text = 'https://example.com/?a=1&b=<script>'
+        url = self.share(text)
+        time.sleep(0.5)
+        shell.screenshot('qr-dialog')
+        status, page = http(url)
+        self.assertEqual(status, 200)
+        self.assertIn(html.escape(text), page)
+
+    def test_phone_can_send_text(self):
+        shell.js('T.ind._openClipboardSync(); 0')
+        url = self.scan()
+        text = 'from phone: ਸਤ 50% + more & more = ok'
+        self.assertEqual(http(url, {'text': text})[0], 200)
+        wait(lambda: self.clipboard() == text, 'text on the clipboard')
+
+    def test_text_is_only_accepted_when_receiving(self):
+        url = self.share('shared')
+        self.assertEqual(http(url, {'text': 'planted'})[0], 405)
+        time.sleep(0.3)
+        self.assertEqual(self.clipboard(), 'shared')
+        self.press('Close')
+        wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
+        shell.js('T.ind._openClipboardSync(); 0')
+        self.assertEqual(http(self.scan(), {'other': 'x'})[0], 400)
+
+    def test_close_button_stops_the_server(self):
+        url = self.share('x')
+        self.assertTrue(server_up(url))
+        self.press('Close')
+        wait(lambda: not server_up(url), 'server to stop', 3)
+
+    def test_escape_closes_the_dialog_and_stops_the_server(self):
+        url = self.share('x')
+        time.sleep(0.5)
+        shell.js('T.key(T.Clutter.KEY_Escape); 0')
+        wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close', 3)
+        wait(lambda: not server_up(url), 'server to stop', 3)
+
+    def test_save_to_downloads_saves_and_stops_the_server(self):
+        url = self.share('x')
+        self.press('Save to Downloads')
+        wait(lambda: [f for f in os.listdir(f'{HOME}/Downloads') if f.startswith('qrcode_')], 'saved file')
+        wait(lambda: not server_up(url), 'server to stop', 3)
+
+    def test_sharing_again_after_the_dialog_was_closed_by_something_else(self):
+        self.share('x')
+        shell.js('T.dialogs()[0].close(); 0')
+        wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
+        self.click('x', 'qrBtn')
+        self.assertIn('x</textarea>', http(self.scan())[1])
+
+    def test_disabling_the_extension_stops_the_server(self):
+        url = self.share('x')
+        shell.js('T.server = T.ind.textServer; 0')
+        shell.disable()
+        try:
+            wait(lambda: not server_up(url), 'server to stop', 3)
+        finally:
+            shell.js('T.server.stop(); 0')
+
+    def test_shared_text_needs_the_scanned_address(self):
+        url = self.share('private note')
+        host = urllib.parse.urlsplit(url).netloc
+        _, page = http(f'http://{host}/')
+        self.assertFalse('private note' in page, 'anyone on the network can read it without scanning the QR code')
+
+
+if __name__ == '__main__':
+    unittest.main(testRunner=unittest.TextTestRunner(stream=sys.stdout, verbosity=2))
