@@ -1072,7 +1072,7 @@ class Sharing(Base):
                               capture_output=True, text=True, check=True).stdout.strip()
 
     def test_phone_can_read_shared_text(self):
-        text = 'https://example.com/?a=1&b=<script>'
+        text = 'see https://example.com/?a=1&b=<script>'
         url = self.share(text)
         time.sleep(0.5)
         shell.screenshot('qr-dialog')
@@ -1136,6 +1136,50 @@ class Sharing(Base):
         width, height = shell.js('(() => { const [w, h] = T.dialogs()[0].dialogLayout._dialog.get_transformed_size(); return [w, h]; })()')
         self.assertLess(width, 700)
         self.assertLess(height, 600)
+
+    def test_link_is_opened_directly(self):
+        for text, link in (('https://example.com/a?b=%20&c=ਸ#d', 'https://example.com/a?b=%20&c=%E0%A8%B8#d'), (' http://example.com\n', 'http://example.com'),
+                           ('www.example.com/x', 'https://www.example.com/x')):
+            with self.subTest(text):
+                self.assertEqual(self.share(text), link)
+                self.assertFalse(shell.js('T.ind.textServer.isRunning()'))
+                self.press('Close')
+                wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
+
+    def test_other_text_is_not_taken_for_a_link(self):
+        for text in ('https://example.com and more', 'https://', 'www.', 'javascript:alert(1)',
+                     'https://example.com/' + 'x' * 300):
+            with self.subTest(text):
+                self.assertIn(html.escape(text), http(self.share(text))[1])
+                self.press('Close')
+                wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
+
+    def test_link_can_be_shown_as_text_page(self):
+        self.share('https://example.com/login')
+        shell.screenshot('link')
+        self.press('Show as text page')
+        wait(lambda: shell.js('T.ind.textServer.isRunning()'), 'server to start')
+        url = self.scan()
+        self.assertIn('https://example.com/login</textarea>', http(url)[1])
+        self.press('Close')
+        wait(lambda: not server_up(url), 'server to stop', 3)
+
+    def test_closing_while_the_text_page_starts_leaves_no_server(self):
+        self.share('https://example.com/login')
+        shell.js('T.press("Show as text page"); T.dialogs()[0].close(); 0')
+        time.sleep(0.6)
+        self.assertFalse(shell.js('T.ind.textServer.isRunning()'))
+
+    def test_short_text_without_a_network_is_in_the_code_itself(self):
+        shell.js('T.ind.textServer.start = async () => null; 0')
+        text = 'wifi: ' + 'ਸ' * 80
+        self.assertEqual(self.share(text), text)
+        self.press('Close')
+        wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
+        self.copy('x' * 301)
+        self.click('x' * 301, 'qrBtn')
+        wait(lambda: 'Cannot connect' in (shell.js('T.ind._notifSource?.notifications[0]?.body') or ''), 'notification')
+        self.assertEqual(shell.js('T.dialogs().length'), 0)
 
     def test_first_line_break_is_shared(self):
         # Browsers drop a line break right after <textarea>

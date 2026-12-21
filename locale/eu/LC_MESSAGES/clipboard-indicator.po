@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-shell-extension-clipboard-indicator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:46+0530\n"
+"POT-Creation-Date: 2026-12-22 03:52+0530\n"
 "PO-Revision-Date: 2020-10-05 23:34+0200\n"
 "Last-Translator: Ibai Oihanguren Sala <ibai@oihanguren.com>\n"
 "Language-Team: \n"
@@ -74,31 +74,35 @@ msgstr ""
 msgid "Unpin"
 msgstr ""
 
-#: confirmDialog.js:143
-msgid "QR Code (URL)"
-msgstr ""
-
-#: confirmDialog.js:147
+#: confirmDialog.js:129 confirmDialog.js:181
 msgid "Scan QR or type URL on same WiFi network"
 msgstr ""
 
-#: confirmDialog.js:150
+#: confirmDialog.js:157 qrcode.js:487
+msgid "QR code"
+msgstr ""
+
+#: confirmDialog.js:164
+msgid "Show as text page"
+msgstr ""
+
+#: confirmDialog.js:165
 msgid "Close"
 msgstr ""
 
-#: confirmDialog.js:157
+#: confirmDialog.js:189
 msgid "Text received from phone"
 msgstr ""
 
-#: confirmDialog.js:175 extension.js:756
+#: confirmDialog.js:207 extension.js:785
 msgid "Copied to clipboard"
 msgstr "Arbelera kopiatuta"
 
-#: confirmDialog.js:179
+#: confirmDialog.js:211
 msgid "Receive another"
 msgstr ""
 
-#: confirmDialog.js:185
+#: confirmDialog.js:217
 msgid "Done"
 msgstr ""
 
@@ -163,48 +167,56 @@ msgstr ""
 msgid "Clipboard is empty"
 msgstr "Arbelaren edukia"
 
-#: extension.js:539
+#: extension.js:523
+msgid "Scan to open the link on your phone"
+msgstr ""
+
+#: extension.js:552
 msgid "Cannot connect to a phone. Are you connected to a network?"
 msgstr ""
 
-#: extension.js:559
+#: extension.js:564
+msgid "No network. The QR code holds the text itself."
+msgstr ""
+
+#: extension.js:588
 msgid "Clear all?"
 msgstr "Guztia garbitu?"
 
-#: extension.js:560
+#: extension.js:589
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr "Ziur arbeleko elementu guztiak kendu nahi dituzula?"
 
-#: extension.js:561
+#: extension.js:590
 msgid "This operation cannot be undone."
 msgstr "Ezin da eragiketa hau desegin."
 
-#: extension.js:563
+#: extension.js:592
 msgid "Clear"
 msgstr "Garbitu"
 
-#: extension.js:563 extension.js:757
+#: extension.js:592 extension.js:786
 msgid "Cancel"
 msgstr "Utzi"
 
-#: extension.js:578
+#: extension.js:607
 msgid "Clipboard history cleared"
 msgstr "Arbelaren historia garbituta"
 
-#: extension.js:581
+#: extension.js:610
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Arbelaren historia garbituta"
 
-#: extension.js:655
+#: extension.js:684
 msgid "The storage folder cannot be used"
 msgstr ""
 
-#: extension.js:687
+#: extension.js:716
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 
-#: extension.js:690
+#: extension.js:719
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
 
@@ -477,58 +489,54 @@ msgstr ""
 msgid "Enter shortcut"
 msgstr "Laster-teklak"
 
-#: qrcode.js:181
+#: qrcode.js:186
 #, fuzzy
 msgid "Clipboard Indicator Plus"
 msgstr "Arbelaren historia garbituta"
 
-#: qrcode.js:182
+#: qrcode.js:187
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:183
+#: qrcode.js:188
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:184 qrcode.js:190
+#: qrcode.js:189 qrcode.js:195
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:185
+#: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Idatzi hemen bilatzeko..."
 
-#: qrcode.js:186
+#: qrcode.js:191
 msgid "Connected to same WiFi network"
 msgstr ""
 
-#: qrcode.js:188
+#: qrcode.js:193
 msgid "Copy Text"
 msgstr ""
 
-#: qrcode.js:189
+#: qrcode.js:194
 msgid "Copied!"
 msgstr ""
 
-#: qrcode.js:191
+#: qrcode.js:196
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:192
+#: qrcode.js:197
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:193
+#: qrcode.js:198
 msgid "The text is too long"
 msgstr ""
 
-#: qrcode.js:194
+#: qrcode.js:199
 msgid "Sending failed. Is the QR code still shown on your computer?"
-msgstr ""
-
-#: qrcode.js:467
-msgid "QR code"
 msgstr ""
 
 #, fuzzy

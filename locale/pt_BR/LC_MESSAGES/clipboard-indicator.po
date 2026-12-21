@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:46+0530\n"
+"POT-Creation-Date: 2026-12-22 03:52+0530\n"
 "PO-Revision-Date: 2017-11-09 03:01-0300\n"
 "Last-Translator: Diego R Lima <contact@diegoribeiro.net>\n"
 "Language-Team: \n"
@@ -80,31 +80,35 @@ msgstr "Excluir"
 msgid "Unpin"
 msgstr "Desafixar"
 
-#: confirmDialog.js:143
-msgid "QR Code (URL)"
-msgstr "Código QR (URL)"
-
-#: confirmDialog.js:147
+#: confirmDialog.js:129 confirmDialog.js:181
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "Escaneie QR ou digite URL na mesma rede WiFi"
 
-#: confirmDialog.js:150
+#: confirmDialog.js:157 qrcode.js:487
+msgid "QR code"
+msgstr "Código QR"
+
+#: confirmDialog.js:164
+msgid "Show as text page"
+msgstr "Mostrar como página de texto"
+
+#: confirmDialog.js:165
 msgid "Close"
 msgstr "Fechar"
 
-#: confirmDialog.js:157
+#: confirmDialog.js:189
 msgid "Text received from phone"
 msgstr ""
 
-#: confirmDialog.js:175 extension.js:756
+#: confirmDialog.js:207 extension.js:785
 msgid "Copied to clipboard"
 msgstr "Copiado para a área de transferência"
 
-#: confirmDialog.js:179
+#: confirmDialog.js:211
 msgid "Receive another"
 msgstr "Receber outro"
 
-#: confirmDialog.js:185
+#: confirmDialog.js:217
 msgid "Done"
 msgstr "Concluído"
 
@@ -169,50 +173,58 @@ msgstr "Nada encontrado"
 msgid "Clipboard is empty"
 msgstr "Conteúdo da área de transferência"
 
-#: extension.js:539
+#: extension.js:523
+msgid "Scan to open the link on your phone"
+msgstr "Escaneie para abrir o link no celular"
+
+#: extension.js:552
 msgid "Cannot connect to a phone. Are you connected to a network?"
 msgstr "Não é possível conectar a um telefone. Você está conectado a uma rede?"
 
-#: extension.js:559
+#: extension.js:564
+msgid "No network. The QR code holds the text itself."
+msgstr "Sem rede. O código QR contém o próprio texto."
+
+#: extension.js:588
 msgid "Clear all?"
 msgstr "Deseja limpar tudo?"
 
-#: extension.js:560
+#: extension.js:589
 msgid "Are you sure you want to delete all clipboard items?"
 msgstr ""
 "Tem certeza de que deseja excluir todos os itens da área de transferência?"
 
-#: extension.js:561
+#: extension.js:590
 msgid "This operation cannot be undone."
 msgstr "Esta operação não pode ser desfeita"
 
-#: extension.js:563
+#: extension.js:592
 msgid "Clear"
 msgstr "Limpar"
 
-#: extension.js:563 extension.js:757
+#: extension.js:592 extension.js:786
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: extension.js:578
+#: extension.js:607
 msgid "Clipboard history cleared"
 msgstr "Histórico da área de transferência apagado"
 
-#: extension.js:581
+#: extension.js:610
 #, fuzzy
 msgid "Clipboard history cleared automatically"
 msgstr "Histórico da área de transferência apagado"
 
-#: extension.js:655
+#: extension.js:684
 msgid "The storage folder cannot be used"
 msgstr "A pasta de armazenamento não pode ser usada"
 
-#: extension.js:687
+#: extension.js:716
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
 "O arquivo do histórico não pode ser aberto. Novos itens não serão salvos."
 
-#: extension.js:690
+#: extension.js:719
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
 "O arquivo do histórico estava danificado. Há uma cópia na pasta de "
@@ -492,60 +504,59 @@ msgstr ""
 msgid "Enter shortcut"
 msgstr "Atalhos do teclado"
 
-#: qrcode.js:181
+#: qrcode.js:186
 #, fuzzy
 msgid "Clipboard Indicator Plus"
 msgstr "Clipboard Indicator Plus"
 
-#: qrcode.js:182
+#: qrcode.js:187
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:183
+#: qrcode.js:188
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:184 qrcode.js:190
+#: qrcode.js:189 qrcode.js:195
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:185
+#: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Digite aqui para pesquisar..."
 
-#: qrcode.js:186
+#: qrcode.js:191
 #, fuzzy
 msgid "Connected to same WiFi network"
 msgstr "Escaneie QR ou digite URL na mesma rede WiFi"
 
-#: qrcode.js:188
+#: qrcode.js:193
 msgid "Copy Text"
 msgstr "Copiar texto"
 
-#: qrcode.js:189
+#: qrcode.js:194
 msgid "Copied!"
 msgstr "Copiado!"
 
-#: qrcode.js:191
+#: qrcode.js:196
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:192
+#: qrcode.js:197
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:193
+#: qrcode.js:198
 msgid "The text is too long"
 msgstr "O texto é longo demais"
 
-#: qrcode.js:194
+#: qrcode.js:199
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr "Falha no envio. O código QR ainda está visível no computador?"
 
-#: qrcode.js:467
-msgid "QR code"
-msgstr "Código QR"
+#~ msgid "QR Code (URL)"
+#~ msgstr "Código QR (URL)"
 
 #~ msgid "QR Code"
 #~ msgstr "Código QR"

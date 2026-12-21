@@ -43,9 +43,17 @@ export class QRDialogManager {
     this.#openDialog?.showReceived(text);
   }
 
-  open(url, textServer) {
+  /**
+   * Show a QR code
+   * @param {string} content - What the code holds
+   * @param {TextServer} textServer - Stopped when the dialog closes
+   * @param {object} [options]
+   * @param {string} [options.hint] - What to do with it
+   * @param {Function} [options.startTextPage] - Offers a page with the text instead. Resolves to its address, or null.
+   */
+  open(content, textServer, options = {}) {
     if (this.#openDialog) return;
-    this.#openDialog = new QRDialog(url, textServer);
+    this.#openDialog = new QRDialog(content, textServer, options);
     const dialog = this.#openDialog;
     const forget = () => {
       if (this.#openDialog === dialog) this.#openDialog = null;
@@ -115,13 +123,18 @@ const ConfirmDialog = GObject.registerClass(
 
 const QRDialog = GObject.registerClass(
   class QRDialog extends ModalDialog.ModalDialog {
-    _init(url, textServer) {
+    _init(content, textServer, { hint, startTextPage }) {
       super._init();
-      this._url = url;
+      this._content = content;
+      this._hint = hint ?? _('Scan QR or type URL on same WiFi network');
+      this._startTextPage = startTextPage;
       this._textServer = textServer;
 
       // However the dialog goes away, stop sharing
-      this.connect('destroy', () => this._textServer.stop());
+      this.connect('destroy', () => {
+        this._isClosed = true;
+        this._textServer.stop();
+      });
 
       this._box = new St.BoxLayout({ ...VERTICAL, style: 'spacing: 12px;' });
       this.contentLayout.add_child(this._box);
@@ -129,7 +142,8 @@ const QRDialog = GObject.registerClass(
     }
 
     _addLabel(text, style) {
-      const label = new St.Label({ text, style, x_align: Clutter.ActorAlign.CENTER });
+      const label = new St.Label({ text, style: `max-width: 400px; ${style}`, x_align: Clutter.ActorAlign.CENTER });
+      label.clutter_text.set({ line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR });
       this._box.add_child(label);
     }
 
@@ -140,15 +154,33 @@ const QRDialog = GObject.registerClass(
 
     _showCode() {
       this._box.destroy_all_children();
-      this._addLabel(_('QR Code (URL)'), 'font-weight: bold; font-size: 14px;');
-      this._box.add_child(createQRCode(this._url, 220));
+      this._addLabel(_('QR code'), 'font-weight: bold; font-size: 14px;');
+      this._box.add_child(createQRCode(this._content, 220));
       // For typing it by hand
-      this._addLabel(this._url, 'font-size: 12px; color: #00d4ff; font-family: monospace;');
-      this._addLabel(_('Scan QR or type URL on same WiFi network'), 'font-size: 10px; color: #888;');
+      this._addLabel(this._content, 'font-size: 12px; color: #00d4ff; font-family: monospace;');
+      this._addLabel(this._hint, 'font-size: 10px; color: #888;');
 
       this.setButtons([
+        ...this._startTextPage ? [{ label: _('Show as text page'), action: () => this._showTextPage() }] : [],
         { label: _('Close'), action: () => this._finish(), key: Clutter.KEY_Escape }
       ]);
+    }
+
+    async _showTextPage() {
+      const start = this._startTextPage;
+      this._startTextPage = null; // Only once
+      const url = await start();
+
+      // Closed while the server was starting
+      if (this._isClosed) {
+        this._textServer.stop();
+        return;
+      }
+      if (url) {
+        this._content = url;
+        this._hint = _('Scan QR or type URL on same WiFi network');
+      }
+      this._showCode();
     }
 
     /** Show what the phone sent, so that nobody can put something on the clipboard unseen */
@@ -187,6 +219,7 @@ const QRDialog = GObject.registerClass(
     }
 
     close(timestamp) {
+      this._isClosed = true;
       // Right away, not after the closing animation
       this._textServer.stop();
       super.close(timestamp);

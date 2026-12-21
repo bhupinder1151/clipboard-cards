@@ -16,6 +16,11 @@ import { qrcodegen } from './lib/qrcodegen.js';
 // Default port for the text server (using unique high port to avoid conflicts)
 const DEFAULT_PORT = 47531;
 
+// Bytes. Longer ones make small squares, which are hard to scan.
+const MAX_DIRECT_SIZE = 300;
+
+const NON_ASCII = /[^\x00-\x7f]+/;
+
 const MAX_UPLOAD_SIZE = 1024 * 1024;
 
 /* GLib's own random functions are not meant for secrets */
@@ -363,8 +368,8 @@ ${this.#escapeHtml(this.#text)}</textarea>
         
         if (sendBtn && phoneText) {
             sendBtn.addEventListener('click', async () => {
-                const text = phoneText.value.trim();
-                if (!text) return;
+                const text = phoneText.value;
+                if (!text.trim()) return;
                 
                 sendBtn.disabled = true;
                 sendBtn.innerHTML = icons.send + ' ' + strings.sending;
@@ -447,13 +452,28 @@ ${this.#escapeHtml(this.#text)}</textarea>
     }
 }
 
+export function fitsInQRCode(text) {
+    return new TextEncoder().encode(text).length <= MAX_DIRECT_SIZE;
+}
+
+/** The web address, if the text is nothing but one that fits in a QR code. Otherwise null. */
+export function findLink(text) {
+    let link = text.trim();
+    if (/^www\.[^\s.]+\.[^\s.]/i.test(link)) link = `https://${link}`;
+    link = link.replace(new RegExp(NON_ASCII, 'g'), encodeURIComponent);
+    return /^https?:\/\/[^\s\/]\S*$/i.test(link) && fitsInQRCode(link) ? link : null;
+}
+
 /**
  * A picture of the QR code for a text
  * @param {number} size - In pixels, including the border
  */
 export function createQRCode(text, size) {
-    const { QrCode } = qrcodegen;
-    const code = QrCode.encodeText(text, QrCode.Ecc.MEDIUM);
+    const { QrCode, QrSegment } = qrcodegen;
+    const segments = QrSegment.makeSegments(text);
+    // Say that it is UTF-8 (number 26). Some scanners take it for Japanese otherwise.
+    if (NON_ASCII.test(text)) segments.unshift(QrSegment.makeEci(26));
+    const code = QrCode.encodeSegments(segments, QrCode.Ecc.MEDIUM);
 
     // Scanners need a light border, normally four modules wide. Whole pixels keep the edges sharp.
     const { scaleFactor } = St.ThemeContext.get_for_stage(global.stage);

@@ -39,8 +39,8 @@ This fork adds the following features on top of the original extension:
   - Actions appear when you point at a card or select it with the keyboard
 
 **Sharing with your phone**
-  - Share button on a text entry: scan the QR code to open the text on your phone
-  - *Receive Text*: scan the QR code to send text from your phone to the clipboard
+  - Share button on a text entry: scan the QR code to open the text on your phone. A link opens directly.
+  - *Receive Text*: scan the QR code to send text from your phone to the clipboard. The dialog shows what arrived.
   - Both devices must be on the same network. The address contains a random code and
     stops working when the dialog is closed
 

@@ -22,7 +22,7 @@ import { VERTICAL } from './compat.js';
 import { ClipCard } from './clipCard.js';
 import { ContentType } from './contentType.js';
 import { Keyboard } from './keyboard.js';
-import { TextServer } from './qrcode.js';
+import { TextServer, findLink, fitsInQRCode } from './qrcode.js';
 
 const CLIPBOARD_TYPE = St.ClipboardType.CLIPBOARD;
 
@@ -514,15 +514,27 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     #shareText(card) {
-        return this.#startSharing(card.entry.getStringValue(), false);
+        const text = card.entry.getStringValue();
+        const link = findLink(text);
+        if (!link) return this.#startSharing(text, false);
+
+        // The phone opens it without needing this computer
+        this.#openQRDialog(link, {
+            hint: _('Scan to open the link on your phone'),
+            startTextPage: async () => {
+                const url = await this.#startServer(text, false);
+                if (!url && !this._destroyed) this.#showNoNetwork();
+                return url;
+            }
+        });
     }
 
     _openClipboardSync() {
         return this.#startSharing('', true);
     }
 
-    /* Show a QR code with the address of a page that shows the text, or that sends some to this computer */
-    async #startSharing(text, receiveOnly) {
+    /* Start the server. Resolves to its address, or null without a network. */
+    async #startServer(text, receiveOnly) {
         let url = null;
         try {
             url = await this.textServer.start(text, received => this.#handleReceivedText(received), receiveOnly);
@@ -531,17 +543,34 @@ const ClipboardIndicator = GObject.registerClass({
             console.error('Failed to share with the phone:', e);
         }
 
-        if (this._destroyed) {
-            this.textServer.stop();
-            return;
-        }
-        if (!url) {
-            this._showNotification(_('Cannot connect to a phone. Are you connected to a network?'));
-            return;
-        }
+        if (!this._destroyed) return url;
+        this.textServer.stop();
+        return null;
+    }
 
+    #showNoNetwork() {
+        this._showNotification(_('Cannot connect to a phone. Are you connected to a network?'));
+    }
+
+    /* Show a QR code with the address of a page that shows the text, or that sends some to this computer */
+    async #startSharing(text, receiveOnly) {
+        const url = await this.#startServer(text, receiveOnly);
+        if (this._destroyed) return;
+
+        if (url) {
+            this.#openQRDialog(url);
+        }
+        else if (text && fitsInQRCode(text)) {
+            this.#openQRDialog(text, { hint: _('No network. The QR code holds the text itself.') });
+        }
+        else {
+            this.#showNoNetwork();
+        }
+    }
+
+    #openQRDialog(content, options) {
         this.menu.close();
-        this.qrDialogManager.open(url, this.textServer);
+        this.qrDialogManager.open(content, this.textServer, options);
     }
 
     #handleReceivedText(text) {
