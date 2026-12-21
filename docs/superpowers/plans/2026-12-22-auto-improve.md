@@ -17,7 +17,7 @@
 - [x] **3. Listen on one address only** (`Soup.Server.listen`). Test: `127.0.0.1` refuses.
 - [x] **4. Refuse large uploads early** (413 above 1 MB, with and without a length). Test: both, and the clipboard is unchanged.
 - [x] **5. Security headers** (`no-store`, CSP with a nonce). Test: headers present, nonce matches script and style.
-- [ ] **6. One save per copy, history files private (600).** Test: count writes for a copy into a full history; check modes.
+- [x] **6. One save per copy, history files private (600).** Test: count writes for a copy into a full history; check modes.
 - [ ] **7. The dialog shows received text**, also in private mode. Test: label text after a POST.
 
 ## Review focus

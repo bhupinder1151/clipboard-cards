@@ -34,6 +34,8 @@ export class Registry {
         this.isUnreadable = false;
         // Pinned items that could not be read. They are saved again as they were.
         this._unreadablePins = [];
+        this._waitingEntries = null;
+        this._imageFiles = new Set();
 
         // Check if custom storage is enabled and has a valid path
         const useCustomStorage = settings.get_boolean(PrefsFields.USE_CUSTOM_STORAGE);
@@ -51,41 +53,41 @@ export class Registry {
 
     /**
      * Save the history. Resolves once it is on disk, rejects if that failed.
+     * Saves run one at a time. One that is still waiting its turn saves the newest entries instead.
      */
     write(entries) {
         if (this.isUnreadable) return Promise.resolve();
 
-        const registryContent = [];
-        const images = [];
-
-        for (let entry of entries) {
-            const item = {
-                favorite: entry.isFavorite(),
-                mimetype: entry.mimetype(),
-                timestamp: entry.timestamp
+        if (!this._waitingEntries) {
+            const save = () => {
+                const newest = this._waitingEntries;
+                this._waitingEntries = null;
+                return this.#save(newest);
             };
-
-            registryContent.push(item);
-
-            if (entry.isText()) {
-                item.contents = entry.getStringValue();
-            }
-            else if (entry.isImage()) {
-                const filename = this.getEntryFilename(entry);
-                item.contents = filename;
-                images.push(entry);
-            }
+            this._saving = this._saving.then(save, save);
         }
-
-        registryContent.unshift(...this._unreadablePins);
-
-        // One at a time, so that an older version never ends up on top of a newer one
-        const save = async () => {
-            await Promise.all(images.map(entry => this.writeEntryFile(entry)));
-            await this.writeToFile(registryContent);
-        };
-        this._saving = this._saving.then(save, save);
+        this._waitingEntries = entries;
         return this._saving;
+    }
+
+    async #save(entries) {
+        const images = entries.filter(entry => entry.isImage());
+        const items = entries.map(entry => ({
+            favorite: entry.isFavorite(),
+            mimetype: entry.mimetype(),
+            timestamp: entry.timestamp,
+            contents: entry.isImage() ? this.getEntryFilename(entry) : entry.getStringValue()
+        }));
+
+        await Promise.all(images.map(entry => this.writeEntryFile(entry)));
+        await this.writeToFile([...this._unreadablePins, ...items]);
+
+        // Only now does the list no longer mention the images that were removed
+        const previousImages = this._imageFiles;
+        this._imageFiles = new Set(images.map(entry => this.getEntryFilename(entry)));
+        for (const path of previousImages) {
+            if (!this._imageFiles.has(path)) GLib.unlink(path);
+        }
     }
 
     /** Resolves when nothing is being saved anymore */
@@ -110,11 +112,11 @@ export class Registry {
         let contents = new GLib.Bytes(json);
 
         // Make sure dir exists
-        GLib.mkdir_with_parents(this.REGISTRY_DIR, parseInt('0775', 8));
+        GLib.mkdir_with_parents(this.REGISTRY_DIR, 0o700);
 
         const file = Gio.file_new_for_path(this.REGISTRY_PATH);
         return new Promise((resolve, reject) => {
-            file.replace_contents_bytes_async(contents, null, false, Gio.FileCreateFlags.NONE, null, (_file, result) => {
+            file.replace_contents_bytes_async(contents, null, false, Gio.FileCreateFlags.PRIVATE, null, (_file, result) => {
                 try {
                     file.replace_contents_finish(result);
                     resolve();
@@ -157,11 +159,18 @@ export class Registry {
             saved = saved.filter(item => item?.favorite);
         }
 
+        const imageFiles = this.#getOwnImages(saved);
+        // Older versions let other users of this computer read them
+        for (const path of [this.REGISTRY_PATH, this.BACKUP_REGISTRY_PATH, ...imageFiles]) GLib.chmod(path, 0o600);
+
         const entries = (await Promise.all(saved.map(item => ClipboardEntry.fromJSON(item).catch(e => {
             console.warn(`Skipped a clipboard history item that cannot be read: ${e.message}`);
             if (item?.favorite && item.contents) this._unreadablePins.push(item);
             return null;
         })))).filter(entry => entry !== null);
+
+        const unreadable = new Set(this._unreadablePins.map(item => item.contents));
+        this._imageFiles = new Set(imageFiles.filter(path => !unreadable.has(path)));
 
         // Drop the oldest ones over the limit, but never pinned ones
         let excess = entries.filter(entry => !entry.isFavorite()).length -
@@ -224,12 +233,12 @@ export class Registry {
     async writeEntryFile(entry) {
         if (this.#entryFileExists(entry)) return;
 
-        GLib.mkdir_with_parents(this.REGISTRY_DIR, parseInt('0775', 8));
+        GLib.mkdir_with_parents(this.REGISTRY_DIR, 0o700);
 
         let file = Gio.file_new_for_path(this.getEntryFilename(entry));
 
         return new Promise((resolve, reject) => {
-            file.replace_contents_bytes_async(entry.asBytes(), null, false, Gio.FileCreateFlags.NONE, null, (_file, result) => {
+            file.replace_contents_bytes_async(entry.asBytes(), null, false, Gio.FileCreateFlags.PRIVATE, null, (_file, result) => {
                 try {
                     file.replace_contents_finish(result);
                     resolve();
@@ -239,17 +248,6 @@ export class Registry {
                 }
             });
         });
-    }
-
-    async deleteEntryFile(entry) {
-        const file = Gio.file_new_for_path(this.getEntryFilename(entry));
-
-        try {
-            await file.delete_async(GLib.PRIORITY_DEFAULT, null);
-        }
-        catch (e) {
-            console.error(e);
-        }
     }
 
     /**
@@ -282,16 +280,21 @@ export class Registry {
         for (const path of paths) GLib.unlink(path);
     }
 
+    /* The image files of saved items, but only ones this extension wrote */
+    #getOwnImages(items) {
+        return items.filter(item => typeof item?.contents === 'string' &&
+                typeof item.mimetype === 'string' && item.mimetype.startsWith('image/') &&
+                GLib.path_get_dirname(item.contents) === this.REGISTRY_DIR &&
+                /^\d+$/.test(GLib.path_get_basename(item.contents)))
+            .map(item => item.contents);
+    }
+
     #getSavedImages(registryPath) {
         if (!GLib.file_test(registryPath, FileTest.EXISTS)) return [];
 
         try {
             const [, contents] = GLib.file_get_contents(registryPath);
-            return JSON.parse(new TextDecoder().decode(contents))
-                .filter(({ mimetype, contents: path }) => mimetype?.startsWith('image/') &&
-                    GLib.path_get_dirname(path) === this.REGISTRY_DIR &&
-                    /^\d+$/.test(GLib.path_get_basename(path)))
-                .map(({ contents: path }) => path);
+            return this.#getOwnImages(JSON.parse(new TextDecoder().decode(contents)));
         }
         catch (e) {
             console.error(e);
@@ -304,10 +307,7 @@ export class ClipboardEntry {
     #mimetype;
     #bytes;
     #favorite;
-
-    static #decode(contents) {
-        return Uint8Array.from(contents.match(/.{1,2}/g).map((byte) => parseInt(byte, 16)));
-    }
+    #stringValue = null;
 
     static __isText(mimetype) {
         return mimetype.startsWith('text/') ||
@@ -341,21 +341,11 @@ export class ClipboardEntry {
         this.#favorite = favorite;
     }
 
-    #encode() {
-        if (this.isText()) {
-            return this.getStringValue();
-        }
-
-        return [...this.#bytes]
-            .map(x => x.toString(16).padStart(2, '0'))
-            .join('');
-    }
-
+    /** The text, or something unique for an image. Kept, because duplicates are looked for on every copy. */
     getStringValue() {
-        if (this.isImage()) {
-            return `[Image ${this.asBytes().hash()}]`;
-        }
-        return new TextDecoder().decode(this.#bytes);
+        this.#stringValue ??= this.isImage() ?
+            `[Image ${this.asBytes().hash()}]` : new TextDecoder().decode(this.#bytes);
+        return this.#stringValue;
     }
 
     mimetype() {
@@ -384,6 +374,5 @@ export class ClipboardEntry {
 
     equals(otherEntry) {
         return this.getStringValue() === otherEntry.getStringValue();
-        // this.asBytes().equal(otherEntry.asBytes());
     }
 }

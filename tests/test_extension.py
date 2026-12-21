@@ -844,7 +844,7 @@ class Storage(Base):
         os.makedirs(f'{CACHE}/123', exist_ok=True)  # exists, but cannot be read as a file
         text = {'favorite': False, 'mimetype': 'text/plain'}
         self.start_with(json.dumps([
-            {**text, 'contents': 'before'}, None, text,
+            {**text, 'contents': 'before'}, None, text, {'mimetype': 5, 'contents': 'x'},
             {'favorite': True, 'mimetype': 'image/png', 'contents': f'{CACHE}/123'},
             {**text, 'contents': 'after'}]))
         self.assertEqual(self.history(), ['before', 'after'])
@@ -889,6 +889,55 @@ class Storage(Base):
         self.assertEqual(len(self.history()), 1)
         with open(f'{CACHE}/registry.txt~') as f:
             self.assertEqual(f.read(), big)
+
+    def images(self, folder=CACHE):
+        return [name for name in os.listdir(folder) if name.isdigit()]
+
+    def test_copy_into_a_full_history_saves_once(self):
+        shell.setting('history-size', '2')
+        self.copy('a', 'b')
+        time.sleep(0.3)
+        shell.js('(() => { const r = T.ind.registry, write = r.writeToFile; T.writes = 0;'
+                 'r.writeToFile = function(...args) { T.writes++; return write.apply(r, args); }; })(); 0')
+        self.copy('c')
+        wait(lambda: self.saved_text() == ['b', 'c'], 'history to be saved')
+        time.sleep(0.3)
+        self.assertEqual(shell.js('T.writes'), 1)
+
+    def test_only_the_user_can_read_the_files(self):
+        os.umask(0o002)
+        shutil.rmtree(CACHE, ignore_errors=True)
+        self.copy('text')
+        self.copy_image()
+        wait(lambda: len(self.saved()) == 2, 'history to be saved')
+        modes = {name: oct(os.stat(f'{CACHE}/{name}').st_mode & 0o777) for name in ('.', *os.listdir(CACHE))}
+        self.assertEqual(len(modes), 3)
+        self.assertEqual({mode for name, mode in modes.items() if name != '.'}, {'0o600'}, modes)
+        self.assertEqual(modes['.'], '0o700')
+        # Files from older versions could be read by others
+        for name in os.listdir(CACHE):
+            os.chmod(f'{CACHE}/{name}', 0o664)
+        shell.reload()
+        self.assertEqual({oct(os.stat(f'{CACHE}/{name}').st_mode & 0o777) for name in os.listdir(CACHE)}, {'0o600'})
+
+    def test_images_that_are_not_saved_anymore_are_deleted(self):
+        shell.setting('cache-only-favorites', 'true')
+        self.copy_image()
+        text = self.selected()
+        self.pin(text)
+        wait(lambda: self.images(), 'pinned image to be saved')
+        self.pin(text)
+        wait(lambda: not self.images(), 'unpinned image to be deleted')
+
+    def test_image_copied_again_after_deleting_it_is_kept(self):
+        self.copy_image()
+        text = self.selected()
+        wait(lambda: self.images(), 'image to be saved')
+        for _ in range(5):
+            self.click(text, 'deleteBtn')
+            self.copy_image()
+            time.sleep(0.3)
+            self.assertEqual((len(self.images()), len(self.saved())), (1, 1))
 
     def test_clear_on_reboot_clears_history(self):
         self.copy('old')

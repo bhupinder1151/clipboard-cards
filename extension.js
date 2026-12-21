@@ -601,33 +601,14 @@ const ClipboardIndicator = GObject.registerClass({
         menuItem.destroy();
         this.clipItemsRadioGroup.splice(itemIdx, 1);
 
-        if (menuItem.entry.isImage()) {
-            this.registry.deleteEntryFile(menuItem.entry);
-        }
-
         this._updateCache();
         this.#updateVisibility();
     }
 
     _removeOldestEntries() {
-        let that = this;
-
-        let clipItemsRadioGroupNoFavorite = that.clipItemsRadioGroup.filter(
-            item => item.entry.isFavorite() === false);
-
-        const origSize = clipItemsRadioGroupNoFavorite.length;
-
-        while (clipItemsRadioGroupNoFavorite.length > MAX_REGISTRY_LENGTH) {
-            let oldestNoFavorite = clipItemsRadioGroupNoFavorite.shift();
-            that._removeEntry(oldestNoFavorite);
-
-            clipItemsRadioGroupNoFavorite = that.clipItemsRadioGroup.filter(
-                item => item.entry.isFavorite() === false);
-        }
-
-        if (clipItemsRadioGroupNoFavorite.length < origSize) {
-            that._updateCache();
-        }
+        const unpinned = this.clipItemsRadioGroup.filter(card => !card.entry.isFavorite());
+        unpinned.slice(0, Math.max(0, unpinned.length - MAX_REGISTRY_LENGTH))
+            .forEach(card => this._removeEntry(card));
     }
 
     _onMenuItemSelected(menuItem, autoSet) {
