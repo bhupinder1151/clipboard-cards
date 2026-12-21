@@ -407,7 +407,7 @@ two networks.
 *Tests:* 20 MB with and without a length; wrong token; second message; nothing on other addresses.
 *Done:* all refused, and the shell's memory does not grow.
 
-**5. Phone flows.** Sections 6.2 and 6.3.
+**5. Phone flows (built; still to be tried on real phones).** Sections 6.2 and 6.3.
 *Tests:* what the QR code holds for each kind of entry; the dialog shows received text in private mode too.
 *Done:* tried on one real Android phone and one iPhone: scan, copy, send, long text, dialog closed too early.
 

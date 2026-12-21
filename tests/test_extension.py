@@ -707,6 +707,25 @@ class Options(Base):
         shell.js(f'{notification}.actions[0].activate(); 0')
         self.assertEqual(self.history(), ['old'])
 
+    def test_what_the_top_bar_shows(self):
+        state = '[T.ind.visible, T.ind.icon.visible, T.ind._buttonText.visible, T.ind._buttonImgPreview.visible]'
+        for mode, expected in enumerate(([True, True, False, False], [True, False, True, True],
+                                         [True, True, True, True], None)):
+            with self.subTest(mode=mode):
+                shell.setting('display-mode', str(mode))
+                if expected:
+                    wait(lambda: shell.js(state) == expected, 'top bar to change')
+                else:
+                    wait(lambda: not shell.js('T.ind.visible'), 'top bar button to disappear')
+
+    def test_pasting_does_not_undo_a_private_copy_right_after_it(self):
+        self.copy('a', 'b')
+        self.click('a', 'pasteBtn')
+        shell.js('T.ind.togglePrivateMode(); 0')
+        self.copy_raw(b'private')
+        time.sleep(1.5)
+        self.assertEqual(self.clipboard(), 'private')
+
     def test_paste_button_types_into_the_focused_window(self):
         typed = self.open_window()
         self.copy('paste me', 'other')
@@ -1051,7 +1070,7 @@ class Storage(Base):
 
     def test_images_in_the_backup_are_kept(self):
         self.copy_image()
-        wait(lambda: self.images(), 'image to be saved')
+        wait(lambda: len(self.saved()) == 1, 'image to be saved')
         shutil.copy(f'{CACHE}/registry.txt', f'{CACHE}/registry.txt~')
         self.click(self.selected(), 'deleteBtn')
         wait(lambda: self.saved() == [], 'image to leave the history')

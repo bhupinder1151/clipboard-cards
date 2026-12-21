@@ -1101,32 +1101,13 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     _updateTopbarLayout() {
-        if (TOPBAR_DISPLAY_MODE === 0) {
-            this.icon.visible = true;
-            this._buttonText.visible = false;
-            this._buttonImgPreview.visible = false;
-            this.show();
-        }
-        if (TOPBAR_DISPLAY_MODE === 1) {
-            this.icon.visible = false;
-            this._buttonText.visible = true;
-            this._buttonImgPreview.visible = true;
-            this.show();
-        }
-        if (TOPBAR_DISPLAY_MODE === 2) {
-            this.icon.visible = true;
-            this._buttonText.visible = true;
-            this._buttonImgPreview.visible = true;
-            this.show();
-        }
-        if (TOPBAR_DISPLAY_MODE === 3) {
-            this.hide();
-        }
-        if (!DISABLE_DOWN_ARROW) {
-            this._downArrow.visible = true;
-        } else {
-            this._downArrow.visible = false;
-        }
+        const [ICON, CONTENT, BOTH, NEITHER] = [0, 1, 2, 3];
+        const showsContent = [CONTENT, BOTH].includes(TOPBAR_DISPLAY_MODE);
+        this.icon.visible = [ICON, BOTH].includes(TOPBAR_DISPLAY_MODE);
+        this._buttonText.visible = showsContent;
+        this._buttonImgPreview.visible = showsContent;
+        this._downArrow.visible = !DISABLE_DOWN_ARROW;
+        this.visible = TOPBAR_DISPLAY_MODE !== NEITHER;
     }
 
     _disconnectSettings() {
@@ -1225,7 +1206,7 @@ const ClipboardIndicator = GObject.registerClass({
 
             // Unless something else was copied in the meantime, or the item was deleted
             const current = this._getCurrentlySelectedItem();
-            const undisturbed = current === menuItem || current === previous;
+            const undisturbed = !this._clipboardHasOther && (current === menuItem || current === previous);
             if (undisturbed && this.clipItemsRadioGroup.includes(previous)) this.#updateClipboard(previous.entry);
             else if (current) this.#updateIndicatorContent(current.entry);
         }, PASTE_RESTORE_DELAY);
