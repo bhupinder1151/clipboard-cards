@@ -10,7 +10,7 @@ import Gtk from 'gi://Gtk';
 import { ExtensionPreferences, gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import { PrefsFields } from './constants.js';
 
-export default class ClipboardIndicatorPreferences extends ExtensionPreferences {
+export default class PasteCardsPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         // Keep the settings alive as long as the window
@@ -125,7 +125,7 @@ function createHistoryPage(settings, window) {
 
     return createPage('history', _('History'), 'document-open-recent-symbolic', [
         createGroup(_('Saving'), [
-            createNumber(settings, PrefsFields.HISTORY_SIZE, _('History Size'), [1, 10000],
+            createNumber(settings, PrefsFields.HISTORY_SIZE, _('History Size'), [1, 1000],
                 _('Pinned items do not count')),
             createSwitch(settings, PrefsFields.CACHE_IMAGES, _('Save images in history')),
             createSwitch(settings, PrefsFields.STRIP_TEXT, _('Remove whitespace around text'))
@@ -137,9 +137,9 @@ function createHistoryPage(settings, window) {
         createGroup(_('Storage'), [
             customStorage,
             folder,
-            createNumber(settings, PrefsFields.CACHE_FILE_SIZE, _('Maximum file size (MB)'), [1, 1024],
-                _('If the history file reaches this size, the next start keeps only the pinned items. ' +
-                    'The old file is kept as a backup.'))
+            createNumber(settings, PrefsFields.CACHE_FILE_SIZE, _('Maximum amount of text (MB)'), [1, 100],
+                _('Above this, the oldest texts that are not pinned are removed at the next start')),
+            createImportRow(settings, window)
         ])
     ]);
 }
@@ -166,6 +166,32 @@ function createFolderRow(settings, window) {
             catch (e) {
                 if (!e.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED))
                     console.error('Error selecting folder:', e);
+            }
+        });
+    });
+
+    return row;
+}
+
+function createImportRow(settings, window) {
+    const row = new Adw.ActionRow({
+        title: _('Import history'),
+        subtitle: _('Adds the items of another history.json or of a registry.txt from Clipboard Indicator')
+    });
+    const choose = new Gtk.Button({ label: _('Choose file...'), valign: Gtk.Align.CENTER });
+    row.add_suffix(choose);
+    row.activatable_widget = choose;
+
+    choose.connect('clicked', () => {
+        const dialog = new Gtk.FileDialog({ title: _('Choose a history file'), modal: true });
+        dialog.open(window, null, (_dialog, result) => {
+            try {
+                const path = dialog.open_finish(result)?.get_path();
+                if (path) settings.set_string(PrefsFields.IMPORT_REQUEST, path);
+            }
+            catch (e) {
+                if (!e.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED))
+                    console.error('Error selecting file:', e);
             }
         });
     });

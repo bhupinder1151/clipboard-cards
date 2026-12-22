@@ -3,7 +3,7 @@ import glob, html, json, os, re, shutil, socket, struct, subprocess, sys, tempfi
 import urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
-from shell import CACHE, EXT_DIR, HOME, OUTPUT, SCHEMA, UUID, Shell, wait
+from shell import STATE, OLD_CACHE, EXT_DIR, HOME, OUTPUT, SCHEMA, UUID, Shell, wait
 
 shell = None
 
@@ -51,7 +51,8 @@ class Base(unittest.TestCase):
         if shell.js('!!T.ind'):
             shell.disable()
         time.sleep(0.2)
-        shutil.rmtree(CACHE, ignore_errors=True)
+        shutil.rmtree(STATE, ignore_errors=True)
+        shutil.rmtree(OLD_CACHE, ignore_errors=True)
         shell.reset_settings()
         shell.js('T.St.Clipboard.get_default().set_text(T.St.ClipboardType.CLIPBOARD, ""); 0')
         time.sleep(0.1)
@@ -133,15 +134,15 @@ class Base(unittest.TestCase):
         self.click(text, 'pinBtn')
         time.sleep(0.1)
 
-    def saved(self, folder=CACHE):
+    def saved(self, folder=STATE):
         try:
-            with open(f'{folder}/registry.txt') as f:
-                return json.load(f)
+            with open(f'{folder}/history.json') as f:
+                return json.load(f)['entries']
         except (OSError, ValueError):
             return []
 
-    def saved_text(self, folder=CACHE):
-        return [e['contents'] for e in self.saved(folder)]
+    def saved_text(self, folder=STATE):
+        return [e.get('text') for e in self.saved(folder)]
 
     def press(self, label):
         wait(lambda: shell.js(f'T.press({json.dumps(label)})'), f'dialog button {label!r}')
@@ -203,7 +204,7 @@ class Basics(Base):
     def test_notifications_are_gone_after_disabling(self):
         shell.setting('notify-on-copy', 'true')
         self.copy('one')
-        count = 'T.Main.messageTray.getSources().filter(s => s.title === "Clipboard Indicator Plus").length'
+        count = 'T.Main.messageTray.getSources().filter(s => s.title === "PasteCards").length'
         wait(lambda: shell.js(count) == 1, 'notification')
         shell.disable()
         self.assertEqual(shell.js(count), 0)
@@ -469,7 +470,7 @@ class Cards(Base):
 
     def test_age_survives_reload(self):
         self.copy('a')
-        shell.js('T.item("a").entry.timestamp -= 5 * 60000; T.ind._updateCache(); 0')
+        shell.js('T.item("a").entry.timestamp -= 5 * 60000; T.ind._saveHistory(); 0')
         shell.reload()
         self.assertEqual(shell.js('T.item("a")._details.text'), 'Text · 5 min')
 
@@ -637,7 +638,10 @@ class Privacy(Base):
         shell.setting('display-mode', '2')
         self.copy_image()
         time.sleep(0.5)
-        self.assertEqual(sorted(set(os.listdir(CACHE)) - {'registry.txt', 'registry.txt~'}), [])
+        self.assertFalse(os.path.exists(f'{STATE}/history-files'))
+        for name in os.listdir(STATE):
+            with open(f'{STATE}/{name}') as f:
+                self.assertNotIn('my password', f.read())
 
 
 class Options(Base):
@@ -743,7 +747,7 @@ class SettingsWindow:
             ['gjs', '-m', '/src/tests/settings_window.js', UUID], text=True,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors,
             env={**os.environ, 'GI_TYPELIB_PATH': f'{lib}/girepository-1.0:{lib}', 'LD_LIBRARY_PATH': lib})
-        wait(lambda: shell.js('global.display.focus_window?.title') == 'Clipboard Indicator Plus', 'settings window', 15)
+        wait(lambda: shell.js('global.display.focus_window?.title') == 'PasteCards', 'settings window', 15)
         time.sleep(0.5)
 
     def js(self, code):
@@ -848,6 +852,7 @@ class Settings(Base):
         return self.window.js('buttonIn("Next entry").label')
 
     def test_shortcut_can_be_changed_and_turned_off(self):
+        shell.setting('pastecards-next-entry', "['<Control>F12']")
         self.show('shortcuts')
         self.assertEqual(self.label(), 'Ctrl+F12')
         self.edit_shortcut()
@@ -855,15 +860,16 @@ class Settings(Base):
         self.key('Control_L')  # a modifier alone, or a letter, is not a shortcut
         self.key('a')
         time.sleep(0.5)
-        self.assertEqual(self.get('next-entry'), "['<Control>F12']")
+        self.assertEqual(self.get('pastecards-next-entry'), "['<Control>F12']")
         self.key('F7')
-        self.expect('next-entry', "['F7']")
+        self.expect('pastecards-next-entry', "['F7']")
         self.edit_shortcut()
         self.key('BackSpace')
-        self.expect('next-entry', '@as []')
+        self.expect('pastecards-next-entry', '@as []')
         self.assertEqual(self.label(), 'Disabled')
 
     def test_cancelled_shortcut_does_not_change(self):
+        shell.setting('pastecards-next-entry', "['<Control>F12']")
         self.show('shortcuts')
         self.edit_shortcut()
         self.key('Escape')
@@ -876,7 +882,7 @@ class Settings(Base):
         self.window.js('row("Enable shortcuts").grab_focus(); 0')  # and so does going elsewhere
         self.key('F7')
         time.sleep(0.5)
-        self.assertEqual((self.get('next-entry'), self.label()), ("['<Control>F12']", 'Ctrl+F12'))
+        self.assertEqual((self.get('pastecards-next-entry'), self.label()), ("['<Control>F12']", 'Ctrl+F12'))
 
     def test_excluded_apps_can_be_added_and_removed(self):
         self.show('privacy')
@@ -893,8 +899,10 @@ class Settings(Base):
         self.assertTrue(self.window.js('!!row("Password Safe")'))
 
 
-class Storage(Base):
+class StorageHelpers(Base):
     folder = f'{HOME}/my-files'
+    text = {'type': 'text/plain;charset=utf-8', 'pinned': False}
+    old_text = {'mimetype': 'text/plain;charset=utf-8', 'favorite': False}
 
     def reboot(self):
         time.sleep(0.3)
@@ -902,22 +910,52 @@ class Storage(Base):
         shell.setting('last-boot-id', "'previous boot'")
         shell.enable()
 
+    def make_folder(self, path):
+        shutil.rmtree(path, ignore_errors=True)
+        os.makedirs(path)
+
     def use_custom_folder(self, prepare=None):
-        shutil.rmtree(self.folder, ignore_errors=True)
-        os.makedirs(self.folder)
-        with open(f'{HOME}/other.txt', 'w') as f:
-            json.dump([{'favorite': False, 'mimetype': 'text/plain;charset=utf-8', 'contents': 'theirs'}], f)
+        self.make_folder(self.folder)
         if prepare:
             prepare()
         shell.setting('custom-storage-path', f"'{self.folder}'")
         shell.setting('use-custom-storage', 'true')
+
+    def write_history(self, entries, folder=STATE, name='history.json', **rest):
+        os.makedirs(folder, exist_ok=True)
+        with open(f'{folder}/{name}', 'w') as f:
+            json.dump({'version': 2, 'entries': entries, **rest}, f)
+
+    def start_with(self, contents, name='history.json'):
+        shell.disable()
+        os.makedirs(STATE, exist_ok=True)
+        with open(f'{STATE}/{name}', 'w') as f:
+            f.write(contents)
+        shell.enable()
+
+    def files(self, folder=STATE):
+        try:
+            return sorted(os.listdir(f'{folder}/history-files'))
+        except FileNotFoundError:
+            return []
+
+    def last_good(self, folder=STATE):
+        with open(f'{folder}/history.json.last-good') as f:
+            return [e.get('text') for e in json.load(f)['entries']]
+
+    def notification(self):
+        return shell.js('T.ind._notifSource?.notifications[0]?.body ?? ""')
+
+
+class Storage(StorageHelpers):
+    # Where it is saved ---------------------------------------------------
 
     def test_history_moves_to_the_custom_folder_and_back(self):
         self.copy('one', 'two')
         self.copy_image()
         self.pin('one')
         history = self.history()
-        for target, source in ((self.folder, CACHE), (CACHE, self.folder)):
+        for target, source in ((self.folder, STATE), (STATE, self.folder)):
             if target == self.folder:
                 self.use_custom_folder()
             else:
@@ -934,7 +972,7 @@ class Storage(Base):
 
     def test_history_in_the_chosen_folder_is_not_overwritten(self):
         self.copy('mine')
-        self.use_custom_folder(lambda: shutil.copy(f'{HOME}/other.txt', f'{self.folder}/registry.txt'))
+        self.use_custom_folder(lambda: self.write_history([{**self.text, 'text': 'theirs'}], self.folder))
         wait(lambda: self.history() == ['theirs'], 'history of the chosen folder')
         self.assertEqual(self.saved_text(self.folder), ['theirs'])
         self.assertEqual(self.saved_text(), ['mine'])
@@ -946,51 +984,127 @@ class Storage(Base):
         self.copy('still saved')
         wait(lambda: self.saved_text() == ['safe', 'still saved'], 'history in the old place')
 
-    def start_with(self, contents):
-        shell.disable()
-        os.makedirs(CACHE, exist_ok=True)
-        with open(f'{CACHE}/registry.txt', 'w') as f:
-            f.write(contents)
-        shell.enable()
+    def test_locking_the_screen_while_the_history_moves_loses_nothing(self):
+        self.copy('pinned')
+        self.pin('pinned')
+        time.sleep(0.3)
+        self.make_folder(self.folder)
+        # Large enough that moving takes a while
+        shell.js('(() => { const Entry = T.item("pinned").entry.constructor;'
+                 'for (let i = 0; i < 3; i++) T.ind._addEntry(new Entry("image/png", new Uint8Array(2e7).fill(65 + i), true)); })(); 0')
+        history = self.history()
+        # Lock and unlock as soon as the first file is there, but not the list
+        shell.js(f'''(() => {{ const s = T.ind.extension.settings, m = T.Main.extensionManager;
+            const exists = name => T.GLib.file_test('{self.folder}/' + name, T.GLib.FileTest.EXISTS);
+            T.midway = null;
+            s.set_string('custom-storage-path', '{self.folder}'); s.set_boolean('use-custom-storage', true);
+            T.GLib.timeout_add(T.GLib.PRIORITY_HIGH, 1, () => {{
+                if (!exists('history-files') && !exists('history.json')) return true;
+                T.midway = !exists('history.json');
+                m.disableExtension('{UUID}'); m.enableExtension('{UUID}'); return false; }}); }})(); 0''')
+        wait(lambda: shell.js('T.midway !== null && !!T.ind?._selectionOwnerChangedId'), 'extension to be ready', 20)
+        self.assertTrue(shell.js('T.midway'), 'the lock came too late to test this')
+        self.assertEqual(self.history(), history)
+        self.copy('new')
+        wait(lambda: len(self.saved(self.folder)) == 5, 'everything in the new folder')
 
-    def test_damaged_history_is_set_aside_and_recording_goes_on(self):
-        good = json.dumps([{'favorite': True, 'mimetype': 'text/plain', 'contents': 'precious'}])
-        for number, damaged in enumerate((good[:-9], '', '{}', 'null'), 1):
+    def test_missing_folder_is_not_created_again(self):
+        # Such as a drive that is not connected
+        self.use_custom_folder()
+        self.copy('on the drive')
+        wait(lambda: self.saved_text(self.folder) == ['on the drive'], 'text on the drive')
+        time.sleep(0.3)
+        shell.disable()
+        os.rename(self.folder, f'{self.folder}-away')
+        shell.enable()
+        self.assertIn('folder is missing', self.notification())
+        self.copy('in memory')
+        time.sleep(0.4)
+        self.assertFalse(os.path.exists(self.folder))
+        shell.disable()
+        os.rename(f'{self.folder}-away', self.folder)
+        shell.enable()
+        self.assertEqual(self.history(), ['on the drive'])
+
+    # Damage --------------------------------------------------------------
+
+    def test_damaged_history_is_restored_from_the_last_good_copy(self):
+        self.copy('old', 'precious')
+        self.copy_image()
+        self.pin('precious')
+        history = self.history()
+        shell.reload()
+        self.copy('newest')
+        wait(lambda: 'newest' in self.saved_text(), 'text to be saved')
+        self.assertNotIn('newest', self.last_good())
+        with open(f'{STATE}/history.json') as f:
+            damaged = f.read()[:-9]
+        self.start_with(damaged)
+        self.assertEqual(self.history(), history)
+        self.assertTrue(shell.js('T.item("precious").entry.isFavorite()'))
+        kept = [name for name in os.listdir(STATE) if '.damaged-' in name]
+        self.assertEqual(len(kept), 1)
+        with open(f'{STATE}/{kept[0]}') as f:
+            self.assertEqual(f.read(), damaged)
+        self.assertEqual(oct(os.stat(f'{STATE}/{kept[0]}').st_mode & 0o777), '0o600')
+        self.assertIn('damaged', self.notification())
+        wait(lambda: len(self.saved()) == 3, 'restored history to be saved')
+
+        # An empty file, after a crash during the very first save
+        shell.disable()
+        open(f'{STATE}/history.json', 'w').close()
+        shell.enable()
+        self.assertEqual(self.history(), history)
+
+    def test_damage_without_a_good_copy_does_not_stop_recording(self):
+        for number, damaged in enumerate(('[{"text":', '{}', 'null', '{"version": 2}'), 1):
+            shell.disable()
+            shutil.rmtree(STATE, ignore_errors=True)
             self.start_with(damaged)
             self.assertEqual(self.history(), [])
-            kept = [f for f in os.listdir(CACHE) if f.startswith('registry.txt.damaged-')]
-            self.assertEqual(len(kept), number)
+            self.assertEqual(len([name for name in os.listdir(STATE) if '.damaged-' in name]), 1)
             self.copy('new')
             wait(lambda: self.saved_text() == ['new'], 'new items to be saved')
-        contents = [open(f'{CACHE}/{name}').read() for name in kept]
-        self.assertIn(good[:-9], contents)
-
         shell.setting('clear-on-boot', 'true')
-        shell.setting('last-boot-id', "'earlier'")
-        shell.reload()
-        self.assertEqual([f for f in os.listdir(CACHE) if 'damaged' in f], [])
+        self.reboot()
+        self.assertEqual([name for name in os.listdir(STATE) if 'damaged' in name], [])
 
     def test_one_bad_entry_does_not_lose_the_others(self):
-        os.makedirs(f'{CACHE}/123', exist_ok=True)  # exists, but cannot be read as a file
-        text = {'favorite': False, 'mimetype': 'text/plain'}
-        self.start_with(json.dumps([
-            {**text, 'contents': 'before'}, None, text, {'mimetype': 5, 'contents': 'x'},
-            {'favorite': True, 'mimetype': 'image/png', 'contents': f'{CACHE}/123'},
-            {**text, 'contents': 'after'}]))
+        name = f'history-files/{"a" * 64}.png'
+        os.makedirs(f'{STATE}/{name}', exist_ok=True)  # exists, but cannot be read as a file
+        pinned = {'type': 'image/png', 'pinned': True, 'copied': 1, 'file': name}
+        self.start_with(json.dumps({'version': 2, 'entries': [
+            {**self.text, 'text': 'before'}, None, self.text, {'type': 5, 'text': 'x'},
+            {**self.text, 'file': '../../../etc/passwd'}, {'type': 'image/png', 'file': f'history-files/{"b" * 64}.png'},
+            pinned, {**self.text, 'text': 'after'}]}))
         self.assertEqual(self.history(), ['before', 'after'])
         # A pinned item is not given up, because the problem may be temporary
         self.copy('new')
         wait(lambda: 'new' in self.saved_text(), 'new items to be saved')
-        self.assertIn({'favorite': True, 'mimetype': 'image/png', 'contents': f'{CACHE}/123'}, self.saved())
+        self.assertIn(pinned, self.saved())
+
+    def test_incomplete_image_is_written_again(self):
+        # As left by a crash: the file has the right name but no contents
+        self.copy_image()
+        wait(lambda: self.files(), 'image to be saved')
+        name, text = self.files()[0], self.selected()
+        self.click(text, 'deleteBtn')
+        wait(lambda: not self.files(), 'image to be deleted')
+        time.sleep(0.3)
+        shell.disable()
+        os.makedirs(f'{STATE}/history-files', exist_ok=True)
+        open(f'{STATE}/history-files/{name}', 'w').close()
+        shell.enable()
+        self.copy_image()
+        wait(lambda: os.path.getsize(f'{STATE}/history-files/{name}') > 0, 'complete image')
+        shell.reload()
+        self.assertEqual(self.history(), [text])
 
     def test_history_that_cannot_be_opened_is_left_alone(self):
-        contents = json.dumps([{'favorite': True, 'mimetype': 'text/plain', 'contents': 'precious'}])
-        for folder in (CACHE, self.folder):
-            shutil.rmtree(folder, ignore_errors=True)
-            os.makedirs(folder)
-            with open(f'{folder}/registry.txt', 'w') as f:
-                f.write(contents)
-            os.chmod(f'{folder}/registry.txt', 0)
+        for folder in (STATE, self.folder):
+            self.make_folder(folder)
+            self.write_history([{**self.text, 'text': 'precious', 'pinned': True}], folder)
+            os.chmod(f'{folder}/history.json', 0)
         shell.reload()
         self.copy('new')
         # Neither saving nor choosing another folder may replace a file that cannot be read
@@ -998,110 +1112,119 @@ class Storage(Base):
         shell.setting('use-custom-storage', 'true')
         self.copy('newer')
         time.sleep(0.5)
-        for folder in (CACHE, self.folder):
-            self.assertEqual(os.listdir(folder), ['registry.txt'])
-            os.chmod(f'{folder}/registry.txt', 0o600)
+        for folder in (STATE, self.folder):
+            self.assertEqual(os.listdir(folder), ['history.json'])
+            os.chmod(f'{folder}/history.json', 0o600)
             self.assertEqual(self.saved_text(folder), ['precious'])
         shell.setting('use-custom-storage', 'false')
         shell.reload()
         self.assertEqual(self.history(), ['precious'])
 
-    def test_reaching_the_size_limit_keeps_pinned_items(self):
-        shell.setting('cache-size', '1')
-        text = {'favorite': False, 'mimetype': 'text/plain'}
-        big = json.dumps([{**text, 'contents': 'pinned', 'favorite': True}, {**text, 'contents': 'x' * 1100000}])
-        self.start_with(big)
-        self.assertEqual(self.history(), ['pinned'])
-        with open(f'{CACHE}/registry.txt~') as f:
-            self.assertEqual(f.read(), big)
-        # Pinned items alone may exceed the limit. They must not replace the backup.
-        self.start_with(json.dumps([{**text, 'contents': 'y' * 1100000, 'favorite': True}]))
-        self.assertEqual(len(self.history()), 1)
-        with open(f'{CACHE}/registry.txt~') as f:
-            self.assertEqual(f.read(), big)
+    def test_history_of_a_newer_version_is_left_alone(self):
+        newer = json.dumps({'version': 3, 'something': 'else'})
+        self.start_with(newer)
+        self.assertIn('newer version', self.notification())
+        self.copy('new')
+        shell.setting('clear-on-boot', 'true')
+        self.reboot()
+        self.assertEqual(os.listdir(STATE), ['history.json'])
+        with open(f'{STATE}/history.json') as f:
+            self.assertEqual(f.read(), newer)
 
-    def images(self, folder=CACHE):
-        return [name for name in os.listdir(folder) if name.isdigit()]
+    # What is saved -------------------------------------------------------
+
+    def test_size_limit_drops_the_oldest_unpinned_texts(self):
+        shell.setting('cache-size', '1')
+        self.copy('pinned')
+        self.pin('pinned')
+        self.copy('a' * 600000, 'b' * 600000)
+        self.copy_image()
+        time.sleep(0.4)
+        shell.reload()
+        self.assertEqual([text[:6] for text in self.history()], ['pinned', 'bbbbbb', '[Image'])
+        wait(lambda: len(self.files()) == 2, 'file of the dropped text to be deleted')
+
+    def test_long_text_has_its_own_file(self):
+        text = 'ਸ long ' * 5000
+        self.copy(text, 'short')
+        wait(lambda: len(self.saved()) == 2, 'history to be saved')
+        self.assertLess(os.path.getsize(f'{STATE}/history.json'), 1000)
+        with open(f'{STATE}/history-files/{self.files()[0]}') as f:
+            self.assertEqual(f.read(), text)
+        shell.reload()
+        self.assertEqual(self.history(), [text, 'short'])
+        self.click(text, 'deleteBtn')
+        wait(lambda: not self.files(), 'file of the deleted text to be deleted')
+
+    def test_deleted_text_leaves_every_file(self):
+        self.copy('secret', 'other')
+        shell.reload()
+        wait(lambda: 'secret' in self.last_good(), 'last good copy')
+        self.click('secret', 'deleteBtn')
+        wait(lambda: self.last_good() == ['other'], 'text to leave the last good copy')
+        self.assertEqual(self.saved_text(), ['other'])
+        self.pin('other')
+        wait(lambda: '"pinned":true' in open(f'{STATE}/history.json.last-good').read(), 'pin in the last good copy')
 
     def test_copy_into_a_full_history_saves_once(self):
         shell.setting('history-size', '2')
         self.copy('a', 'b')
         time.sleep(0.3)
-        shell.js('(() => { const r = T.ind.registry, write = r.writeToFile; T.writes = 0;'
-                 'r.writeToFile = function(...args) { T.writes++; return write.apply(r, args); }; })(); 0')
+        shell.js('(() => { const s = T.ind.store, write = s.write; T.writes = [];'
+                 's.write = function(...args) { const p = write.apply(s, args); T.writes.push(p); return p; }; })(); 0')
         self.copy('c')
         wait(lambda: self.saved_text() == ['b', 'c'], 'history to be saved')
         time.sleep(0.3)
-        self.assertEqual(shell.js('T.writes'), 1)
+        self.assertEqual(shell.js('new Set(T.writes).size'), 1)
 
     def test_only_the_user_can_read_the_files(self):
-        os.umask(0o002)
-        shutil.rmtree(CACHE, ignore_errors=True)
         self.copy('text')
         self.copy_image()
         wait(lambda: len(self.saved()) == 2, 'history to be saved')
-        modes = {name: oct(os.stat(f'{CACHE}/{name}').st_mode & 0o777) for name in ('.', *os.listdir(CACHE))}
-        self.assertEqual(len(modes), 3)
-        self.assertEqual({mode for name, mode in modes.items() if name != '.'}, {'0o600'}, modes)
-        self.assertEqual(modes['.'], '0o700')
-        # Files from older versions could be read by others
-        for name in os.listdir(CACHE):
-            os.chmod(f'{CACHE}/{name}', 0o664)
-        shell.reload()
-        self.assertEqual({oct(os.stat(f'{CACHE}/{name}').st_mode & 0o777) for name in os.listdir(CACHE)}, {'0o600'})
-
-    def test_damaged_file_and_empty_custom_history_become_private(self):
-        os.makedirs(CACHE, exist_ok=True)
-        with open(f'{CACHE}/registry.txt', 'w') as f:
-            f.write('{')
-        os.chmod(f'{CACHE}/registry.txt', 0o664)
-        shell.reload()
-        damaged = [name for name in os.listdir(CACHE) if 'damaged' in name]
-        self.assertEqual([oct(os.stat(f'{CACHE}/{name}').st_mode & 0o777) for name in damaged], ['0o600'])
-        folder = tempfile.mkdtemp()
-        with open(f'{folder}/registry.txt', 'w') as f:
-            f.write('[]')
-        os.chmod(f'{folder}/registry.txt', 0o664)
-        shell.setting('custom-storage-path', f"'{folder}'")
-        shell.setting('use-custom-storage', 'true')
-        self.copy('text')
-        wait(lambda: self.saved_text(folder) == ['text'], 'text in the custom folder')
-        self.assertEqual(oct(os.stat(f'{folder}/registry.txt').st_mode & 0o777), '0o600')
-
-    def test_images_in_the_backup_are_kept(self):
-        self.copy_image()
-        wait(lambda: len(self.saved()) == 1, 'image to be saved')
-        shutil.copy(f'{CACHE}/registry.txt', f'{CACHE}/registry.txt~')
-        self.click(self.selected(), 'deleteBtn')
-        wait(lambda: self.saved() == [], 'image to leave the history')
         time.sleep(0.3)
-        self.assertEqual(len(self.images()), 1)
+        for path, folders, names in os.walk(STATE):
+            self.assertEqual(oct(os.stat(path).st_mode & 0o777), '0o700', path)
+            for name in names:
+                self.assertEqual(oct(os.stat(f'{path}/{name}').st_mode & 0o777), '0o600', name)
+        # Files that others can read, in a folder the user picked
+        self.make_folder(self.folder)
+        self.write_history([], self.folder)
+        os.chmod(self.folder, 0o755)
+        os.chmod(f'{self.folder}/history.json', 0o664)
+        shell.setting('custom-storage-path', f"'{self.folder}'")
+        shell.setting('use-custom-storage', 'true')
+        wait(lambda: len(self.saved(self.folder)) == 2, 'history in the custom folder')
+        self.assertEqual(oct(os.stat(f'{self.folder}/history.json').st_mode & 0o777), '0o600')
+        self.assertEqual(oct(os.stat(self.folder).st_mode & 0o777), '0o755')
 
     def test_images_that_are_not_saved_anymore_are_deleted(self):
         shell.setting('cache-only-favorites', 'true')
         self.copy_image()
         text = self.selected()
         self.pin(text)
-        wait(lambda: self.images(), 'pinned image to be saved')
+        wait(lambda: self.files(), 'pinned image to be saved')
         self.pin(text)
-        wait(lambda: not self.images(), 'unpinned image to be deleted')
+        wait(lambda: not self.files(), 'unpinned image to be deleted')
 
     def test_image_copied_again_after_deleting_it_is_kept(self):
         self.copy_image()
         text = self.selected()
-        wait(lambda: self.images(), 'image to be saved')
+        wait(lambda: self.saved(), 'image to be saved')
         for _ in range(5):
             self.click(text, 'deleteBtn')
             self.copy_image()
-            time.sleep(0.3)
-            self.assertEqual((len(self.images()), len(self.saved())), (1, 1))
+            time.sleep(0.4)
+            self.assertEqual((len(self.files()), len(self.saved())), (1, 1))
+
+    # Clearing at boot ----------------------------------------------------
 
     def test_clear_on_reboot_clears_history(self):
         self.copy('old')
+        self.copy_image()
         shell.setting('clear-on-boot', 'true')
         self.reboot()
         self.assertEqual(self.history(), [])
-        self.assertEqual(self.saved(), [])
+        self.assertEqual(os.listdir(STATE), [])
 
     def test_clear_on_reboot_keeps_history_when_screen_is_unlocked(self):
         self.copy('today')
@@ -1111,12 +1234,398 @@ class Storage(Base):
 
     def test_clear_on_reboot_does_not_delete_other_files(self):
         self.use_custom_folder()
-        with open(f'{self.folder}/family-photo.jpg', 'w') as f:
-            f.write('precious')
+        os.makedirs(f'{self.folder}/history-files')
+        for name in ('family-photo.jpg', 'registry.txt', 'history-files/mine.txt'):
+            with open(f'{self.folder}/{name}', 'w') as f:
+                f.write('precious')
+        self.copy('x')
         shell.setting('clear-on-boot', 'true')
         self.reboot()
-        self.assertTrue(os.path.exists(f'{self.folder}/family-photo.jpg'),
-                        "the user's own file was deleted from the storage folder")
+        for name in ('family-photo.jpg', 'registry.txt', 'history-files/mine.txt'):
+            self.assertTrue(os.path.exists(f'{self.folder}/{name}'), name)
+
+
+class Migration(StorageHelpers):
+    """From Clipboard Indicator Plus, and importing by hand."""
+
+    def write_old(self, items, folder=OLD_CACHE, name='registry.txt'):
+        os.makedirs(folder, exist_ok=True)
+        with open(f'{folder}/{name}', 'w') as f:
+            json.dump(items, f)
+
+    def old_image(self, name, size=20, folder=OLD_CACHE, contents=None, **rest):
+        os.makedirs(folder, exist_ok=True)
+        with open(f'{folder}/{name}', 'wb') as f:
+            f.write(make_png(size, size) if contents is None else contents)
+        # The stored path is absolute and may be from another place
+        return {'mimetype': 'image/png', 'favorite': False, 'contents': f'/somewhere/else/{name}', **rest}
+
+    def snapshot(self, folder=OLD_CACHE):
+        return {name: (open(f'{folder}/{name}', 'rb').read(), os.stat(f'{folder}/{name}').st_mode,
+                       os.stat(f'{folder}/{name}').st_mtime_ns) for name in sorted(os.listdir(folder))}
+
+    def typical(self, folder=OLD_CACHE):
+        self.write_old([
+            {**self.old_text, 'contents': 'pinned long ago', 'favorite': True},
+            self.old_image('111', folder=folder, favorite=True),
+            *({**self.old_text, 'contents': f'text {i}', 'timestamp': 1000 + i} for i in range(20)),
+            self.old_image('222', 30, folder=folder),
+            self.old_image('333', folder=folder, contents=b''),
+            {'mimetype': 'image/png', 'favorite': False, 'contents': f'{folder}/444'},
+            {**self.old_text, 'contents': 'y' * 40000},
+        ], folder)
+
+    def check_typical(self, folder):
+        history = self.history()
+        # All pins, and the newest 15 others
+        self.assertEqual(history[0], 'pinned long ago')
+        self.assertTrue(history[1].startswith('[Image'))
+        self.assertEqual(history[2:15], [f'text {i}' for i in range(7, 20)])
+        self.assertEqual(len(history), 17)
+        with open(f'{folder}/history.json') as f:
+            saved = json.load(f)
+        self.assertEqual(len(saved['entries']), 17)
+        self.assertEqual(saved['imported']['read'], 26)
+        self.assertEqual(saved['imported']['missing'], 2)
+        self.assertEqual([e['pinned'] for e in saved['entries']], [True] * 2 + [False] * 15)
+        self.assertEqual(saved['entries'][2]['copied'], 1007)
+        self.assertIsNone(saved['entries'][0]['copied'])
+        self.assertEqual(len(self.files(folder)), 3)
+
+    def test_old_history_is_imported_once_and_only_read(self):
+        shell.disable()
+        self.typical()
+        before = self.snapshot()
+        shell.enable()
+        self.check_typical(STATE)
+        self.assertEqual(self.notification().split('\n'),
+                         ['Items imported: 17', 'Over the history size: 7', 'Missing or damaged: 2'])
+        self.assertEqual(self.snapshot(), before)
+        # What is deleted does not come back
+        history = self.history()
+        self.click('text 19', 'deleteBtn')
+        shell.reload()
+        self.assertEqual(self.history(), [text for text in history if text != 'text 19'])
+        shell.js('T.ind._clearHistory(); 0')
+        self.pin('pinned long ago')
+        self.click('pinned long ago', 'deleteBtn')
+        time.sleep(0.3)
+        shell.reload()
+        self.assertEqual(len(self.history()), 1)  # the pinned image
+        self.assertEqual(self.snapshot(), before)
+
+    def test_old_history_in_a_custom_folder_is_imported_there(self):
+        self.use_custom_folder(lambda: self.typical(self.folder))
+        wait(lambda: len(self.history()) == 17, 'old history')
+        self.check_typical(self.folder)
+        for name in ('registry.txt', '111', '222', '333'):
+            self.assertTrue(os.path.exists(f'{self.folder}/{name}'), name)
+        # Entries copied before the settings were there stay in the default folder
+        self.assertFalse(os.path.exists(f'{STATE}/history.json'))
+
+    def test_import_adds_to_what_was_copied_already(self):
+        self.copy('text 1', 'mine')
+        self.write_old([{**self.old_text, 'contents': 'text 1', 'favorite': True},
+                        {**self.old_text, 'contents': 'text 2'}, {**self.old_text, 'contents': 'text 2'}])
+        shell.reload()
+        self.assertEqual(self.history(), ['text 2', 'text 1', 'mine'])
+        self.assertTrue(shell.js('T.item("text 1").entry.isFavorite()'))
+        self.assertEqual(self.notification().split('\n'), ['Items imported: 1', 'Already in the history: 2'])
+
+    def test_import_that_was_interrupted_runs_again(self):
+        shell.disable()
+        self.typical()
+        # A copied image, and a list without the record
+        shell.enable()
+        shell.disable()
+        with open(f'{STATE}/history.json') as f:
+            saved = json.load(f)
+        del saved['imported']
+        self.write_history(saved['entries'][:5])
+        os.unlink(f'{STATE}/history.json.last-good')
+        shell.enable()
+        self.assertEqual(len(self.history()), 17)
+        self.assertEqual(len(set(self.history())), 17)
+
+    def test_old_history_that_cannot_be_opened_is_tried_again(self):
+        self.write_old([{**self.old_text, 'contents': 'old'}])
+        os.chmod(f'{OLD_CACHE}/registry.txt', 0)
+        shell.reload()
+        self.assertIn('cannot be imported', self.notification())
+        self.copy('new')
+        time.sleep(0.3)
+        os.chmod(f'{OLD_CACHE}/registry.txt', 0o600)
+        shell.reload()
+        self.assertEqual(self.history(), ['old', 'new'])
+
+    def test_damaged_old_history_is_reported_once(self):
+        os.makedirs(OLD_CACHE, exist_ok=True)
+        with open(f'{OLD_CACHE}/registry.txt', 'w') as f:
+            f.write('[{"mimetype"')
+        shell.reload()
+        self.assertIn('cannot be imported', self.notification())
+        shell.js('T.ind._notifSource.destroy(); 0')
+        shell.reload()
+        self.assertEqual(self.notification(), '')
+        self.assertTrue(os.path.exists(f'{OLD_CACHE}/registry.txt'))
+
+    def test_only_pinned_items_are_imported_to_disk_if_asked(self):
+        shell.setting('cache-only-favorites', 'true')
+        shell.disable()
+        self.typical()
+        shell.enable()
+        self.assertEqual(len(self.saved()), 2)
+        self.assertEqual(len(self.files()), 1)
+        self.assertNotIn('text 19', open(f'{STATE}/history.json').read())
+
+    def test_clear_on_reboot_does_not_import_afterwards(self):
+        self.write_old([{**self.old_text, 'contents': 'old'}])
+        shell.setting('clear-on-boot', 'true')
+        self.reboot()
+        self.assertEqual(self.history(), [])
+        shell.reload()
+        self.assertEqual(self.history(), [])
+        # Also when it was imported before
+        shell.disable()
+        shutil.rmtree(STATE, ignore_errors=True)
+        shell.enable()
+        self.assertEqual(self.history(), ['old'])
+        self.reboot()
+        self.assertEqual(self.history(), [])
+
+    def test_import_is_refused_when_nothing_can_be_saved(self):
+        self.write_old([{**self.old_text, 'contents': 'old'}], f'{HOME}/other')
+        self.start_with(json.dumps({'version': 3}))
+        shell.setting('import-request', f"'{HOME}/other/registry.txt'")
+        wait(lambda: 'cannot be imported' in self.notification(), 'message')
+        self.assertEqual(self.history(), [])
+
+    def test_import_requested_just_before_a_lock_happens_afterwards(self):
+        self.write_old([{**self.old_text, 'contents': 'old'}], f'{HOME}/other')
+        shell.disable()
+        shell.setting('import-request', f"'{HOME}/other/registry.txt'")
+        shell.enable()
+        wait(lambda: self.history() == ['old'], 'items of the file')
+        wait(lambda: self.saved_text() == ['old'], 'items to be saved')
+
+    def test_import_from_a_chosen_file(self):
+        self.copy('current')
+        other = f'{HOME}/other'
+        self.make_folder(other)
+        self.write_old([{**self.old_text, 'contents': 'from the original'}, self.old_image('5', folder=other)],
+                       other, 'registry.txt~')
+        shell.setting('import-request', f"'{other}/registry.txt~'")
+        wait(lambda: len(self.history()) == 3, 'items of the file')
+        self.assertEqual((self.history()[0], self.history()[2]), ('from the original', 'current'))
+        self.assertEqual(self.selected(), 'current')
+        wait(lambda: len(self.saved()) == 3, 'items to be saved')
+        # Its own format too, for example from the default folder
+        self.write_history([{**self.text, 'text': 'from another folder'}], other)
+        shell.setting('import-request', f"'{other}/history.json'")
+        wait(lambda: 'from another folder' in self.history(), 'items of the other file')
+        for bad in ('/nope', f'{other}/5'):
+            shell.setting('import-request', f"'{bad}'")
+            wait(lambda: 'cannot be imported' in self.notification(), 'message')
+            self.assertEqual(len(self.history()), 4)
+            shell.js('T.ind._notifSource?.destroy(); 0')
+
+
+class MigrateSettings(Base):
+    """tools/migrate-settings.sh"""
+    old = '/org/gnome/shell/extensions/clipboard-indicator/'
+
+    def run_tool(self):
+        return subprocess.run([f'{HOME}/build/tools/migrate-settings.sh'], capture_output=True, text=True)
+
+    def get(self, key):
+        return subprocess.run(['gsettings', '--schemadir', f'{EXT_DIR}/schemas', 'get', SCHEMA, key],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_settings_are_copied(self):
+        values = {'history-size': '3000', 'cache-size': '1024', 'excluded-apps': "['KeePassXC', 'it''s']".replace("''", ''),
+                  'custom-storage-path': "'/home/tester/my clips@v1'", 'toggle-menu': "['<Alt><Super>v']",
+                  'prev-entry': '@as []', 'strip-text': 'true', 'paste-button': 'true'}
+        for key, value in values.items():
+            subprocess.run(['dconf', 'write', self.old + key, value], check=True)
+        before = subprocess.run(['dconf', 'dump', self.old], capture_output=True, text=True).stdout
+        result = self.run_tool()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f'disable {UUID}', result.stderr)
+        self.assertEqual(self.get('history-size'), '15')
+        try:
+            shell.gsettings('org.gnome.shell', 'enabled-extensions', f"['other@example.com', '{UUID}']")
+            subprocess.run(['gnome-extensions', 'disable', UUID], check=True)
+            wait(lambda: shell.js('!T.ind'), 'extension to be disabled')
+            result = self.run_tool()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            wait(lambda: shell.js('!!T.ind?._selectionOwnerChangedId'), 'extension to be enabled')
+            enabled = subprocess.run(['gsettings', 'get', 'org.gnome.shell', 'enabled-extensions'],
+                                     capture_output=True, text=True).stdout.strip()
+            self.assertEqual(enabled, f"['other@example.com', '{UUID}']")
+        finally:
+            shell.gsettings('org.gnome.shell', 'disabled-extensions', '[]')
+            shell.gsettings('org.gnome.shell', 'enabled-extensions', f"['{UUID}']")
+        expected = {'history-size': '1000', 'cache-size': '100', 'strip-text': 'true', 'excluded-apps': values['excluded-apps'],
+                    'custom-storage-path': values['custom-storage-path'], 'pastecards-toggle-menu': "['<Alt><Super>v']",
+                    'pastecards-prev-entry': '@as []', 'pastecards-clear-history': "['<Control>F10']",
+                    'pastecards-private-mode': "['<Control>F8']", 'preview-lines': '2'}
+        self.assertEqual({key: self.get(key) for key in expected}, expected)
+        after = subprocess.run(['dconf', 'dump', self.old], capture_output=True, text=True).stdout
+        self.assertEqual(after, before)
+
+
+class Store(unittest.TestCase):
+    """The saved history when something goes wrong, without a GNOME Shell."""
+    PRELUDE = '''
+        import GLib from 'gi://GLib';
+        import { HistoryStore } from 'file://EXT/historyStore.js';
+        import { ClipboardEntry } from 'file://EXT/clipboardEntry.js';
+        const settings = { get_string: () => 'FOLDER', get_boolean: key => key === 'use-custom-storage',
+                           get_int: key => key === 'history-size' ? 50 : 5 };
+        const open = previous => new HistoryStore(settings, 'x', previous);
+        const text = (string, pinned = false) => new ClipboardEntry('text/plain', new TextEncoder().encode(string), pinned);
+        const show = entries => entries.map(e => (e.isFavorite() ? '*' : '') + e.getStringValue().slice(0, 9));
+        const load = async () => { const store = open(); const list = await store.read(); await store.settle(); return [store, list]; };
+        const failing = promise => promise.then(() => 'saved', () => 'failed');
+    '''
+
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.path = f'{self.folder}/history.json'
+        self.long = 'long pin ' * 4000
+
+    def tearDown(self):
+        os.chmod(self.folder, 0o700)
+        shutil.rmtree(self.folder)
+
+    def run_js(self, code):
+        script = f'{HOME}/store-test.js'
+        with open(script, 'w') as f:
+            f.write(self.PRELUDE.replace('EXT', EXT_DIR).replace('FOLDER', self.folder) +
+                    f'const LONG = {json.dumps(self.long)}; print(JSON.stringify(await (async () => {{ {code} }})()));')
+        result = subprocess.run(['gjs', '-m', script], text=True, capture_output=True, timeout=20)
+        self.assertTrue(result.stdout, result.stderr)
+        return json.loads(result.stdout.splitlines()[-1])
+
+    def write(self, path, contents):
+        with open(path, 'w') as f:
+            f.write(contents)
+
+    def names(self):
+        return sorted(re.sub(r'\d{6,}', 'N', name) for name in os.listdir(self.folder))
+
+    def test_copy_after_a_failed_save_updates_the_last_good_copy(self):
+        self.assertEqual(self.run_js('''
+            const [store] = await load();
+            const keep = text('keep');
+            await store.write([text('SECRET'), keep]);
+            GLib.chmod('%s', 0o500);
+            keep.favorite = true;
+            const result = await failing(store.write([keep]));
+            GLib.chmod('%s', 0o700);
+            await store.write([keep, text('new')], { onlyAdded: true });
+            return result;''' % (self.folder, self.folder)), 'failed')
+        self.write(self.path, 'damaged')
+        self.assertEqual(self.run_js('return show((await load())[1]);'), ['*keep', 'new'])
+
+    def test_missing_file_of_a_pinned_item_is_reported_and_waited_for(self):
+        self.run_js('const [s] = await load(); await s.write([text(LONG, true), text("x")]); return 1;')
+        os.rename(f'{self.folder}/history-files', f'{self.folder}/away')
+        self.assertEqual(self.run_js('''const [s, list] = await load(); await s.write([...list, text("y")]);
+            return [show(list), s.newlyMissingPins, s.isFullyLoaded];'''), [['x'], 1, False])
+        self.assertEqual(self.run_js('return (await load())[0].newlyMissingPins;'), 0)
+        shutil.rmtree(f'{self.folder}/history-files', ignore_errors=True)
+        os.rename(f'{self.folder}/away', f'{self.folder}/history-files')
+        self.assertEqual(self.run_js('return show((await load())[1]);'), ['*long pin ', 'x', 'y'])
+
+    def test_item_that_cannot_be_opened_for_now_is_kept(self):
+        self.run_js('const [s] = await load(); await s.write([text(LONG), text("x")]); return 1;')
+        file = glob.glob(f'{self.folder}/history-files/*')[0]
+        os.chmod(file, 0)
+        self.assertEqual(self.run_js('const [s, l] = await load(); await s.write([...l, text("y")]); return show(l);'), ['x'])
+        os.chmod(file, 0o600)
+        self.assertEqual(self.run_js('return show((await load())[1]);'), ['long pin ', 'x', 'y'])
+
+    def test_clearing_forgets_items_that_cannot_be_opened(self):
+        self.run_js('const [s] = await load(); await s.write([text(LONG)]); return 1;')
+        os.chmod(glob.glob(f'{self.folder}/history-files/*')[0], 0)
+        self.run_js('const [s] = await load(); s.forgetUnreadableItems(); await s.write([]); return 1;')
+        self.assertEqual(os.listdir(f'{self.folder}/history-files'), [])
+
+    def test_damage_to_both_files_keeps_both(self):
+        for main in ('', '{"vers'):
+            for name in os.listdir(self.folder):
+                os.unlink(f'{self.folder}/{name}')
+            self.write(self.path, main)
+            self.write(f'{self.path}.last-good', '{"version":2,"entries":[{"text":"pin"')
+            self.assertEqual(self.run_js('const [s, l] = await load(); await s.write([text("new")]); return [show(l), s.foundDamagedFile];'),
+                             [[], True])
+            kept = [open(f'{self.folder}/{name}').read() for name in os.listdir(self.folder) if '.damaged-' in name]
+            self.assertIn('{"version":2,"entries":[{"text":"pin"', kept)
+            if main:
+                self.assertIn(main, kept)
+
+    def test_good_copy_that_cannot_be_opened_for_now_is_kept(self):
+        self.run_js('const [s] = await load(); await s.write([text("pin", true)]); return 1;')
+        self.write(self.path, 'damaged')
+        os.chmod(f'{self.path}.last-good', 0)
+        self.assertEqual(self.run_js('const [s] = await load(); await s.write([text("new")]); return s.problem;'), 'unreadable')
+        os.chmod(f'{self.path}.last-good', 0o600)
+        self.assertEqual(self.run_js('return show((await load())[1]);'), ['*pin'])
+
+    def test_damaged_files_are_deleted_after_a_month(self):
+        now = int(time.time() * 1000)
+        old, recent = (f'{self.path}.damaged-{now - days * 86400000}' for days in (31, 29))
+        self.write(old, 'x')
+        self.write(recent, 'x')
+        self.run_js('await load(); return 1;')
+        self.assertEqual((os.path.exists(old), os.path.exists(recent)), (False, True))
+
+    def test_clearing_a_read_only_folder_does_not_throw(self):
+        self.run_js('const [s] = await load(); await s.write([text("x")]); return 1;')
+        self.write(f'{self.folder}/registry.txt', '[]')
+        os.chmod(self.folder, 0o500)
+        self.assertEqual(self.run_js('open().clearSavedHistory(); return 1;'), 1)
+
+
+class Interrupted(unittest.TestCase):
+    def test_killing_it_while_saving_never_loses_a_pin(self):
+        folder = tempfile.mkdtemp()
+        script = f'{folder}/save.js'
+        with open(script, 'w') as f:
+            f.write(f'''
+                import GLib from 'gi://GLib';
+                import {{ HistoryStore }} from 'file://{EXT_DIR}/historyStore.js';
+                import {{ ClipboardEntry }} from 'file://{EXT_DIR}/clipboardEntry.js';
+                const settings = {{ get_string: () => '{folder}/s', get_boolean: key => key === 'use-custom-storage',
+                                    get_int: key => key === 'history-size' ? 50 : 5 }};
+                const text = string => new ClipboardEntry('text/plain', new TextEncoder().encode(string), false);
+                const store = new HistoryStore(settings, 'x');
+                let entries = await store.read();
+                const pins = entries.filter(e => e.isFavorite()).length;
+                print(`${{store.problem}} ${{store.foundDamagedFile}} ${{pins}}`);
+                for (let i = 0; ; i++) {{
+                    entries.push(text(`${{GLib.uuid_string_random()}} ${{'x'.repeat(i % 3 ? 100 : 30000)}}`));
+                    const pin = i % 5 === 0;
+                    if (pin) entries.at(-1).favorite = true;
+                    entries = entries.filter((e, n) => e.isFavorite() || n > entries.length - 30);
+                    await store.write(entries, {{ onlyAdded: !pin }});
+                    if (pin) print('pinned');
+                }}''')
+        os.makedirs(f'{folder}/s')
+        pins = 0
+        for attempt in range(20):
+            process = subprocess.Popen(['gjs', '-m', script], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            time.sleep(0.25 + attempt * 0.013)
+            process.kill()
+            lines = process.communicate()[0].splitlines()
+            if not lines:
+                continue
+            problem, damaged, found = lines[0].split()
+            self.assertEqual((problem, damaged), ('null', 'false'))
+            self.assertGreaterEqual(int(found), pins, 'a pinned item was lost')
+            pins = int(found) + lines.count('pinned')
+        self.assertGreater(pins, 20)
 
 
 class Network(unittest.TestCase):

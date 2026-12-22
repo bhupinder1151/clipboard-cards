@@ -2,12 +2,13 @@
 import glob, json, os, shutil, subprocess, time
 from gi.repository import Gio, GLib
 
-UUID = 'clipboard-indicator-plus'
+UUID = 'pastecards@bhupinder1151.github.io'
 HOME = os.path.expanduser('~')
 OUTPUT = f'{HOME}/output'
-CACHE = f'{HOME}/.cache/{UUID}'
+STATE = f'{HOME}/.local/state/{UUID}'
+OLD_CACHE = f'{HOME}/.cache/clipboard-indicator-plus'
 EXT_DIR = f'{HOME}/.local/share/gnome-shell/extensions/{UUID}'
-SCHEMA = 'org.gnome.shell.extensions.clipboard-indicator'
+SCHEMA = 'org.gnome.shell.extensions.pastecards'
 LOG = f'{OUTPUT}/gnome-shell.log'
 
 PRELUDE = '''
@@ -17,7 +18,7 @@ globalThis.T = {};
     T.Main = await import(ui + 'main.js');
     const { St, Clutter, GLib, Gio, Shell } = imports.gi;
     Object.assign(T, { St, Clutter, GLib, Gio, Shell });
-    Object.defineProperty(T, 'ind', { get: () => T.Main.panel.statusArea.clipboardIndicator });
+    Object.defineProperty(T, 'ind', { get: () => T.Main.panel.statusArea.pasteCards });
     T.items = () => T.ind.clipItemsRadioGroup;
     T.item = text => T.items().find(i => i.entry.getStringValue() === text);
     T.dialogs = () => T.Main.layoutManager.modalDialogGroup.get_children().filter(d => d.visible && d.buttonLayout);
@@ -141,7 +142,7 @@ class Shell:
         self.js('imports.system.gc(); 0')
 
     def reload(self):
-        time.sleep(0.3)  # let pending registry writes finish
+        time.sleep(0.3)  # let pending writes finish
         self.disable()
         self.enable()
 
@@ -160,7 +161,7 @@ class Shell:
                 current = [line]
         blocks.append(current)
         return ['\n'.join(b[:6]) for b in blocks if b and f'extensions/{UUID}/' in '\n'.join(b)
-                or b and 'Clipboard Indicator Plus: ' in b[0]]
+                or b and 'PasteCards: ' in b[0]]
 
     def log_position(self):
         return os.path.getsize(LOG)

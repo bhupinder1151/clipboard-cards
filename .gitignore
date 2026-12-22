@@ -3,3 +3,7 @@
 .idea/
 tests/output/
 __pycache__/
+
+# Built by make
+schemas/gschemas.compiled
+*.mo

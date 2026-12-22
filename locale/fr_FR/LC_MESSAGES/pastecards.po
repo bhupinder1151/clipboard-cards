@@ -1,0 +1,732 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: unnamed project\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:58+0530\n"
+"PO-Revision-Date: 2025-05-23 17:15+0200\n"
+"Last-Translator: p-sage <>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 3.6\n"
+
+#: clipCard.js:25
+msgid "Text"
+msgstr "Texte"
+
+#: clipCard.js:26
+msgid "Link"
+msgstr "Lien"
+
+#: clipCard.js:27
+msgid "Image"
+msgstr "Image"
+
+#: clipCard.js:28 extension.js:340
+msgid "Code"
+msgstr "Code"
+
+#: clipCard.js:29
+msgid "Color"
+msgstr "Couleur"
+
+#: clipCard.js:34
+msgid "just now"
+msgstr "à l’instant"
+
+#: clipCard.js:35
+#, javascript-format
+msgid "%d min"
+msgstr "%d min"
+
+#: clipCard.js:36
+#, javascript-format
+msgid "%d h"
+msgstr "%d h"
+
+#: clipCard.js:37
+#, javascript-format
+msgid "%d d"
+msgstr "%d j"
+
+#: clipCard.js:150 clipCard.js:288
+msgid "Pin"
+msgstr "Épingler"
+
+#: clipCard.js:151
+msgid "Paste"
+msgstr "Coller"
+
+#: clipCard.js:154
+msgid "Share"
+msgstr "Partager"
+
+#: clipCard.js:157
+msgid "Delete"
+msgstr "Supprimer"
+
+#: clipCard.js:288
+msgid "Unpin"
+msgstr "Désépingler"
+
+#: confirmDialog.js:131 confirmDialog.js:224
+msgid "Scan QR or type URL on same WiFi network"
+msgstr "Scannez le QR ou tapez l'URL sur le même réseau WiFi"
+
+#: confirmDialog.js:188
+msgid "Close"
+msgstr "Fermer"
+
+#: confirmDialog.js:199 qrcode.js:494
+msgid "QR code"
+msgstr "Code QR"
+
+#: confirmDialog.js:207
+msgid "Show as text page"
+msgstr "Afficher comme page de texte"
+
+#: confirmDialog.js:227 extension.js:598
+msgid "Cannot connect to a phone. Are you connected to a network?"
+msgstr ""
+"Impossible de se connecter à un téléphone. Êtes-vous connecté à un réseau ?"
+
+#: confirmDialog.js:235
+msgid "Text received from phone"
+msgstr ""
+
+#: confirmDialog.js:239 extension.js:881
+msgid "Copied to clipboard"
+msgstr "Copié dans le presse-papiers"
+
+#: confirmDialog.js:243
+msgid "Receive another"
+msgstr "Recevoir un autre texte"
+
+#: confirmDialog.js:249
+msgid "Done"
+msgstr "Terminé"
+
+#: extension.js:144
+msgid "Text will be here"
+msgstr "Le texte apparaîtra ici"
+
+#: extension.js:294
+msgid "Type here to search..."
+msgstr "Tapez pour rechercher..."
+
+#: extension.js:312
+msgid "Not recording"
+msgstr "Pas d’enregistrement"
+
+#: extension.js:315
+msgid "What you copy is not being saved"
+msgstr "Ce que vous copiez n’est pas enregistré"
+
+#: extension.js:324 prefs.js:330
+msgid "Private mode"
+msgstr "Mode privé"
+
+#: extension.js:336
+msgid "All"
+msgstr "Tout"
+
+#: extension.js:337
+msgid "Pinned"
+msgstr "Épinglés"
+
+#: extension.js:338
+msgid "Links"
+msgstr "Liens"
+
+#: extension.js:339
+msgid "Images"
+msgstr "Images"
+
+#: extension.js:393
+msgid "Receive Text"
+msgstr "Recevoir du texte"
+
+#: extension.js:396 prefs.js:329
+msgid "Clear history"
+msgstr "Effacer l'historique"
+
+#: extension.js:407
+msgid "Restart timer"
+msgstr "Relancer le minuteur"
+
+#: extension.js:412
+msgid "Settings"
+msgstr "Paramètres"
+
+#: extension.js:444
+msgid "Nothing found"
+msgstr "Aucun résultat"
+
+#: extension.js:444
+msgid "Clipboard is empty"
+msgstr "Le presse-papiers est vide"
+
+#: extension.js:557
+msgid "Scan to open the link on your phone"
+msgstr "Scannez pour ouvrir le lien sur votre téléphone"
+
+#: extension.js:594
+msgid "No network. The QR code holds the text itself."
+msgstr "Pas de réseau. Le code QR contient le texte lui-même."
+
+#: extension.js:619
+msgid "Clear all?"
+msgstr "Effacer l'historique ?"
+
+#: extension.js:620
+msgid "Are you sure you want to delete all clipboard items?"
+msgstr "Êtes-vous sûr de vouloir vider le presse-papiers ?"
+
+#: extension.js:621
+msgid "This operation cannot be undone."
+msgstr "Cette action ne peut être annulée."
+
+#: extension.js:623
+msgid "Clear"
+msgstr "Effacer"
+
+#: extension.js:623 extension.js:882
+msgid "Cancel"
+msgstr "Annuler"
+
+#: extension.js:640
+msgid "Clipboard history cleared"
+msgstr "L'historique du presse-papiers a été effacé"
+
+#: extension.js:643
+#, fuzzy
+msgid "Clipboard history cleared automatically"
+msgstr "L'historique du presse-papiers a été effacé"
+
+#: extension.js:715
+msgid "The storage folder cannot be used"
+msgstr "Le dossier de stockage ne peut pas être utilisé"
+
+#: extension.js:756
+msgid "The history file cannot be opened. New items will not be saved."
+msgstr ""
+"Le fichier d’historique ne peut pas être ouvert. Les nouveaux éléments ne "
+"seront pas enregistrés."
+
+#: extension.js:757
+msgid "The history was saved by a newer version. New items will not be saved."
+msgstr ""
+"L’historique a été enregistré par une version plus récente. Les nouveaux "
+"éléments ne seront pas enregistrés."
+
+#: extension.js:758
+msgid "The storage folder is missing. New items will not be saved."
+msgstr ""
+"Le dossier de stockage est introuvable. Les nouveaux éléments ne seront pas "
+"enregistrés."
+
+#: extension.js:762
+msgid "The history file was damaged. A copy of it is in the storage folder."
+msgstr ""
+"Le fichier d’historique était endommagé. Une copie se trouve dans le dossier "
+"de stockage."
+
+#: extension.js:765
+#, javascript-format
+msgid ""
+"Pinned items whose files are missing: %d. They come back if the files do "
+"within 30 days."
+msgstr ""
+"Éléments épinglés dont les fichiers sont introuvables : %d. Ils reviendront "
+"si les fichiers réapparaissent dans les 30 jours."
+
+#: extension.js:775
+msgid "The old history cannot be imported. Its files were not changed."
+msgstr ""
+"L’ancien historique ne peut pas être importé. Ses fichiers n’ont pas été "
+"modifiés."
+
+#: extension.js:779
+#, javascript-format
+msgid "Items imported: %d"
+msgstr "Éléments importés : %d"
+
+#: extension.js:780
+#, javascript-format
+msgid "Already in the history: %d"
+msgstr "Déjà dans l’historique : %d"
+
+#: extension.js:781
+#, javascript-format
+msgid "Over the history size: %d"
+msgstr "Au-delà de la taille de l’historique : %d"
+
+#: extension.js:782
+#, javascript-format
+msgid "Missing or damaged: %d"
+msgstr "Manquants ou endommagés : %d"
+
+#: prefs.js:83
+msgid "What to show in top bar"
+msgstr "Afficher dans le panneau"
+
+#: prefs.js:84
+msgid "Icon"
+msgstr "Icône"
+
+#: prefs.js:84
+msgid "Clipboard Content"
+msgstr "Contenu"
+
+#: prefs.js:84
+msgid "Both"
+msgstr "Les deux"
+
+#: prefs.js:84
+msgid "Neither"
+msgstr "Aucun"
+
+#: prefs.js:86
+msgid "Number of characters in top bar"
+msgstr "Nombre de caractères dans le panneau"
+
+#: prefs.js:87
+msgid "Remove down arrow in top bar"
+msgstr "Retirer la flèche vers le bas du panneau"
+
+#: prefs.js:97
+msgid "General"
+msgstr "Général"
+
+#: prefs.js:98
+msgid "Menu"
+msgstr "Menu"
+
+#: prefs.js:99
+msgid "Preview lines"
+msgstr "Lignes d’aperçu"
+
+#: prefs.js:100
+msgid "Show actions"
+msgstr "Afficher les actions"
+
+#: prefs.js:100
+msgid "On hover"
+msgstr "Au survol"
+
+#: prefs.js:100
+msgid "Always"
+msgstr "Toujours"
+
+#: prefs.js:102
+msgid "When selecting an item"
+msgstr "À la sélection d’un élément"
+
+#: prefs.js:103
+msgid "Paste it immediately"
+msgstr "Le coller immédiatement"
+
+#: prefs.js:104
+msgid "Move it to the top"
+msgstr "Le déplacer en haut"
+
+#: prefs.js:106
+msgid "Search"
+msgstr "Recherche"
+
+#: prefs.js:107
+msgid "Case-sensitive search"
+msgstr "Respecter la casse"
+
+#: prefs.js:108
+msgid "Regular expression matching in search"
+msgstr "Expressions régulières dans la recherche"
+
+#: prefs.js:110
+msgid "Top bar"
+msgstr "Barre supérieure"
+
+#: prefs.js:111
+msgid "Notifications"
+msgstr "Notifications"
+
+#: prefs.js:112
+msgid "Show notification on copy"
+msgstr "Afficher une notification lors de la copie"
+
+#: prefs.js:113
+msgid "Show notification on cycle"
+msgstr "Afficher une notification lors du défilement de l’historique"
+
+#: prefs.js:121
+msgid "Use custom storage location"
+msgstr "Utiliser un emplacement de stockage personnalisé"
+
+#: prefs.js:122
+msgid "Your history moves along, unless the folder already contains one"
+msgstr "L’historique est déplacé aussi, sauf si le dossier en contient déjà un"
+
+#: prefs.js:126
+msgid "History"
+msgstr "Historique"
+
+#: prefs.js:127
+msgid "Saving"
+msgstr "Enregistrement"
+
+#: prefs.js:128
+msgid "History Size"
+msgstr "Taille de l'historique"
+
+#: prefs.js:129
+msgid "Pinned items do not count"
+msgstr "Les éléments épinglés ne comptent pas"
+
+#: prefs.js:130
+msgid "Save images in history"
+msgstr "Enregistrer les images dans l’historique"
+
+#: prefs.js:131
+msgid "Remove whitespace around text"
+msgstr "Supprimer les espaces autour du texte"
+
+#: prefs.js:133
+msgid "“Clear history” button"
+msgstr "Bouton « Effacer l’historique »"
+
+#: prefs.js:134
+msgid "Ask before clearing"
+msgstr "Demander avant d’effacer"
+
+#: prefs.js:135
+msgid "Keep the current item"
+msgstr "Conserver l’élément actuel"
+
+#: prefs.js:137
+msgid "Storage"
+msgstr "Stockage"
+
+#: prefs.js:140
+msgid "Maximum amount of text (MB)"
+msgstr "Quantité maximale de texte (Mo)"
+
+#: prefs.js:141
+msgid ""
+"Above this, the oldest texts that are not pinned are removed at the next "
+"start"
+msgstr ""
+"Au-delà, les textes les plus anciens non épinglés sont supprimés au prochain "
+"démarrage"
+
+#: prefs.js:148
+msgid "Storage folder"
+msgstr "Dossier de stockage"
+
+#: prefs.js:149
+msgid "Browse..."
+msgstr "Parcourir…"
+
+#: prefs.js:154
+msgid "Not set"
+msgstr "Non défini"
+
+#: prefs.js:160
+msgid "Select Storage Folder"
+msgstr "Sélectionner le dossier de stockage"
+
+#: prefs.js:178
+msgid "Import history"
+msgstr "Importer un historique"
+
+#: prefs.js:179
+msgid ""
+"Adds the items of another history.json or of a registry.txt from Clipboard "
+"Indicator"
+msgstr ""
+"Ajoute les éléments d’un autre history.json ou d’un registry.txt de "
+"Clipboard Indicator"
+
+#: prefs.js:181
+msgid "Choose file..."
+msgstr "Choisir un fichier..."
+
+#: prefs.js:186
+msgid "Choose a history file"
+msgstr "Choisir un fichier d’historique"
+
+#: prefs.js:206
+#, fuzzy
+msgid "Clear clipboard history on interval"
+msgstr "Effacer l'historique du presse-papiers au redémarrage du système"
+
+#: prefs.js:208
+msgid "History clear interval (in minutes)"
+msgstr "Intervalle d’effacement de l’historique (en minutes)"
+
+#: prefs.js:211
+msgid "Privacy"
+msgstr "Confidentialité"
+
+#: prefs.js:213
+msgid "Automatic clearing"
+msgstr "Effacement automatique"
+
+#: prefs.js:214
+msgid "Clear clipboard history on system reboot"
+msgstr "Effacer l'historique du presse-papiers au redémarrage du système"
+
+#: prefs.js:215
+msgid "Pinned items are cleared too"
+msgstr "Les éléments épinglés sont aussi effacés"
+
+#: prefs.js:219
+msgid "Disk"
+msgstr "Disque"
+
+#: prefs.js:220
+msgid "Save only pinned items to disk"
+msgstr "Enregistrer uniquement les éléments épinglés sur le disque"
+
+#: prefs.js:221
+msgid "Other items are lost when you lock the screen or log out"
+msgstr ""
+"Les autres éléments sont perdus au verrouillage de l’écran ou à la "
+"déconnexion"
+
+#: prefs.js:233
+msgid "Choose from installed applications"
+msgstr "Choisir parmi les applications installées"
+
+#: prefs.js:241
+msgid "Window class name, e.g. \"KeePassXC\""
+msgstr "Classe de fenêtre (ex. : « KeePassXC »)"
+
+#: prefs.js:249
+msgid "Excluded Apps"
+msgstr "Applications exclues"
+
+#: prefs.js:250
+msgid "Content copied will not be saved while these apps are in focus"
+msgstr ""
+"Le contenu copié ne sera pas enregistré tant que ces applications sont "
+"actives"
+
+#: prefs.js:274
+msgid "Remove"
+msgstr "Retirer"
+
+#: prefs.js:284
+msgid "Search applications..."
+msgstr "Rechercher des applications…"
+
+#: prefs.js:318
+msgid "Choose an application"
+msgstr "Choisir une application"
+
+#: prefs.js:324
+msgid "Enable shortcuts"
+msgstr "Activer les raccourcis"
+
+#: prefs.js:326
+msgid "Toggle the menu"
+msgstr "Afficher/cacher le menu"
+
+#: prefs.js:327
+msgid "Previous entry"
+msgstr "Entrée précédente"
+
+#: prefs.js:328
+msgid "Next entry"
+msgstr "Entrée suivante"
+
+#: prefs.js:334
+msgid "Shortcuts"
+msgstr "Raccourcis"
+
+#: prefs.js:337
+msgid ""
+"Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
+"it off."
+msgstr ""
+"Cliquez sur un raccourci pour le modifier. Appuyez sur Échap pour annuler ou "
+"sur Retour arrière pour le désactiver."
+
+#: prefs.js:352
+msgid "Disabled"
+msgstr "Désactivé"
+
+#: prefs.js:389
+msgid "Enter shortcut"
+msgstr "Entrer un raccourci"
+
+#: qrcode.js:186
+msgid "PasteCards"
+msgstr ""
+
+#: qrcode.js:187
+msgid "Share clipboard between devices"
+msgstr ""
+
+#: qrcode.js:188
+msgid "From Laptop"
+msgstr ""
+
+#: qrcode.js:189 qrcode.js:195
+msgid "Send to Laptop"
+msgstr ""
+
+#: qrcode.js:190
+#, fuzzy
+msgid "Type or paste text here..."
+msgstr "Tapez pour rechercher..."
+
+#: qrcode.js:191
+#, fuzzy
+msgid "Connected to same WiFi network"
+msgstr "Scannez le QR ou tapez l'URL sur le même réseau WiFi"
+
+#: qrcode.js:193
+msgid "Copy Text"
+msgstr "Copier le texte"
+
+#: qrcode.js:194
+msgid "Copied!"
+msgstr "Copié !"
+
+#: qrcode.js:196
+msgid "Sending..."
+msgstr ""
+
+#: qrcode.js:197
+msgid "Sent!"
+msgstr ""
+
+#: qrcode.js:198
+msgid "Press “Receive another” on your computer first"
+msgstr "Appuyez d’abord sur « Recevoir un autre texte » sur votre ordinateur"
+
+#: qrcode.js:199
+msgid "The text is too long"
+msgstr "Le texte est trop long"
+
+#: qrcode.js:200
+msgid "Sending failed. Is the QR code still shown on your computer?"
+msgstr ""
+"Échec de l’envoi. Le code QR est-il toujours affiché sur l’ordinateur ?"
+
+#~ msgid "Maximum file size (MB)"
+#~ msgstr "Taille maximale du fichier (Mo)"
+
+#~ msgid ""
+#~ "If the history file reaches this size, the next start keeps only the "
+#~ "pinned items. The old file is kept as a backup."
+#~ msgstr ""
+#~ "Si le fichier d’historique atteint cette taille, seuls les éléments "
+#~ "épinglés sont gardés au prochain démarrage. L’ancien fichier est conservé "
+#~ "comme sauvegarde."
+
+#, fuzzy
+#~ msgid "Clipboard Indicator Plus"
+#~ msgstr "Clipboard Indicator Plus"
+
+#~ msgid "QR Code (URL)"
+#~ msgstr "Code QR (URL)"
+
+#~ msgid "QR Code"
+#~ msgstr "Code QR"
+
+#~ msgid "Save to Downloads"
+#~ msgstr "Enregistrer dans Téléchargements"
+
+#, fuzzy
+#~ msgid "Failed to start clipboard sync"
+#~ msgstr "Copié dans le presse-papiers"
+
+#~ msgid ""
+#~ "If the history file reaches this size, the next start begins with an "
+#~ "empty history, without pinned items. The old file is kept as a backup."
+#~ msgstr ""
+#~ "Si le fichier d’historique atteint cette taille, le prochain démarrage "
+#~ "commence avec un historique vide, sans les éléments épinglés. L’ancien "
+#~ "fichier est conservé comme sauvegarde."
+
+#~ msgid "Preview Size (characters)"
+#~ msgstr "Taille de l'aperçu (nombre de caractères)"
+
+#~ msgid "Max cache file size (MB)"
+#~ msgstr "Taille maximale du fichier cache (MB)"
+
+#~ msgid "Cache only pinned items"
+#~ msgstr "Mettre en cache seulement les éléments favoris"
+
+#~ msgid "Show confirmation on Clear History"
+#~ msgstr "Confirmer l'effacement de l'historique"
+
+#~ msgid "Move item to the top after selection"
+#~ msgstr "Déplacer l'élément vers le haut après la sélection"
+
+#~ msgid "Keep selected entry after Clear History"
+#~ msgstr "Conserver l'entrée sélectionnée après l'effacement de l'historique"
+
+#~ msgid "Show paste buttons"
+#~ msgstr "Afficher les boutons de collage"
+
+#~ msgid "Adds a paste button to each entry that lets you paste it directly"
+#~ msgstr ""
+#~ "Ajoute un bouton « Coller » à chaque entrée qui vous permet de la coller "
+#~ "directement"
+
+#~ msgid "Place the pinned section on the bottom"
+#~ msgstr "Placer la section épinglée en bas"
+
+#~ msgid "Requires restarting the extension"
+#~ msgstr "Nécessite le redémarrage de l'extension"
+
+#~ msgid "Paste on select"
+#~ msgstr "Coller sur la sélection"
+
+#~ msgid "Cache images"
+#~ msgstr "Enregistrer les images dans l’historique"
+
+#~ msgid "Store clipboard history in a custom folder instead of ~/.cache/"
+#~ msgstr ""
+#~ "Stocker l'historique du presse-papiers dans un dossier personnalisé au "
+#~ "lieu de ~/.cache/"
+
+#~ msgid "UI"
+#~ msgstr "Interface"
+
+#~ msgid "Behavior"
+#~ msgstr "Comportement"
+
+#~ msgid "Changes require restarting GNOME Shell to take effect"
+#~ msgstr "Les changements nécessitent un redémarrage de GNOME Shell"
+
+#~ msgid "Exclusion"
+#~ msgstr "Exclusion"
+
+#~ msgid "Limits"
+#~ msgstr "Limites"
+
+#~ msgid "Topbar"
+#~ msgstr "Panneau"
+
+#, fuzzy
+#~ msgid "Clipboard Sync"
+#~ msgstr "Contenu"
+
+#~ msgid "Manage and access your copied items"
+#~ msgstr "Gérer et accéder à vos éléments copiés"
+
+#~ msgid "Last Copied Text"
+#~ msgstr "Dernier texte copié"
+
+#~ msgid "Fetched just now"
+#~ msgstr "Récupéré à l'instant"
+
+#~ msgid "Tap text to select if button doesn't work"
+#~ msgstr ""
+#~ "Appuyez sur le texte pour sélectionner si le bouton ne fonctionne pas"

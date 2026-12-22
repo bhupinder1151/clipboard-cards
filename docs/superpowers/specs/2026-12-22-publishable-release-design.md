@@ -334,7 +334,7 @@ problem, and it would not make the menu faster.
 |---|---|
 | Others on this computer read the history (files were 664) | 600 and 700 |
 | Passwords are recorded | password hint, excluded apps, private mode |
-| Deleted text stays on disk | gone from both files at once. Damaged and old-version files are kept until the user presses "Delete old history files" in settings; the Clear dialog says when some exist |
+| Deleted text stays on disk | gone from both files at once. Damaged files are deleted after 30 days, or by clear-on-reboot. Files of the old version are never touched; the README says how to delete them |
 | Guessing the address | 10 random characters, about 50 bits, for a server open for minutes |
 | Someone listening on the Wi-Fi reads shared text | cannot be prevented without certificates; stated in the dialog, README and description |
 | The same person learns the address and **sends** text into the clipboard, such as a command for a terminal | sending is refused while sharing; one message at a time, and the next needs "Receive another" on the laptop; the laptop shows exactly what arrived |
@@ -421,7 +421,8 @@ files that already exist: images are never rewritten, so change their mode).
 *Tests:* 50 quick copies cause at most two writes; a pin is on disk at once; the last write survives a disable.
 *Done:* one save per copy instead of three.
 
-**8. New identity, new file, one migration.** Sections 7 and 9. Needs decisions 2 and 3. Limit of 1000 included, so
+**8. New identity, new file, one migration (done: PasteCards; tried on a copy of the real folder).** Saves are not delayed
+by 500 ms as section 7 suggests: with one save per copy there was no need, and no copy waits in memory. Sections 7 and 9. Needs decisions 2 and 3. Limit of 1000 included, so
 that no later step has to trim a file. Schema, gettext domain, type names, panel id, empty shortcuts, description, zip
 without README and compiled schema.
 *Tests:* every row of the table in section 9; clear-on-reboot after the migration; damaged, empty and newer files; the shell killed during saves 20 times,

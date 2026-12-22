@@ -1,0 +1,235 @@
+<schemalist gettext-domain="pastecards">
+    <schema id="org.gnome.shell.extensions.pastecards"
+        path="/org/gnome/shell/extensions/pastecards/">
+
+    <key type="i" name="preview-lines">
+        <default>2</default>
+        <summary>Number of lines to show of each clipboard item</summary>
+        <range min="1" max="3"/>
+    </key>
+
+    <key type="i" name="show-actions">
+        <default>0</default>
+        <summary>When to show the buttons of an item</summary>
+        <description>
+            0 - when it is pointed at or selected, 1 - always
+        </description>
+        <range min="0" max="1"/>
+    </key>
+
+    <key type="i" name="history-size">
+        <default>15</default>
+        <summary>The number of items to save in history</summary>
+        <description></description>
+        <range min="1" max="1000"/>
+    </key>
+
+    <key type="i" name="display-mode">
+        <default>0</default>
+        <summary>What to display in top bar</summary>
+        <range min="0" max="3"/>
+    </key>
+
+    <key name="disable-down-arrow" type="b">
+        <default>true</default>
+        <summary>Remove down arrow in top bar</summary>
+    </key>
+
+    <key name="clear-on-boot" type="b">
+        <default>false</default>
+        <summary>Clear clipboard history on every system reboot.</summary>
+    </key>
+
+    <key name="paste-on-select" type="b">
+        <default>false</default>
+        <summary>Paste on select</summary>
+    </key>
+
+    <key type="i" name="topbar-preview-size">
+        <default>10</default>
+        <summary>Amount of visible characters in topbar </summary>
+        <description>
+            The number of characters to display for current clipboard item in the topbar
+        </description>
+        <range min="1" max="100"/>
+    </key>
+
+    <key type="i" name="cache-size">
+        <default>5</default>
+        <summary>How much text to keep, in MB</summary>
+        <description>Above this, the oldest texts that are not pinned are removed at the next start.</description>
+        <range min="1" max="100"/>
+    </key>
+
+    <key name="cache-only-favorites" type="b">
+        <default>false</default>
+        <summary>Disable the registry cache file for favorites and use memory only</summary>
+        <description>
+            Contents which are not favorites are not stored and retrieved from a cache (registry.txt) file.
+            This can avoid writing passwords to a plaintext file, but at the cost of persistant history.
+            Your clipboard history, except favorite items, is lost after a gnome-shell session ends or the extension is reloaded.
+        </description>
+    </key>
+
+    <key name="notify-on-copy" type="b">
+        <default>false</default>
+        <summary>Show notification on copy to clipboard</summary>
+        <description>
+            If true, a notification is shown when content is copied to clipboard.
+        </description>
+    </key>
+
+    <key name="notify-on-cycle" type="b">
+        <default>true</default>
+        <summary>Show notification when cycling through the entries with hotkeys</summary>
+        <description>
+            If true, a notification is shown when cycling through the clipboard entries using hotkeys.
+        </description>
+    </key>
+
+    <key name="confirm-clear" type="b">
+        <default>true</default>
+        <summary>Show confirmation dialog on Clear History</summary>
+        <description>
+            If true, a confirmation dialog is shown when attempting to Clear History.
+        </description>
+    </key>
+
+    <key name="strip-text" type="b">
+        <default>false</default>
+        <summary>Remove whitespace around text</summary>
+        <description>
+            If true, white spaces around text will be removed.
+        </description>
+    </key>
+    <key name="move-item-first" type="b">
+        <default>false</default>
+        <summary>Move items to the top of the list when selected.</summary>
+        <description>
+            If true, move items to the top of the list when it is selected.
+        </description>
+    </key>
+    <key name="keep-selected-on-clear" type="b">
+        <default>false</default>
+        <summary>Keep selected item on clear</summary>
+        <description>
+            Whether to keep the currently selected entry in the clipboard
+            after clearing the history
+        </description>
+    </key>
+    <key name="enable-keybindings" type="b">
+        <default>true</default>
+        <summary>Enable the keyboard shortcuts</summary>
+        <description>
+            If true, user can delete and cycle through the history with keyboard shortcuts
+        </description>
+    </key>
+    <key name="pastecards-clear-history" type="as">
+        <default>[]</default>
+            <summary>Key to clear the history</summary>
+            <description>
+            </description>
+        </key>
+        <key name="pastecards-prev-entry" type="as">
+        <default>[]</default>
+            <summary>Key to cycle to the previous entry in the clipboard</summary>
+            <description>
+            </description>
+        </key>
+        <key name="pastecards-next-entry" type="as">
+        <default>[]</default>
+            <summary>Next entry</summary>
+            <description>
+                Key to cycle to the next entry in the clipboard
+            </description>
+        </key>
+        <key name="pastecards-toggle-menu" type="as">
+        <default>[]</default>
+            <summary>Toggle the menu</summary>
+            <description>
+                Key to toggle the clipboard menu
+            </description>
+        </key>
+        <key name="pastecards-private-mode" type="as">
+        <default>[]</default>
+            <summary>Toggle "Private Mode"</summary>
+            <description>
+                Key to toggle the private mode
+            </description>
+        </key>
+        <key name="cache-images" type="b">
+            <default>true</default>
+            <summary>Cache images</summary>
+            <description>
+                Allow caching images to disk
+            </description>
+        </key>
+        <key name="excluded-apps" type="as">
+            <default>[]</default>
+            <summary>List of excluded applications</summary>
+            <description>
+                A list of applications that are excluded from clipboard history.
+            </description>
+        </key>
+        <key name="clear-history-on-interval" type="b">
+            <default>false</default>
+            <summary>Enable clearing history on interval</summary>
+            <description>
+                If true, clipboard history will be cleared at regular intervals.
+            </description>
+        </key>
+        <key name="clear-history-interval" type="i">
+            <default>60</default>
+            <summary>Interval for clearing history in minutes</summary>
+            <description>
+                The interval in minutes at which the clipboard history will be cleared.
+            </description>
+            <range min="1"/>
+        </key>
+        <key name="next-history-clear" type="i">
+            <default>-1</default>
+            <summary>Next scheduled history clear time</summary>
+            <description>
+                The timestamp for the next scheduled history clear.
+            </description>
+        </key>
+        <key name="case-sensitive-search" type="b">
+            <default>false</default>
+            <summary>Case sensitive search</summary>
+            <description>Make search case sensitive</description>
+        </key>
+        <key name="regex-search" type="b">
+            <default>false</default>
+            <summary>Regex-based search</summary>
+            <description>Allow regex in search</description>
+        </key>
+        <key name="use-custom-storage" type="b">
+            <default>false</default>
+            <summary>Use custom storage location</summary>
+            <description>
+                If true, clipboard history will be stored in the custom path specified
+                instead of the default ~/.cache/ location.
+            </description>
+        </key>
+        <key name="custom-storage-path" type="s">
+            <default>''</default>
+            <summary>Custom path for clipboard storage</summary>
+            <description>
+                The custom folder path where clipboard history will be stored.
+                Only used when use-custom-storage is enabled.
+            </description>
+        </key>
+        <key name="import-request" type="s">
+            <default>''</default>
+            <summary>A history file to import. The settings window writes it, and the extension empties it again.</summary>
+        </key>
+
+        <key name="last-boot-id" type="s">
+            <default>''</default>
+            <summary>Boot in which the extension last ran</summary>
+            <description>
+                Used internally to clear the history once per boot.
+            </description>
+        </key>
+    </schema>
+</schemalist>

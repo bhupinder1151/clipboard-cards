@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 RUN apt-get update && apt-get install -y --no-install-recommends \
         gnome-shell gnome-shell-common gjs dbus dbus-x11 dbus-daemon \
         gir1.2-soup-3.0 gir1.2-gtk-4.0 gir1.2-adw-1 \
-        libglib2.0-bin gettext make zbar-tools \
+        libglib2.0-bin dconf-cli gettext make zbar-tools \
         xclip python3-pyqt5 xwayland python3 python3-gi \
         adwaita-icon-theme fonts-dejavu-core librsvg2-common libgl1-mesa-dri \
     && rm -rf /var/lib/apt/lists/* \

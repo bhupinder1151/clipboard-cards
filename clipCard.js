@@ -77,7 +77,7 @@ function createThumbnail(pixbuf) {
 
 /* As high as its text, up to maxLines. A plain label would shrink to one line in a scroll view. */
 const PreviewLabel = GObject.registerClass({
-    GTypeName: 'ClipboardIndicatorPlusPreviewLabel'
+    GTypeName: 'PasteCardsPreviewLabel'
 }, class PreviewLabel extends St.Label {
     setMaxLines(maxLines) {
         this._maxLines = maxLines;
@@ -104,7 +104,7 @@ const PreviewLabel = GObject.registerClass({
  * calls the matching callback when one of its buttons is clicked.
  */
 export const ClipCard = GObject.registerClass({
-    GTypeName: 'ClipboardIndicatorPlusCard'
+    GTypeName: 'PasteCardsCard'
 }, class ClipCard extends PopupMenu.PopupBaseMenuItem {
     _init(entry, { previewLines, alwaysShowActions }, { onPin, onPaste, onShare, onDelete }) {
         super._init();
@@ -118,28 +118,28 @@ export const ClipCard = GObject.registerClass({
         // Drop the look of a regular menu row
         this.setOrnament(PopupMenu.Ornament.HIDDEN);
         this.remove_style_class_name('popup-menu-item');
-        this.add_style_class_name('ci-card');
+        this.add_style_class_name('pastecards-card');
 
         // Not vfunc_key_press_event, which menu items no longer have in GNOME 51
         this.connect('key-press-event', (_card, event) => this._onKeyPress(event));
 
-        this._currentBar = new St.Widget({ style_class: 'ci-card-bar', y_expand: true });
+        this._currentBar = new St.Widget({ style_class: 'pastecards-card-bar', y_expand: true });
         this.add_child(this._currentBar);
 
         if (this.contentType !== ContentType.IMAGE) this.add_child(this._createTypeIcon());
 
-        this._body = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'ci-card-body' });
+        this._body = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'pastecards-card-body' });
         this.add_child(this._body);
         this._body.add_child(this._createPreview());
 
-        const footer = new St.BoxLayout({ style_class: 'ci-card-footer' });
+        const footer = new St.BoxLayout({ style_class: 'pastecards-card-footer' });
         this._pinIcon = new St.Icon({
             icon_name: 'view-pin-symbolic',
-            style_class: 'ci-card-pin',
+            style_class: 'pastecards-card-pin',
             y_align: Clutter.ActorAlign.CENTER
         });
         this._details = new St.Label({
-            style_class: 'ci-card-details',
+            style_class: 'pastecards-card-details',
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER
         });
@@ -170,7 +170,7 @@ export const ClipCard = GObject.registerClass({
 
     _createTypeIcon() {
         const { icon } = TYPES[this.contentType];
-        const bin = new St.Bin({ style_class: 'ci-card-type', y_align: Clutter.ActorAlign.START });
+        const bin = new St.Bin({ style_class: 'pastecards-card-type', y_align: Clutter.ActorAlign.START });
         if (icon) bin.child = new St.Icon({ icon_name: icon });
         // Only text that is nothing but a color value gets this type
         else bin.style = `background-color: ${this.clipContents.trim()};`;
@@ -180,13 +180,13 @@ export const ClipCard = GObject.registerClass({
     _createPreview() {
         if (this.contentType === ContentType.IMAGE) {
             this._thumbnailBin = new St.Bin({
-                style_class: 'ci-card-thumbnail',
+                style_class: 'pastecards-card-thumbnail',
                 x_align: Clutter.ActorAlign.START
             });
             return this._thumbnailBin;
         }
 
-        const label = new PreviewLabel({ style_class: 'ci-card-preview' });
+        const label = new PreviewLabel({ style_class: 'pastecards-card-preview' });
         label.setMaxLines(this._previewLines);
         const { clutter_text: clutterText } = label;
         clutterText.line_wrap = true;
@@ -201,7 +201,7 @@ export const ClipCard = GObject.registerClass({
             clutterText.set_markup(`<b>${escape(domain)}</b>${escape(rest === '/' ? '' : rest)}`);
         }
         else if (this.contentType === ContentType.CODE) {
-            label.add_style_class_name('ci-card-code');
+            label.add_style_class_name('pastecards-card-code');
             clutterText.line_wrap = false;
             label.text = this._getCodePreview(text);
         }
@@ -242,7 +242,7 @@ export const ClipCard = GObject.registerClass({
 
     _createButton(iconName, name, callback) {
         const button = new St.Button({
-            style_class: 'ci-card-action',
+            style_class: 'pastecards-card-action',
             can_focus: true,
             accessible_name: name,
             child: new St.Icon({ icon_name: iconName })
@@ -261,8 +261,8 @@ export const ClipCard = GObject.registerClass({
             button.opacity = shown ? 255 : 0;
             button.reactive = shown;
         }
-        if (highlighted) this.add_style_class_name('ci-card-highlighted');
-        else this.remove_style_class_name('ci-card-highlighted');
+        if (highlighted) this.add_style_class_name('pastecards-card-highlighted');
+        else this.remove_style_class_name('pastecards-card-highlighted');
     }
 
     /* The left and right arrow keys move between the card and its buttons */

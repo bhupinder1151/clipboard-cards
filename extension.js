@@ -3,6 +3,8 @@
 // and can maintain this code.
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
@@ -15,7 +17,9 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import { Registry, ClipboardEntry } from './registry.js';
+import { ClipboardEntry } from './clipboardEntry.js';
+import { limitEntries, mergeEntries, readHistoryFile } from './historyFile.js';
+import { HistoryStore, Problem } from './historyStore.js';
 import { DialogManager, QRDialogManager } from './confirmDialog.js';
 import { PrefsFields } from './constants.js';
 import { VERTICAL } from './compat.js';
@@ -35,8 +39,6 @@ const PASTE_RESTORE_DELAY = 600;
 
 let DELAYED_SELECTION_TIMEOUT = 750;
 let MAX_REGISTRY_LENGTH = 15;
-let CACHE_ONLY_FAVORITE = false;
-let DELETE_ENABLED = true;
 let MOVE_ITEM_FIRST = false;
 let ENABLE_KEYBINDING = true;
 let PRIVATEMODE = false;
@@ -60,28 +62,41 @@ let NEXT_HISTORY_CLEAR = -1;
 let CASE_SENSITIVE_SEARCH = false;
 let REGEX_SEARCH = false;
 
-export default class ClipboardIndicatorExtension extends Extension {
+/* True the first time after the computer has booted. Every screen unlock enables the extension again. */
+function isFirstRunSinceBoot(settings) {
+    const [, contents] = GLib.file_get_contents('/proc/sys/kernel/random/boot_id');
+    const bootId = new TextDecoder().decode(contents).trim();
+    if (settings.get_string(PrefsFields.LAST_BOOT_ID) === bootId) return false;
+
+    settings.set_string(PrefsFields.LAST_BOOT_ID, bootId);
+    return true;
+}
+
+export default class PasteCardsExtension extends Extension {
     enable() {
-        this.clipboardIndicator = new ClipboardIndicator({
+        this.pasteCards = new PasteCardsButton({
             clipboard: St.Clipboard.get_default(),
             settings: this.getSettings(),
             openSettings: this.openPreferences,
-            uuid: this.uuid
+            uuid: this.uuid,
+            lastSave: this._lastSave
         });
 
-        Main.panel.addToStatusArea('clipboardIndicator', this.clipboardIndicator, 1);
+        Main.panel.addToStatusArea('pasteCards', this.pasteCards, 1);
     }
 
     disable() {
-        this.clipboardIndicator.destroy();
-        this.clipboardIndicator = null;
+        // The next enable() waits for it before it reads the file
+        this._lastSave = this.pasteCards.settleStores();
+        this.pasteCards.destroy();
+        this.pasteCards = null;
         EXCLUDED_APPS = [];
     }
 }
 
-const ClipboardIndicator = GObject.registerClass({
-    GTypeName: 'ClipboardIndicator'
-}, class ClipboardIndicator extends PanelMenu.Button {
+const PasteCardsButton = GObject.registerClass({
+    GTypeName: 'PasteCardsButton'
+}, class PasteCardsButton extends PanelMenu.Button {
     #refreshInProgress = false;
 
     destroy() {
@@ -101,9 +116,9 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     _init(extension) {
-        super._init(0.0, "ClipboardIndicator");
+        super._init(0.0, "PasteCardsButton");
         this.extension = extension;
-        this.registry = new Registry(extension);
+        this.store = new HistoryStore(extension.settings, extension.uuid, extension.lastSave);
         this.keyboard = new Keyboard();
         this._settingsChangedId = null;
         this._selectionOwnerChangedId = null;
@@ -115,14 +130,14 @@ const ClipboardIndicator = GObject.registerClass({
         this._filter = 'all';
 
         let hbox = new St.BoxLayout({
-            style_class: 'panel-status-menu-box clipboard-indicator-hbox'
+            style_class: 'panel-status-menu-box pastecards-hbox'
         });
 
         this.hbox = hbox;
 
         this.icon = new St.Icon({
             icon_name: INDICATOR_ICON,
-            style_class: 'system-status-icon clipboard-indicator-icon'
+            style_class: 'system-status-icon pastecards-icon'
         });
 
         this._buttonText = new St.Label({
@@ -131,7 +146,7 @@ const ClipboardIndicator = GObject.registerClass({
         });
 
         this._buttonImgPreview = new St.Bin({
-            style_class: 'clipboard-indicator-topbar-preview'
+            style_class: 'pastecards-topbar-preview'
         });
 
         hbox.add_child(this.icon);
@@ -141,10 +156,10 @@ const ClipboardIndicator = GObject.registerClass({
         hbox.add_child(this._downArrow);
         this.add_child(hbox);
         // Writes a setting, so do it before listening for setting changes
-        const firstRunSinceBoot = this.registry.isFirstRunSinceBoot();
+        const firstRunSinceBoot = isFirstRunSinceBoot(this.extension.settings);
         this._loadSettings();
 
-        if (CLEAR_ON_BOOT && firstRunSinceBoot) this.registry.clearSavedHistory();
+        if (CLEAR_ON_BOOT && firstRunSinceBoot) this.store.clearSavedHistory();
 
         this.dialogManager = new DialogManager();
         this.qrDialogManager = new QRDialogManager();
@@ -156,6 +171,7 @@ const ClipboardIndicator = GObject.registerClass({
             this._updateTopbarLayout();
             this._setupListener();
             this._setupHistoryIntervalClearing();
+            return this.#importRequestedFile();
         }).catch(e => console.error(e));
     }
 
@@ -175,34 +191,32 @@ const ClipboardIndicator = GObject.registerClass({
             else if (entry.isImage()) {
                 this._buttonText.set_text('');
                 this._buttonImgPreview.destroy_all_children();
-                this.registry.getEntryAsImage(entry).then(img => {
-                    if (this._destroyed) return;
-                    img.add_style_class_name('clipboard-indicator-img-preview');
-                    img.y_align = Clutter.ActorAlign.CENTER;
-
-                    // icon only renders properly in setTimeout for some arcane reason
-                    if (this._imagePreviewTimeout) clearTimeout(this._imagePreviewTimeout);
-                    this._imagePreviewTimeout = setTimeout(() => {
-                        this._buttonImgPreview.set_child(img);
-                    }, 0);
+                const img = new St.Icon({
+                    gicon: Gio.BytesIcon.new(entry.asBytes()),
+                    style_class: 'pastecards-img-preview',
+                    y_align: Clutter.ActorAlign.CENTER
                 });
+
+                // icon only renders properly in setTimeout for some arcane reason
+                if (this._imagePreviewTimeout) clearTimeout(this._imagePreviewTimeout);
+                this._imagePreviewTimeout = setTimeout(() => this._buttonImgPreview.set_child(img), 0);
             }
         }
     }
 
     async _buildMenu() {
-        const clipHistory = await this._getCache();
+        const clipHistory = await this.store.read();
         if (this._destroyed) return;
 
-        this.menu.box.add_style_class_name('ci-menu');
+        this.menu.box.add_style_class_name('pastecards-menu');
         this.menu.box.add_child(this.#createHeader());
         this.menu.box.add_child(this.#createFilterChips());
 
         // The cards. The outer section lets the menu keep track of what is in the scroll view.
         this.historySection = new PopupMenu.PopupMenuSection();
-        this.historySection.box.add_style_class_name('ci-cards');
+        this.historySection.box.add_style_class_name('pastecards-cards');
         this.historyScrollView = new St.ScrollView({
-            style_class: 'ci-list vfade',
+            style_class: 'pastecards-list vfade',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.EXTERNAL
         });
@@ -211,7 +225,7 @@ const ClipboardIndicator = GObject.registerClass({
         this._listSection.actor.add_child(this.historyScrollView);
         this.menu.addMenuItem(this._listSection);
 
-        this._emptyState = new St.BoxLayout({ style_class: 'ci-empty', ...VERTICAL });
+        this._emptyState = new St.BoxLayout({ style_class: 'pastecards-empty', ...VERTICAL });
         this._emptyState.add_child(new St.Icon({
             icon_name: INDICATOR_ICON,
             x_align: Clutter.ActorAlign.CENTER
@@ -248,7 +262,7 @@ const ClipboardIndicator = GObject.registerClass({
         }
 
         this.#updateVisibility();
-        this.#reportLoadingProblems();
+        this.#reportLoading();
     }
 
     /* Continue with what is on the clipboard. This also runs after every screen lock. */
@@ -271,11 +285,11 @@ const ClipboardIndicator = GObject.registerClass({
 
     /* Search and the private mode toggle. In private mode a notice replaces the search. */
     #createHeader() {
-        const header = new St.BoxLayout({ style_class: 'ci-header' });
+        const header = new St.BoxLayout({ style_class: 'pastecards-header' });
 
         this.searchEntry = new St.Entry({
             name: 'searchEntry',
-            style_class: 'ci-search',
+            style_class: 'pastecards-search',
             can_focus: true,
             hint_text: _('Type here to search...'),
             track_hover: true,
@@ -289,12 +303,12 @@ const ClipboardIndicator = GObject.registerClass({
         header.add_child(this.searchEntry);
 
         this._privateBanner = new St.BoxLayout({
-            style_class: 'ci-private-banner',
+            style_class: 'pastecards-private-banner',
             ...VERTICAL,
             x_expand: true
         });
         this._privateBanner.add_child(new St.Label({
-            style_class: 'ci-private-banner-title',
+            style_class: 'pastecards-private-banner-title',
             text: _('Not recording')
         }));
         this._privateBanner.add_child(new St.Label({
@@ -303,7 +317,7 @@ const ClipboardIndicator = GObject.registerClass({
         header.add_child(this._privateBanner);
 
         this.privateModeButton = new St.Button({
-            style_class: 'ci-private-button',
+            style_class: 'pastecards-private-button',
             can_focus: true,
             toggle_mode: true,
             checked: PRIVATEMODE,
@@ -326,10 +340,10 @@ const ClipboardIndicator = GObject.registerClass({
             [ContentType.CODE]: _('Code')
         };
 
-        const box = new St.BoxLayout({ style_class: 'ci-chips' });
+        const box = new St.BoxLayout({ style_class: 'pastecards-chips' });
         this.filterChips = {};
         for (const [filter, label] of Object.entries(names)) {
-            const chip = new St.Button({ style_class: 'ci-chip', can_focus: true, label });
+            const chip = new St.Button({ style_class: 'pastecards-chip', can_focus: true, label });
             chip.connect('clicked', () => this.#setFilter(filter));
             this.filterChips[filter] = chip;
             box.add_child(chip);
@@ -354,7 +368,7 @@ const ClipboardIndicator = GObject.registerClass({
     }
 
     #createFooter() {
-        const footer = new St.BoxLayout({ style_class: 'ci-footer' });
+        const footer = new St.BoxLayout({ style_class: 'pastecards-footer' });
 
         const addButton = (iconName, name, showName, onClicked) => {
             const content = new St.BoxLayout();
@@ -366,7 +380,7 @@ const ClipboardIndicator = GObject.registerClass({
                 content.add_child(new St.Label({ text: name, y_align: Clutter.ActorAlign.CENTER }));
             }
             const button = new St.Button({
-                style_class: 'ci-footer-button',
+                style_class: 'pastecards-footer-button',
                 can_focus: true,
                 accessible_name: name,
                 child: content
@@ -529,7 +543,7 @@ const ClipboardIndicator = GObject.registerClass({
     _favoriteToggle(card) {
         card.entry.favorite = !card.entry.isFavorite();
         card.updateDetails();
-        this._updateCache();
+        this._saveHistory();
         this.#updateVisibility();
     }
 
@@ -619,6 +633,8 @@ const ClipboardIndicator = GObject.registerClass({
                 this._removeEntry(mItem, 'delete');
             }
         });
+        this.store.forgetUnreadableItems();
+        this._saveHistory();
 
         if (!invokedAutomatically) {
             this._showNotification(_("Clipboard history cleared"));
@@ -639,7 +655,7 @@ const ClipboardIndicator = GObject.registerClass({
         }
     }
 
-    _removeEntry(menuItem, event) {
+    _removeEntry(menuItem, event, afterCopy = false) {
         let itemIdx = this.clipItemsRadioGroup.indexOf(menuItem);
 
         // Not if something that is not in the history was copied since, for example in private mode
@@ -650,14 +666,14 @@ const ClipboardIndicator = GObject.registerClass({
         menuItem.destroy();
         this.clipItemsRadioGroup.splice(itemIdx, 1);
 
-        this._updateCache();
+        this._saveHistory(afterCopy);
         this.#updateVisibility();
     }
 
-    _removeOldestEntries() {
+    _removeOldestEntries(afterCopy = false) {
         const unpinned = this.clipItemsRadioGroup.filter(card => !card.entry.isFavorite());
         unpinned.slice(0, Math.max(0, unpinned.length - MAX_REGISTRY_LENGTH))
-            .forEach(card => this._removeEntry(card));
+            .forEach(card => this._removeEntry(card, 'too old', afterCopy));
     }
 
     _onMenuItemSelected(menuItem, autoSet) {
@@ -675,22 +691,19 @@ const ClipboardIndicator = GObject.registerClass({
         this.menu.close();
     }
 
-    _getCache() {
-        return this.registry.read();
-    }
-
-    #getEntriesToSave() {
-        return this.clipItemsRadioGroup
-            .map(menuItem => menuItem.entry)
-            .filter(entry => CACHE_ONLY_FAVORITE == false || entry.isFavorite());
-    }
-
-    _updateCache() {
-        const entries = this.#getEntriesToSave();
-        return this.registry.write(entries).catch(e => {
-            console.error('Clipboard Indicator Plus: Failed to save the history');
+    /**
+     * @param {boolean} [onlyAdded] - Nothing was deleted, pinned or unpinned
+     */
+    _saveHistory(onlyAdded = false) {
+        return this.store.write(this.clipItemsRadioGroup.map(card => card.entry), { onlyAdded }).catch(e => {
+            console.error('PasteCards: Failed to save the history');
             console.error(e);
         });
+    }
+
+    /** Resolves when nothing is being read from or written to any storage folder anymore */
+    settleStores() {
+        return Promise.all([this.store, this._nextStore].map(store => store?.settle()));
     }
 
     #onStorageLocationChanged() {
@@ -698,44 +711,106 @@ const ClipboardIndicator = GObject.registerClass({
         this._changingStorage = this._changingStorage
             .then(() => this.#applyStorageLocation())
             .catch(e => {
-                console.warn(`Clipboard history stays in ${this.registry.REGISTRY_DIR}: ${e.message}`);
+                console.warn(`Clipboard history stays in ${this.store.folder}: ${e.message}`);
                 this._showNotification(_('The storage folder cannot be used'));
             });
     }
 
     async #applyStorageLocation() {
-        const previous = this.registry;
-        const next = new Registry(this.extension);
-        if (this._destroyed || next.REGISTRY_DIR === previous.REGISTRY_DIR) return;
+        const previous = this.store;
+        const next = new HistoryStore(this.extension.settings, this.extension.uuid);
+        if (this._destroyed || next.folder === previous.folder) return;
+        this._nextStore = next;
 
         if (next.hasSavedHistory()) {
             // Never overwrite a history. Use the one in the folder, and leave the other where it is.
             await previous.finishSaving();
             const entries = await next.read();
             if (this._destroyed) return;
-            this.registry = next;
+            this.store = next;
             this.#replaceHistory(entries);
-            this.#reportLoadingProblems();
+            this.#reportLoading();
         }
         else {
-            await next.write(this.#getEntriesToSave());
+            await next.write(this.clipItemsRadioGroup.map(card => card.entry));
             if (this._destroyed) return;
-            this.registry = next;
-            // Again, in case something was copied in the meantime
-            await this._updateCache();
+            this.store = next;
+            try {
+                // Again, in case something was copied in the meantime
+                await next.write(this.clipItemsRadioGroup.map(card => card.entry));
+            }
+            catch (e) {
+                console.error('PasteCards: Failed to save the history, so it also stays in the old folder', e);
+                return;
+            }
             await previous.finishSaving();
             // Something that could not be read is only in the old place
-            if (previous.isFullyLoaded) previous.clearSavedHistory({ keepBackup: true });
+            if (previous.isFullyLoaded) previous.clearAfterMove();
         }
     }
 
-    #reportLoadingProblems() {
-        if (this.registry.isUnreadable) {
-            this._showNotification(_('The history file cannot be opened. New items will not be saved.'));
+    #reportLoading() {
+        const { problem, foundDamagedFile, importReport, newlyMissingPins } = this.store;
+        if (problem) {
+            this._showNotification({
+                [Problem.UNREADABLE]: _('The history file cannot be opened. New items will not be saved.'),
+                [Problem.NEWER_VERSION]: _('The history was saved by a newer version. New items will not be saved.'),
+                [Problem.NO_FOLDER]: _('The storage folder is missing. New items will not be saved.')
+            }[problem]);
         }
-        else if (this.registry.foundDamagedFile) {
+        else if (foundDamagedFile) {
             this._showNotification(_('The history file was damaged. A copy of it is in the storage folder.'));
         }
+        else if (newlyMissingPins > 0) {
+            this._showNotification(_('Pinned items whose files are missing: %d. They come back if the files do within 30 days.')
+                .replace('%d', newlyMissingPins));
+        }
+        else if (importReport) {
+            this.#reportImport(importReport);
+        }
+    }
+
+    #reportImport({ failed, total, unreadable, duplicates, overLimit }) {
+        if (failed) {
+            this._showNotification(_('The old history cannot be imported. Its files were not changed.'));
+            return;
+        }
+
+        const lines = [_('Items imported: %d').replace('%d', total - unreadable - duplicates - overLimit)];
+        if (duplicates > 0) lines.push(_('Already in the history: %d').replace('%d', duplicates));
+        if (overLimit > 0) lines.push(_('Over the history size: %d').replace('%d', overLimit));
+        if (unreadable > 0) lines.push(_('Missing or damaged: %d').replace('%d', unreadable));
+        this._showNotification(lines.join('\n'));
+    }
+
+    /* The settings window asks for this by writing the path of a file into a setting */
+    async #importRequestedFile() {
+        const { settings } = this.extension;
+        const path = settings.get_string(PrefsFields.IMPORT_REQUEST);
+        if (path === '') return;
+        // Before reading it, so that a file that crashes the shell does not do so at every login
+        settings.set_string(PrefsFields.IMPORT_REQUEST, '');
+
+        let report = { failed: true };
+        try {
+            if (this.store.problem) throw new Error('nothing can be saved');
+            const { entries: added, total, unreadable } = await readHistoryFile(path);
+            if (this._destroyed) {
+                // The screen was locked. Continue afterwards.
+                settings.set_string(PrefsFields.IMPORT_REQUEST, path);
+                return;
+            }
+            const { entries: merged, duplicates } = mergeEntries(this.clipItemsRadioGroup.map(card => card.entry), added);
+            const entries = limitEntries(merged, MAX_REGISTRY_LENGTH);
+            this.#replaceHistory(entries);
+            // The user may delete the file after this, so only report success once everything is on disk
+            await this.store.write(entries);
+            report = { total, unreadable, duplicates, overLimit: merged.length - entries.length };
+        }
+        catch (e) {
+            console.warn(`${path} cannot be imported: ${e.message}`);
+        }
+        if (!this._destroyed) this.#reportImport(report);
     }
 
     #replaceHistory(entries) {
@@ -782,7 +857,7 @@ const ClipboardIndicator = GObject.registerClass({
             }
         }
         catch (e) {
-            console.error(' Clipboard Indicator Plus: Failed to refresh indicator');
+            console.error(' PasteCards: Failed to refresh indicator');
             console.error(e);
         }
         finally {
@@ -800,8 +875,8 @@ const ClipboardIndicator = GObject.registerClass({
 
         const card = this._addEntry(entry, true, false);
         this.#updateVisibility();
-        this._updateCache();
-        this._removeOldestEntries();
+        this._saveHistory(true);
+        this._removeOldestEntries(true);
         if (NOTIFY_ON_COPY) {
             this._showNotification(_("Copied to clipboard"), notif => {
                 notif.addAction(_('Cancel'), () => this.#cancelCopy(card));
@@ -830,7 +905,7 @@ const ClipboardIndicator = GObject.registerClass({
         this.historySection.moveMenuItem(card, 0);
         card.entry.timestamp = Date.now();
         card.updateDetails();
-        this._updateCache();
+        this._saveHistory(true);
     }
 
     _getCurrentlySelectedItem() {
@@ -907,7 +982,7 @@ const ClipboardIndicator = GObject.registerClass({
     _initNotifSource() {
         if (!this._notifSource) {
             this._notifSource = new MessageTray.Source({
-                title: 'Clipboard Indicator Plus',
+                title: 'PasteCards',
                 'icon-name': INDICATOR_ICON
             });
 
@@ -999,10 +1074,14 @@ const ClipboardIndicator = GObject.registerClass({
         this.extension.settings.connectObject(
             `changed::${PrefsFields.USE_CUSTOM_STORAGE}`, () => this.#onStorageLocationChanged(),
             `changed::${PrefsFields.CUSTOM_STORAGE_PATH}`, () => this.#onStorageLocationChanged(),
+            `changed::${PrefsFields.IMPORT_REQUEST}`, () => {
+                // After anything that is still being loaded or moved
+                this._changingStorage = this._changingStorage.then(() => this.#importRequestedFile());
+            },
             // Otherwise the other items would stay on disk until something is copied
             `changed::${PrefsFields.CACHE_ONLY_FAVORITE}`, () => {
                 this._fetchSettings();
-                if (this._hasLoaded) this._updateCache();
+                if (this._hasLoaded) this._saveHistory();
             },
             this);
 
@@ -1015,8 +1094,6 @@ const ClipboardIndicator = GObject.registerClass({
     _fetchSettings() {
         const { settings } = this.extension;
         MAX_REGISTRY_LENGTH = settings.get_int(PrefsFields.HISTORY_SIZE);
-        CACHE_ONLY_FAVORITE = settings.get_boolean(PrefsFields.CACHE_ONLY_FAVORITE);
-        DELETE_ENABLED = settings.get_boolean(PrefsFields.DELETE);
         MOVE_ITEM_FIRST = settings.get_boolean(PrefsFields.MOVE_ITEM_FIRST);
         NOTIFY_ON_COPY = settings.get_boolean(PrefsFields.NOTIFY_ON_COPY);
         NOTIFY_ON_CYCLE = settings.get_boolean(PrefsFields.NOTIFY_ON_CYCLE);
@@ -1063,7 +1140,7 @@ const ClipboardIndicator = GObject.registerClass({
             else
                 that._unbindShortcuts();
         } catch (e) {
-            console.error('Clipboard Indicator Plus: Failed to update registry');
+            console.error('PasteCards: Failed to update registry');
             console.error(e);
         }
     }

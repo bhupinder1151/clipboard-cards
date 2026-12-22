@@ -5,10 +5,10 @@
         "50",
         "51"
     ],
-    "uuid": "clipboard-indicator-plus",
-    "name": "Clipboard Indicator Plus",
-    "description": "Enhanced clipboard manager for GNOME with QR code sharing and custom storage location. Fork of Clipboard Indicator.",
-    "url": "https://github.com/bhupinder1151/clipboard-indicator-plus",
-    "gettext-domain": "clipboard-indicator",
-    "settings-schema": "org.gnome.shell.extensions.clipboard-indicator"
+    "uuid": "pastecards@bhupinder1151.github.io",
+    "name": "PasteCards",
+    "description": "Clipboard history as cards you can search, pin and paste. Send text and links to your phone and back with a QR code.\n\nBased on Clipboard Indicator by Yotam Bar-On.",
+    "url": "https://github.com/bhupinder1151/pastecards",
+    "gettext-domain": "pastecards",
+    "settings-schema": "org.gnome.shell.extensions.pastecards"
 }

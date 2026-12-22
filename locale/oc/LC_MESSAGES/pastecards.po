@@ -1,0 +1,635 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:58+0530\n"
+"PO-Revision-Date: 2021-11-20 14:03+0100\n"
+"Last-Translator: Quentin PAGÈS\n"
+"Language-Team: \n"
+"Language: oc\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.0\n"
+
+#: clipCard.js:25
+msgid "Text"
+msgstr ""
+
+#: clipCard.js:26
+msgid "Link"
+msgstr ""
+
+#: clipCard.js:27
+msgid "Image"
+msgstr ""
+
+#: clipCard.js:28 extension.js:340
+msgid "Code"
+msgstr ""
+
+#: clipCard.js:29
+msgid "Color"
+msgstr ""
+
+#: clipCard.js:34
+msgid "just now"
+msgstr ""
+
+#: clipCard.js:35
+#, javascript-format
+msgid "%d min"
+msgstr ""
+
+#: clipCard.js:36
+#, javascript-format
+msgid "%d h"
+msgstr ""
+
+#: clipCard.js:37
+#, javascript-format
+msgid "%d d"
+msgstr ""
+
+#: clipCard.js:150 clipCard.js:288
+msgid "Pin"
+msgstr ""
+
+#: clipCard.js:151
+msgid "Paste"
+msgstr ""
+
+#: clipCard.js:154
+msgid "Share"
+msgstr ""
+
+#: clipCard.js:157
+msgid "Delete"
+msgstr ""
+
+#: clipCard.js:288
+msgid "Unpin"
+msgstr ""
+
+#: confirmDialog.js:131 confirmDialog.js:224
+msgid "Scan QR or type URL on same WiFi network"
+msgstr ""
+
+#: confirmDialog.js:188
+msgid "Close"
+msgstr ""
+
+#: confirmDialog.js:199 qrcode.js:494
+msgid "QR code"
+msgstr ""
+
+#: confirmDialog.js:207
+msgid "Show as text page"
+msgstr ""
+
+#: confirmDialog.js:227 extension.js:598
+msgid "Cannot connect to a phone. Are you connected to a network?"
+msgstr ""
+
+#: confirmDialog.js:235
+msgid "Text received from phone"
+msgstr ""
+
+#: confirmDialog.js:239 extension.js:881
+msgid "Copied to clipboard"
+msgstr "Copiat dins lo quichapapièrs"
+
+#: confirmDialog.js:243
+msgid "Receive another"
+msgstr ""
+
+#: confirmDialog.js:249
+msgid "Done"
+msgstr ""
+
+#: extension.js:144
+msgid "Text will be here"
+msgstr "Lo tèxt serà aicí"
+
+#: extension.js:294
+msgid "Type here to search..."
+msgstr "Picatz aquí per recercar..."
+
+#: extension.js:312
+msgid "Not recording"
+msgstr ""
+
+#: extension.js:315
+msgid "What you copy is not being saved"
+msgstr ""
+
+#: extension.js:324 prefs.js:330
+msgid "Private mode"
+msgstr "Mòde privat"
+
+#: extension.js:336
+msgid "All"
+msgstr ""
+
+#: extension.js:337
+msgid "Pinned"
+msgstr ""
+
+#: extension.js:338
+msgid "Links"
+msgstr ""
+
+#: extension.js:339
+msgid "Images"
+msgstr ""
+
+#: extension.js:393
+msgid "Receive Text"
+msgstr ""
+
+#: extension.js:396 prefs.js:329
+msgid "Clear history"
+msgstr "Escafar l’istoric"
+
+#: extension.js:407
+msgid "Restart timer"
+msgstr ""
+
+#: extension.js:412
+msgid "Settings"
+msgstr "Preferéncias"
+
+#: extension.js:444
+msgid "Nothing found"
+msgstr ""
+
+#: extension.js:444
+#, fuzzy
+msgid "Clipboard is empty"
+msgstr "Contengut del quichapapièrs"
+
+#: extension.js:557
+msgid "Scan to open the link on your phone"
+msgstr ""
+
+#: extension.js:594
+msgid "No network. The QR code holds the text itself."
+msgstr ""
+
+#: extension.js:619
+msgid "Clear all?"
+msgstr "Tot escafar ?"
+
+#: extension.js:620
+msgid "Are you sure you want to delete all clipboard items?"
+msgstr "Volètz vertadièrament suprimir totes los elements del quichapapièr ?"
+
+#: extension.js:621
+msgid "This operation cannot be undone."
+msgstr "Aquò pòt pas èsser anullat."
+
+#: extension.js:623
+msgid "Clear"
+msgstr "Escafar"
+
+#: extension.js:623 extension.js:882
+msgid "Cancel"
+msgstr "Anullar"
+
+#: extension.js:640
+msgid "Clipboard history cleared"
+msgstr "Istoric del quichapapièrs escafat"
+
+#: extension.js:643
+#, fuzzy
+msgid "Clipboard history cleared automatically"
+msgstr "Istoric del quichapapièrs escafat"
+
+#: extension.js:715
+msgid "The storage folder cannot be used"
+msgstr ""
+
+#: extension.js:756
+msgid "The history file cannot be opened. New items will not be saved."
+msgstr ""
+
+#: extension.js:757
+msgid "The history was saved by a newer version. New items will not be saved."
+msgstr ""
+
+#: extension.js:758
+msgid "The storage folder is missing. New items will not be saved."
+msgstr ""
+
+#: extension.js:762
+msgid "The history file was damaged. A copy of it is in the storage folder."
+msgstr ""
+
+#: extension.js:765
+#, javascript-format
+msgid ""
+"Pinned items whose files are missing: %d. They come back if the files do "
+"within 30 days."
+msgstr ""
+
+#: extension.js:775
+msgid "The old history cannot be imported. Its files were not changed."
+msgstr ""
+
+#: extension.js:779
+#, javascript-format
+msgid "Items imported: %d"
+msgstr ""
+
+#: extension.js:780
+#, javascript-format
+msgid "Already in the history: %d"
+msgstr ""
+
+#: extension.js:781
+#, javascript-format
+msgid "Over the history size: %d"
+msgstr ""
+
+#: extension.js:782
+#, javascript-format
+msgid "Missing or damaged: %d"
+msgstr ""
+
+#: prefs.js:83
+msgid "What to show in top bar"
+msgstr "Qué veire a la barra d’ennaut"
+
+#: prefs.js:84
+msgid "Icon"
+msgstr "Icòna"
+
+#: prefs.js:84
+msgid "Clipboard Content"
+msgstr "Contengut del quichapapièrs"
+
+#: prefs.js:84
+msgid "Both"
+msgstr "Los dos"
+
+#: prefs.js:84
+msgid "Neither"
+msgstr ""
+
+#: prefs.js:86
+msgid "Number of characters in top bar"
+msgstr "Nombre de caractèrs a la barra d’ennaut"
+
+#: prefs.js:87
+msgid "Remove down arrow in top bar"
+msgstr "Suprimir la sageta bassa de la barra d’ennaut"
+
+#: prefs.js:97
+msgid "General"
+msgstr ""
+
+#: prefs.js:98
+msgid "Menu"
+msgstr ""
+
+#: prefs.js:99
+msgid "Preview lines"
+msgstr ""
+
+#: prefs.js:100
+msgid "Show actions"
+msgstr ""
+
+#: prefs.js:100
+msgid "On hover"
+msgstr ""
+
+#: prefs.js:100
+msgid "Always"
+msgstr ""
+
+#: prefs.js:102
+msgid "When selecting an item"
+msgstr ""
+
+#: prefs.js:103
+msgid "Paste it immediately"
+msgstr ""
+
+#: prefs.js:104
+msgid "Move it to the top"
+msgstr ""
+
+#: prefs.js:106
+msgid "Search"
+msgstr ""
+
+#: prefs.js:107
+msgid "Case-sensitive search"
+msgstr ""
+
+#: prefs.js:108
+msgid "Regular expression matching in search"
+msgstr ""
+
+#: prefs.js:110
+msgid "Top bar"
+msgstr ""
+
+#: prefs.js:111
+msgid "Notifications"
+msgstr ""
+
+#: prefs.js:112
+msgid "Show notification on copy"
+msgstr "Afichar una notificacion en copiant"
+
+#: prefs.js:113
+#, fuzzy
+msgid "Show notification on cycle"
+msgstr "Afichar una notificacion en copiant"
+
+#: prefs.js:121
+msgid "Use custom storage location"
+msgstr ""
+
+#: prefs.js:122
+msgid "Your history moves along, unless the folder already contains one"
+msgstr ""
+
+#: prefs.js:126
+msgid "History"
+msgstr ""
+
+#: prefs.js:127
+msgid "Saving"
+msgstr ""
+
+#: prefs.js:128
+msgid "History Size"
+msgstr "Talha de l'istoric"
+
+#: prefs.js:129
+msgid "Pinned items do not count"
+msgstr ""
+
+#: prefs.js:130
+msgid "Save images in history"
+msgstr ""
+
+#: prefs.js:131
+msgid "Remove whitespace around text"
+msgstr "Suprimir los espacis blancs a l’entorn del tèxt"
+
+#: prefs.js:133
+msgid "“Clear history” button"
+msgstr ""
+
+#: prefs.js:134
+msgid "Ask before clearing"
+msgstr ""
+
+#: prefs.js:135
+msgid "Keep the current item"
+msgstr ""
+
+#: prefs.js:137
+msgid "Storage"
+msgstr ""
+
+#: prefs.js:140
+msgid "Maximum amount of text (MB)"
+msgstr ""
+
+#: prefs.js:141
+msgid ""
+"Above this, the oldest texts that are not pinned are removed at the next "
+"start"
+msgstr ""
+
+#: prefs.js:148
+msgid "Storage folder"
+msgstr ""
+
+#: prefs.js:149
+msgid "Browse..."
+msgstr ""
+
+#: prefs.js:154
+msgid "Not set"
+msgstr ""
+
+#: prefs.js:160
+msgid "Select Storage Folder"
+msgstr ""
+
+#: prefs.js:178
+msgid "Import history"
+msgstr ""
+
+#: prefs.js:179
+msgid ""
+"Adds the items of another history.json or of a registry.txt from Clipboard "
+"Indicator"
+msgstr ""
+
+#: prefs.js:181
+msgid "Choose file..."
+msgstr ""
+
+#: prefs.js:186
+msgid "Choose a history file"
+msgstr ""
+
+#: prefs.js:206
+#, fuzzy
+msgid "Clear clipboard history on interval"
+msgstr "Istoric del quichapapièrs escafat"
+
+#: prefs.js:208
+msgid "History clear interval (in minutes)"
+msgstr ""
+
+#: prefs.js:211
+msgid "Privacy"
+msgstr ""
+
+#: prefs.js:213
+msgid "Automatic clearing"
+msgstr ""
+
+#: prefs.js:214
+#, fuzzy
+msgid "Clear clipboard history on system reboot"
+msgstr "Istoric del quichapapièrs escafat"
+
+#: prefs.js:215
+msgid "Pinned items are cleared too"
+msgstr ""
+
+#: prefs.js:219
+msgid "Disk"
+msgstr ""
+
+#: prefs.js:220
+msgid "Save only pinned items to disk"
+msgstr ""
+
+#: prefs.js:221
+msgid "Other items are lost when you lock the screen or log out"
+msgstr ""
+
+#: prefs.js:233
+msgid "Choose from installed applications"
+msgstr ""
+
+#: prefs.js:241
+msgid "Window class name, e.g. \"KeePassXC\""
+msgstr ""
+
+#: prefs.js:249
+msgid "Excluded Apps"
+msgstr ""
+
+#: prefs.js:250
+msgid "Content copied will not be saved while these apps are in focus"
+msgstr ""
+
+#: prefs.js:274
+msgid "Remove"
+msgstr ""
+
+#: prefs.js:284
+msgid "Search applications..."
+msgstr ""
+
+#: prefs.js:318
+msgid "Choose an application"
+msgstr ""
+
+#: prefs.js:324
+#, fuzzy
+msgid "Enable shortcuts"
+msgstr "Acorchis de clavièr"
+
+#: prefs.js:326
+msgid "Toggle the menu"
+msgstr "Alternar menú"
+
+#: prefs.js:327
+msgid "Previous entry"
+msgstr "Entrada precedenta"
+
+#: prefs.js:328
+msgid "Next entry"
+msgstr "Entrada seguenta"
+
+#: prefs.js:334
+msgid "Shortcuts"
+msgstr ""
+
+#: prefs.js:337
+msgid ""
+"Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
+"it off."
+msgstr ""
+
+#: prefs.js:352
+msgid "Disabled"
+msgstr ""
+
+#: prefs.js:389
+#, fuzzy
+msgid "Enter shortcut"
+msgstr "Acorchis de clavièr"
+
+#: qrcode.js:186
+msgid "PasteCards"
+msgstr ""
+
+#: qrcode.js:187
+msgid "Share clipboard between devices"
+msgstr ""
+
+#: qrcode.js:188
+msgid "From Laptop"
+msgstr ""
+
+#: qrcode.js:189 qrcode.js:195
+msgid "Send to Laptop"
+msgstr ""
+
+#: qrcode.js:190
+#, fuzzy
+msgid "Type or paste text here..."
+msgstr "Picatz aquí per recercar..."
+
+#: qrcode.js:191
+msgid "Connected to same WiFi network"
+msgstr ""
+
+#: qrcode.js:193
+msgid "Copy Text"
+msgstr ""
+
+#: qrcode.js:194
+msgid "Copied!"
+msgstr ""
+
+#: qrcode.js:196
+msgid "Sending..."
+msgstr ""
+
+#: qrcode.js:197
+msgid "Sent!"
+msgstr ""
+
+#: qrcode.js:198
+msgid "Press “Receive another” on your computer first"
+msgstr ""
+
+#: qrcode.js:199
+msgid "The text is too long"
+msgstr ""
+
+#: qrcode.js:200
+msgid "Sending failed. Is the QR code still shown on your computer?"
+msgstr ""
+
+#, fuzzy
+#~ msgid "Clipboard Indicator Plus"
+#~ msgstr "Istoric del quichapapièrs escafat"
+
+#, fuzzy
+#~ msgid "Failed to start clipboard sync"
+#~ msgstr "Copiat dins lo quichapapièrs"
+
+#~ msgid "Preview Size (characters)"
+#~ msgstr "Talha de la previsualizacion (caractèrs)"
+
+#, fuzzy
+#~ msgid "Max cache file size (MB)"
+#~ msgstr "Talha maximala del fichièr de cache (ko)"
+
+#, fuzzy
+#~ msgid "Cache only pinned items"
+#~ msgstr "Metre sonque los favorits en cache"
+
+#, fuzzy
+#~ msgid "Show confirmation on Clear History"
+#~ msgstr "Afichar una notificacion en copiant"
+
+#~ msgid "Move item to the top after selection"
+#~ msgstr "Desplaçar l’element ennaut aprèp seleccion"
+
+#, fuzzy
+#~ msgid "Clipboard Sync"
+#~ msgstr "Contengut del quichapapièrs"
+
+#~ msgid "Refresh Interval (ms)"
+#~ msgstr "Interval de refresquiment (ms)"

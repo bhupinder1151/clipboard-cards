@@ -1,15 +1,16 @@
-============================
-📋 Clipboard Indicator Plus
-============================
+=============
+📋 PasteCards
+=============
 
-This is a **personal fork** of the popular Clipboard Indicator GNOME Shell extension 
-with additional features for my own use.
+A clipboard manager for GNOME: everything you copy becomes a card that you can search, pin,
+paste, or send to your phone. It is based on the popular Clipboard Indicator extension, and was
+called Clipboard Indicator Plus before.
 
 🔗 Original Extension
 ----------------------
 
 | **Original Repository:** https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator
-| **Original Author:** Tudmotu
+| **Original Author:** Yotam Bar-On (Tudmotu)
 | **GNOME Extensions:** https://extensions.gnome.org/extension/779/clipboard-indicator/
 
 All credit for the original extension goes to Tudmotu and contributors.
@@ -28,9 +29,15 @@ Most of the code this fork adds was written with AI. Files with such code say so
 This fork adds the following features on top of the original extension:
 
 **Custom Storage Location**
-  - Choose a custom folder for storing clipboard history instead of ``~/.cache/``
+  - Choose a custom folder for your history instead of ``~/.local/state/pastecards@bhupinder1151.github.io``
   - Turn it on in the settings under "History". Your history moves along right away
   - Useful for keeping clipboard data on encrypted drives or custom locations
+
+**Careful with your history**
+  - Only you can read the files. A second copy is used if the first one is ever damaged.
+    The damaged file is kept for 30 days, so it can still hold texts that you deleted
+  - Keeps up to 1000 items, and as many pinned ones as you like
+  - *Import history* in the settings adds the items of another history file
 
 **Card layout**
   - Every entry is a card with a two-line preview, its type and its age
@@ -66,15 +73,34 @@ In-Menu Keyboard Controls
 📦 Install from source
 -----------------------
 
-Clone and install::
+You need ``git``, ``make`` and ``gettext``. Clone it anywhere, but not into the extensions folder::
 
-    $ git clone <this-repo> ~/.local/share/gnome-shell/extensions/clipboard-indicator-plus
-    $ cd ~/.local/share/gnome-shell/extensions/clipboard-indicator-plus
-    $ make compile-settings
+    $ git clone https://github.com/bhupinder1151/pastecards.git
+    $ cd pastecards
+    $ make install
 
-Enable the extension::
+Log out and in again, then turn it on::
 
-    $ gnome-extensions enable clipboard-indicator-plus
+    $ gnome-extensions enable pastecards@bhupinder1151.github.io
+
+Shortcuts are empty at first. Set them in the settings.
+
+Coming from Clipboard Indicator Plus
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Copy your settings and shortcuts before you turn PasteCards on. This needs ``dconf`` (package ``dconf-cli``)::
+
+    $ gnome-extensions disable clipboard-indicator-plus
+    $ make install
+    $ make migrate-settings
+
+Then log out and in again. Your history is imported at the first start: all pinned items, and the
+newest others up to the history size. The old files are only read, never changed. When you are happy
+with the result, delete them yourself, because they still hold what you copied: ``registry.txt`` and the
+files with only digits in their name, in ``~/.cache/clipboard-indicator-plus`` or in your own folder.
+
+Coming from the original Clipboard Indicator, use *Import history* in the settings and choose its
+``registry.txt`` in ``~/.cache/clipboard-indicator@tudmotu.com``.
 
 🧪 Tests
 ---------
@@ -91,5 +117,5 @@ to ``tests/output``. Use ``UBUNTU=25.10 make test`` to test on GNOME 49 (``26.04
 ⚠️ Note
 --------
 
-This is a personal fork with modifications. For the official extension, 
-please visit the `original repository <https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator>`_.
+This is not the official Clipboard Indicator. For that one, please visit the
+`original repository <https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator>`_.
