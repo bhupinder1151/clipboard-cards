@@ -1628,6 +1628,66 @@ class Interrupted(unittest.TestCase):
         self.assertGreater(pins, 20)
 
 
+class Install(unittest.TestCase):
+    """Runs "make install" with a made-up home folder."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.target = f'{self.root}/home/.local/share/gnome-shell/extensions/{UUID}'
+        os.makedirs(os.path.dirname(self.target))
+
+    def copy_source(self, folder):
+        shutil.copytree('/src', folder, ignore=shutil.ignore_patterns('.git', '.scratch', 'output'))
+        return folder
+
+    def files(self, folder):
+        # What make builds may be added, but nothing may disappear
+        return {os.path.relpath(os.path.join(d, f), folder) for d, _, files in os.walk(folder) for f in files}
+
+    def install(self, source):
+        return subprocess.run(['make', '-C', source, 'install'], text=True, capture_output=True, timeout=30,
+                              env={**os.environ, 'HOME': f'{self.root}/home'})
+
+    def test_replaces_the_installed_files(self):
+        os.makedirs(f'{self.target}/lib')
+        open(f'{self.target}/lib/deleted-long-ago.js', 'w').close()
+        done = self.install(self.copy_source(f'{self.root}/src'))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        files = self.files(self.target)
+        self.assertNotIn('lib/deleted-long-ago.js', files)
+        self.assertLessEqual({'extension.js', 'metadata.json', 'LICENSE', 'schemas/gschemas.compiled',
+                              'locale/de/LC_MESSAGES/clipboard-cards.mo'}, files)
+        self.assertFalse([f for f in files if f.startswith(('tests/', 'tools/'))])
+
+    def test_keeps_the_source_when_the_installed_folder_links_to_it(self):
+        source = self.copy_source(f'{self.root}/src')
+        os.symlink(source, self.target)
+        before = self.files(source)
+        done = self.install(source)
+        self.assertFalse(before - self.files(source), 'source files were deleted')
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('nothing to copy', done.stdout)
+
+    def test_keeps_a_source_inside_the_extensions_folder(self):
+        source = self.copy_source(self.target)
+        before = self.files(source)
+        done = self.install(source)
+        self.assertTrue(os.path.isdir(source))
+        self.assertFalse(before - self.files(source), 'source files were deleted')
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_stops_when_the_installed_folder_links_somewhere_else(self):
+        other = f'{self.root}/other'
+        os.makedirs(other)
+        open(f'{other}/precious.js', 'w').close()
+        os.symlink(other, self.target)
+        done = self.install(self.copy_source(f'{self.root}/src'))
+        self.assertEqual(os.listdir(other), ['precious.js'])
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('is a link', done.stderr)
+
+
 class Network(unittest.TestCase):
     """Which of the computer's addresses the phone is sent to."""
     HEADER = 'Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n'

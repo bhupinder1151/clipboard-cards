@@ -1,5 +1,5 @@
 MODULES = *.js lib/*.js locale/*/LC_MESSAGES/*.mo metadata.json stylesheet.css LICENSE schemas/*.xml
-INSTALLPATH=~/.local/share/gnome-shell/extensions/clipboard-cards@bhupinder1151.github.io/
+INSTALLPATH = $(HOME)/.local/share/gnome-shell/extensions/clipboard-cards@bhupinder1151.github.io
 
 all: compile-locales compile-settings
 
@@ -15,11 +15,19 @@ update-po-files:
 	$(foreach file, $(wildcard locale/*/LC_MESSAGES/*.po), \
 		msgmerge --no-fuzzy-matching $(file) clipboard-cards.pot -o $(file);)
 
+# Never deletes a folder that this source is in, or that a link leads to.
 install: all
-	rm -rf $(INSTALLPATH)
-	mkdir -p $(INSTALLPATH)
-	cp -r *.js metadata.json stylesheet.css LICENSE schemas/ $(INSTALLPATH)/
-	cp -r lib/ locale/ $(INSTALLPATH)/
+	@if [ . -ef "$(INSTALLPATH)" ]; then \
+		echo "$(INSTALLPATH) is this folder, so there is nothing to copy."; \
+	elif [ -L "$(INSTALLPATH)" ]; then \
+		echo "$(INSTALLPATH) is a link to another folder. Remove the link first." >&2; \
+		exit 1; \
+	else \
+		rm -rf "$(INSTALLPATH)" && \
+		mkdir -p "$(INSTALLPATH)" && \
+		cp -r *.js metadata.json stylesheet.css LICENSE schemas lib locale "$(INSTALLPATH)/" && \
+		echo "Installed in $(INSTALLPATH)"; \
+	fi
 
 # Copies the settings of Clipboard Indicator (Plus). Run it once, after "make install".
 migrate-settings:
