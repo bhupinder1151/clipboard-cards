@@ -19,7 +19,7 @@ globalThis.T = {};
     const { St, Clutter, GLib, Gio, Shell } = imports.gi;
     Object.assign(T, { St, Clutter, GLib, Gio, Shell });
     Object.defineProperty(T, 'ind', { get: () => T.Main.panel.statusArea.clipboardCards });
-    T.items = () => T.ind.clipItemsRadioGroup;
+    T.items = () => T.ind._history.cards;
     T.item = text => T.items().find(i => i.entry.getStringValue() === text);
     T.dialogs = () => T.Main.layoutManager.modalDialogGroup.get_children().filter(d => d.visible && d.buttonLayout);
     T.press = label => {
@@ -132,7 +132,7 @@ class Shell:
 
     def enable(self):
         self.js(f'T.Main.extensionManager.enableExtension("{UUID}")')
-        wait(lambda: self.js('!!(T.ind && T.ind._selectionOwnerChangedId)'), 'extension to be ready')
+        wait(lambda: self.js('!!(T.ind && T.ind._isReady)'), 'extension to be ready')
 
     def disable(self):
         self.js(f'T.Main.extensionManager.disableExtension("{UUID}")')

@@ -67,8 +67,8 @@ class Base(unittest.TestCase):
         if failed:
             shell.screenshot(f'FAILED-{self.id().split(".", 1)[1]}')
         # Clean up anything a failed test left open.
-        shell.js('for (const d of T.dialogs()) d.close(); T.ind?.textServer?.stop(); T.ind?.menu.close();'
-                 'if (T.ind?.privateModeButton.checked) T.ind.togglePrivateMode(); 0')
+        shell.js('for (const d of T.dialogs()) d.close(); T.ind?._sharing.textServer.stop(); T.ind?.menu.close();'
+                 'if (T.ind?._history?.privateModeButton.checked) T.ind.togglePrivateMode(); 0')
         if not failed:
             errors = shell.errors_since(self.log_start)
             self.assertFalse(errors, 'the extension logged errors:\n' + '\n'.join(errors[:3]))
@@ -95,7 +95,7 @@ class Base(unittest.TestCase):
 
     def open_menu(self):
         shell.js('T.ind.menu.open(); 0')
-        wait(lambda: shell.js('global.stage.key_focus === T.ind.searchEntry.clutter_text'), 'search to have focus')
+        wait(lambda: shell.js('global.stage.key_focus === T.ind._history.searchEntry.clutter_text'), 'search to have focus')
         time.sleep(0.3)  # opening animation
 
     def key(self, name):
@@ -115,7 +115,7 @@ class Base(unittest.TestCase):
         return shell.js('T.items().map(i => i.entry.getStringValue())')
 
     def selected(self):
-        return shell.js('T.ind._getCurrentlySelectedItem()?.entry.getStringValue() ?? null')
+        return shell.js('T.ind.currentCard?.entry.getStringValue() ?? null')
 
     def clipboard(self):
         return shell.js_async('T.clip()')
@@ -124,7 +124,7 @@ class Base(unittest.TestCase):
         return shell.js('T.items().filter(i => i.visible).map(i => i.entry.getStringValue())')
 
     def search(self, text):
-        shell.js(f'T.ind.searchEntry.set_text({json.dumps(text)}); 0')
+        shell.js(f'T.ind._history.searchEntry.set_text({json.dumps(text)}); 0')
         return self.visible()
 
     def click(self, text, button):
@@ -210,10 +210,17 @@ class Basics(Base):
         self.assertEqual(shell.js(count), 0)
         shell.enable()
 
+    def test_top_bar_after_unlocking_in_private_mode(self):
+        shell.setting('display-mode', '1')
+        self.copy('visible')
+        shell.js('T.ind.togglePrivateMode(); 0')
+        shell.reload()
+        self.assertEqual(shell.js('T.ind._panelContent.label.text'), '...')
+
     def test_empty_menu(self):
         shell.js('T.ind.menu.open(); 0')
         time.sleep(0.5)
-        self.assertEqual(shell.js('T.ind._emptyStateLabel.text'), 'Clipboard is empty')
+        self.assertEqual(shell.js('T.ind._history.emptyStateLabel.text'), 'Clipboard is empty')
         shell.screenshot('menu-empty')
 
 
@@ -268,27 +275,53 @@ class History(Base):
 
     def test_next_and_previous_shortcuts(self):
         self.copy('a', 'b', 'c')
-        shell.js('T.ind._nextEntry(); 0')
+        shell.js('T.ind.cycle(1); 0')
         wait(lambda: self.clipboard() == 'b', 'next entry')
-        shell.js('T.ind._previousEntry(); 0')
+        shell.js('T.ind.cycle(-1); 0')
         wait(lambda: self.clipboard() == 'c', 'previous entry')
+
+    def test_pressing_shortcuts(self):
+        def press(letter):
+            shell.js('(() => { const k = T.Clutter, t = () => T.GLib.get_monotonic_time();'
+                     f'const keys = [k.KEY_Control_L, k.KEY_Alt_L, k.KEY_{letter}];'
+                     'for (const key of keys) T.kbd.notify_keyval(t(), key, 1);'
+                     'for (const key of keys.reverse()) T.kbd.notify_keyval(t(), key, 0); })(); 0')
+            time.sleep(0.3)
+        self.copy('a', 'b')
+        shell.setting('clipboard-cards-prev-entry', "['<Control><Alt>j']")
+        press('j')
+        self.assertEqual(self.selected(), 'a')
+        shell.setting('clipboard-cards-prev-entry', "['<Control><Alt>k']")
+        press('j')
+        self.assertEqual(self.selected(), 'a', 'the old keys still work')
+        press('k')
+        self.assertEqual(self.selected(), 'b')
+        shell.setting('enable-keybindings', 'false')
+        press('k')
+        self.assertEqual(self.selected(), 'b', 'shortcuts are off')
+        shell.setting('enable-keybindings', 'true')
+        press('k')
+        self.assertEqual(self.selected(), 'a')
+        shell.setting('clipboard-cards-private-mode', "['<Control><Alt>u']")
+        press('u')
+        self.assertTrue(shell.js('T.ind._session.isPrivate'))
 
     def test_shortcuts_work_after_the_current_item_was_deleted(self):
         self.copy('a', 'b', 'c')
         self.click('c', 'deleteBtn')
-        shell.js('T.ind._nextEntry(); 0')
+        shell.js('T.ind.cycle(1); 0')
         self.assertEqual(self.selected(), 'b')
         self.click('b', 'deleteBtn')
-        shell.js('T.ind._previousEntry(); 0')
+        shell.js('T.ind.cycle(-1); 0')
         self.assertEqual(self.selected(), 'a')
         self.click('a', 'deleteBtn')
-        shell.js('T.ind._nextEntry(); 0')  # nothing to select
+        shell.js('T.ind.cycle(1); 0')  # nothing to select
         self.assertIsNone(self.selected())
 
     def test_item_deleted_right_after_a_shortcut_does_not_come_back(self):
         shell.setting('move-item-first', 'true')
         self.copy('a', 'b')
-        shell.js('T.ind._nextEntry(); 0')
+        shell.js('T.ind.cycle(1); 0')
         self.click('a', 'deleteBtn')
         time.sleep(1.2)
         self.assertNotEqual(self.clipboard(), 'a')
@@ -299,7 +332,7 @@ class History(Base):
         for private in (False, True):
             with self.subTest(private=private):
                 self.copy('a', 'b')
-                shell.js('T.ind._nextEntry(); 0')
+                shell.js('T.ind.cycle(1); 0')
                 if private:
                     shell.js('T.ind.togglePrivateMode(); 0')
                 self.copy_raw(b'newer')
@@ -309,8 +342,8 @@ class History(Base):
     def test_shortcut_notification_is_short(self):
         shell.setting('notify-on-cycle', 'true')
         self.copy('long text ' * 5000, 'b')
-        shell.js('T.ind._nextEntry(); 0')
-        body = wait(lambda: shell.js('T.ind._notifSource?.notifications[0]?.body'), 'notification')
+        shell.js('T.ind.cycle(1); 0')
+        body = wait(lambda: shell.js('T.ind._notifier._source?.notifications[0]?.body'), 'notification')
         self.assertTrue(body.startswith('2 / 2: long text'), body[:50])
         self.assertLess(len(body), 300)
 
@@ -319,7 +352,7 @@ class History(Base):
         shell.js('T.ind.togglePrivateMode(); 0')
         self.copy_raw(b'private')
         time.sleep(0.3)
-        shell.js('T.ind._clearHistory(true); 0')
+        shell.js('T.ind.clearHistory(true); 0')
         time.sleep(0.3)
         self.assertEqual(self.clipboard(), 'private')
         self.assertEqual(self.history(), [])
@@ -336,7 +369,7 @@ class History(Base):
     def test_clear_history_keeps_pinned_items(self):
         self.copy('pinned', 'normal')
         self.pin('pinned')
-        shell.js('T.ind._removeAll(); 0')
+        shell.js('T.ind.askToClearHistory(); 0')
         self.press('Clear')
         wait(lambda: self.history() == ['pinned'], 'history to be cleared')
 
@@ -377,25 +410,25 @@ class Cards(Base):
         expected = {'pinned': ['plain'], 'link': ['https://example.com/a', 'https://example.com/b'],
                     'code': ['git status --short'], 'image': [], 'all': self.history()}
         for name, items in expected.items():
-            self.point_at(f'T.ind.filterChips["{name}"]', click=True)
+            self.point_at(f'T.ind._history.filterChips["{name}"]', click=True)
             self.assertEqual(self.visible(), items, name)
-        self.point_at('T.ind.filterChips.link', click=True)
+        self.point_at('T.ind._history.filterChips.link', click=True)
         self.assertEqual(self.search('/b'), ['https://example.com/b'])
 
     def test_no_matches_message(self):
         self.copy('something')
         self.open_menu()
         self.search('zzz')
-        self.assertTrue(shell.js('T.ind._emptyState.visible'))
-        self.assertEqual(shell.js('T.ind._emptyStateLabel.text'), 'Nothing found')
+        self.assertTrue(shell.js('T.ind._history.emptyState.visible'))
+        self.assertEqual(shell.js('T.ind._history.emptyStateLabel.text'), 'Nothing found')
 
     def test_mouse_wheel_scrolls(self):
         self.copy(*[f'item {i}' for i in range(12)])
         self.open_menu()
-        self.point_at('T.ind.historyScrollView')
+        self.point_at('T.ind._history.scrollView')
         shell.js('T.scrollDown(); 0')
         time.sleep(0.4)
-        self.assertGreater(shell.js('T.ind.historyScrollView.vadjustment.value'), 0)
+        self.assertGreater(shell.js('T.ind._history.scrollView.vadjustment.value'), 0)
 
     def test_preview_height_follows_the_text(self):
         long_text = 'many words that need several lines to fit ' * 20
@@ -461,16 +494,16 @@ class Cards(Base):
     def test_private_mode_banner(self):
         self.copy('a')
         self.open_menu()
-        self.point_at('T.ind.privateModeButton', click=True)
-        self.assertTrue(shell.js('T.ind._privateBanner.visible'))
-        self.assertFalse(shell.js('T.ind._listSection.actor.visible || T.ind.searchEntry.visible'))
+        self.point_at('T.ind._history.privateModeButton', click=True)
+        self.assertTrue(shell.js('T.ind._history.privateBanner.visible'))
+        self.assertFalse(shell.js('T.ind._history.cardList.visible || T.ind._history.searchEntry.visible'))
         shell.screenshot('private-mode')
-        self.point_at('T.ind.privateModeButton', click=True)
-        self.assertTrue(shell.js('T.ind._listSection.actor.visible && !T.ind._privateBanner.visible'))
+        self.point_at('T.ind._history.privateModeButton', click=True)
+        self.assertTrue(shell.js('T.ind._history.cardList.visible && !T.ind._history.privateBanner.visible'))
 
     def test_age_survives_reload(self):
         self.copy('a')
-        shell.js('T.item("a").entry.timestamp -= 5 * 60000; T.ind._saveHistory(); 0')
+        shell.js('T.item("a").entry.timestamp -= 5 * 60000; T.ind._storage.save(); 0')
         shell.reload()
         self.assertEqual(shell.js('T.item("a")._details.text'), 'Text · 5 min')
 
@@ -590,7 +623,7 @@ class Privacy(Base):
         time.sleep(0.3)
         shell.setting('preview-lines', '3')  # any setting
         time.sleep(0.3)
-        self.assertEqual(shell.js('T.ind._buttonText.text'), 'public')
+        self.assertEqual(shell.js('T.ind._panelContent.label.text'), 'public')
 
     def test_unlocking_the_screen_leaves_the_clipboard_alone(self):
         # The extension is off while the screen is locked
@@ -694,8 +727,8 @@ class Options(Base):
     def test_cancel_button_on_copy_notification(self):
         shell.setting('notify-on-copy', 'true')
         self.copy('first', 'second')
-        wait(lambda: shell.js('!!T.ind._notifSource?.notifications[0]?.actions.length'), 'notification')
-        shell.js('T.ind._notifSource.notifications[0].actions[0].activate(); 0')
+        wait(lambda: shell.js('!!T.ind._notifier._source?.notifications[0]?.actions.length'), 'notification')
+        shell.js('T.ind._notifier._source.notifications[0].actions[0].activate(); 0')
         time.sleep(0.4)
         self.assertEqual(self.history(), ['first'])
         self.assertEqual(self.clipboard(), 'first')
@@ -705,14 +738,14 @@ class Options(Base):
         self.pin('old')
         shell.setting('notify-on-copy', 'true')
         self.copy('new')
-        notification = 'T.ind._notifSource?.notifications[0]'
+        notification = 'T.ind._notifier._source?.notifications[0]'
         wait(lambda: shell.js(f'{notification}?.actions.length'), 'cancel button')
         self.click('new', 'deleteBtn')
         shell.js(f'{notification}.actions[0].activate(); 0')
         self.assertEqual(self.history(), ['old'])
 
     def test_what_the_top_bar_shows(self):
-        state = '[T.ind.visible, T.ind.icon.visible, T.ind._buttonText.visible, T.ind._buttonImgPreview.visible]'
+        state = '[T.ind.visible, T.ind._panelContent.icon.visible, T.ind._panelContent.label.visible, T.ind._panelContent.image.visible]'
         for mode, expected in enumerate(([True, True, False, False], [True, False, True, True],
                                          [True, True, True, True], None)):
             with self.subTest(mode=mode):
@@ -935,7 +968,8 @@ class StorageHelpers(Base):
 
     def files(self, folder=STATE):
         try:
-            return sorted(os.listdir(f'{folder}/history-files'))
+            # Without the temporary files that GLib writes first and then renames
+            return sorted(f for f in os.listdir(f'{folder}/history-files') if not f.startswith('.goutputstream-'))
         except FileNotFoundError:
             return []
 
@@ -944,7 +978,7 @@ class StorageHelpers(Base):
             return [e.get('text') for e in json.load(f)['entries']]
 
     def notification(self):
-        return shell.js('T.ind._notifSource?.notifications[0]?.body ?? ""')
+        return shell.js('T.ind._notifier._source?.notifications[0]?.body ?? ""')
 
 
 class Storage(StorageHelpers):
@@ -991,10 +1025,10 @@ class Storage(StorageHelpers):
         self.make_folder(self.folder)
         # Large enough that moving takes a while
         shell.js('(() => { const Entry = T.item("pinned").entry.constructor;'
-                 'for (let i = 0; i < 3; i++) T.ind._addEntry(new Entry("image/png", new Uint8Array(2e7).fill(65 + i), true)); })(); 0')
+                 'for (let i = 0; i < 3; i++) T.ind._history.addCard(new Entry("image/png", new Uint8Array(2e7).fill(65 + i), true)); })(); 0')
         history = self.history()
         # Lock and unlock as soon as the first file is there, but not the list
-        shell.js(f'''(() => {{ const s = T.ind.extension.settings, m = T.Main.extensionManager;
+        shell.js(f'''(() => {{ const s = T.ind._settings, m = T.Main.extensionManager;
             const exists = name => T.GLib.file_test('{self.folder}/' + name, T.GLib.FileTest.EXISTS);
             T.midway = null;
             s.set_string('custom-storage-path', '{self.folder}'); s.set_boolean('use-custom-storage', true);
@@ -1002,7 +1036,7 @@ class Storage(StorageHelpers):
                 if (!exists('history-files') && !exists('history.json')) return true;
                 T.midway = !exists('history.json');
                 m.disableExtension('{UUID}'); m.enableExtension('{UUID}'); return false; }}); }})(); 0''')
-        wait(lambda: shell.js('T.midway !== null && !!T.ind?._selectionOwnerChangedId'), 'extension to be ready', 20)
+        wait(lambda: shell.js('T.midway !== null && !!T.ind?._isReady'), 'extension to be ready', 20)
         self.assertTrue(shell.js('T.midway'), 'the lock came too late to test this')
         self.assertEqual(self.history(), history)
         self.copy('new')
@@ -1170,7 +1204,7 @@ class Storage(StorageHelpers):
         shell.setting('history-size', '2')
         self.copy('a', 'b')
         time.sleep(0.3)
-        shell.js('(() => { const s = T.ind.store, write = s.write; T.writes = [];'
+        shell.js('(() => { const s = T.ind._storage.store, write = s.write; T.writes = [];'
                  's.write = function(...args) { const p = write.apply(s, args); T.writes.push(p); return p; }; })(); 0')
         self.copy('c')
         wait(lambda: self.saved_text() == ['b', 'c'], 'history to be saved')
@@ -1306,7 +1340,7 @@ class Migration(StorageHelpers):
         self.click('text 19', 'deleteBtn')
         shell.reload()
         self.assertEqual(self.history(), [text for text in history if text != 'text 19'])
-        shell.js('T.ind._clearHistory(); 0')
+        shell.js('T.ind.clearHistory(); 0')
         self.pin('pinned long ago')
         self.click('pinned long ago', 'deleteBtn')
         time.sleep(0.3)
@@ -1364,7 +1398,7 @@ class Migration(StorageHelpers):
             f.write('[{"mimetype"')
         shell.reload()
         self.assertIn('cannot be imported', self.notification())
-        shell.js('T.ind._notifSource.destroy(); 0')
+        shell.js('T.ind._notifier._source.destroy(); 0')
         shell.reload()
         self.assertEqual(self.notification(), '')
         self.assertTrue(os.path.exists(f'{OLD_CACHE}/registry.txt'))
@@ -1427,7 +1461,7 @@ class Migration(StorageHelpers):
             shell.setting('import-request', f"'{bad}'")
             wait(lambda: 'cannot be imported' in self.notification(), 'message')
             self.assertEqual(len(self.history()), 4)
-            shell.js('T.ind._notifSource?.destroy(); 0')
+            shell.js('T.ind._notifier._source?.destroy(); 0')
 
 
 class MigrateSettings(Base):
@@ -1458,7 +1492,7 @@ class MigrateSettings(Base):
             wait(lambda: shell.js('!T.ind'), 'extension to be disabled')
             result = self.run_tool()
             self.assertEqual(result.returncode, 0, result.stderr)
-            wait(lambda: shell.js('!!T.ind?._selectionOwnerChangedId'), 'extension to be enabled')
+            wait(lambda: shell.js('!!T.ind?._isReady'), 'extension to be enabled')
             enabled = subprocess.run(['gsettings', 'get', 'org.gnome.shell', 'enabled-extensions'],
                                      capture_output=True, text=True).stdout.strip()
             self.assertEqual(enabled, f"['other@example.com', '{UUID}']")
@@ -1825,7 +1859,7 @@ class Sharing(Base):
         self.assertIn(html.escape(text), page)
 
     def test_phone_can_send_text(self):
-        shell.js('T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.receive(); 0')
         url = self.scan()
         text = 'from phone: ਸਤ 50% + more & more = ok'
         with open(f'{OUTPUT}/page-receive.html', 'w') as f:
@@ -1840,7 +1874,7 @@ class Sharing(Base):
         self.assertEqual(self.clipboard(), 'shared')
         self.press('Close')
         wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
-        shell.js('T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.receive(); 0')
         self.assertEqual(http(self.scan(), {'other': 'x'})[0], 400)
 
     def dialog_text(self):
@@ -1848,7 +1882,7 @@ class Sharing(Base):
                         'return T.dialogs().slice(0, 1).flatMap(all).map(a => a.text ?? a.label ?? "").filter(t => t).join("\\n"); })()')
 
     def test_dialog_shows_what_the_phone_sent_even_in_private_mode(self):
-        shell.js('T.ind.togglePrivateMode(); T.ind._openClipboardSync(); 0')
+        shell.js('T.ind.togglePrivateMode(); T.ind._sharing.receive(); 0')
         url = self.scan()
         self.assertEqual(http(url, {'text': 'rm -rf <b>x</b>\nsecond line'})[0], 204)
         wait(lambda: 'rm -rf <b>x</b>\nsecond line' in self.dialog_text(), 'received text in the dialog')
@@ -1858,7 +1892,7 @@ class Sharing(Base):
         self.assertEqual(self.history(), [])
 
     def test_one_text_at_a_time(self):
-        shell.js('T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.receive(); 0')
         url = self.scan()
         self.assertEqual(http(url, {'text': 'first'})[0], 204)
         self.assertEqual(http(url, {'text': 'planted'})[0], 409)
@@ -1872,7 +1906,7 @@ class Sharing(Base):
         wait(lambda: not server_up(url), 'server to stop', 3)
 
     def test_long_received_text_fits_on_the_screen(self):
-        shell.js('T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.receive(); 0')
         url = self.scan()
         self.assertEqual(http(url, {'text': 'word ' * 20000 + 'a\n' * 5000})[0], 204)
         wait(lambda: 'word' in self.dialog_text(), 'received text in the dialog')
@@ -1886,7 +1920,7 @@ class Sharing(Base):
                            ('www.example.com/x', 'https://www.example.com/x')):
             with self.subTest(text):
                 self.assertEqual(self.share(text), link)
-                self.assertFalse(shell.js('T.ind.textServer.isRunning()'))
+                self.assertFalse(shell.js('T.ind._sharing.textServer.isRunning()'))
                 self.press('Close')
                 wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
 
@@ -1904,7 +1938,7 @@ class Sharing(Base):
         self.share('https://example.com/login')
         shell.screenshot('link')
         self.press('Show as text page')
-        wait(lambda: shell.js('T.ind.textServer.isRunning()'), 'server to start')
+        wait(lambda: shell.js('T.ind._sharing.textServer.isRunning()'), 'server to start')
         url = self.scan()
         self.assertIn('https://example.com/login</textarea>', http(url)[1])
         self.press('Close')
@@ -1914,10 +1948,10 @@ class Sharing(Base):
         self.share('https://example.com/login')
         shell.js('T.press("Show as text page"); T.dialogs()[0].close(); 0')
         time.sleep(0.6)
-        self.assertFalse(shell.js('T.ind.textServer.isRunning()'))
+        self.assertFalse(shell.js('T.ind._sharing.textServer.isRunning()'))
 
     def test_short_text_without_a_network_is_in_the_code_itself(self):
-        shell.js('T.ind.textServer.start = async () => null; 0')
+        shell.js('T.ind._sharing.textServer.start = async () => null; 0')
         text = 'wifi: ' + 'ਸ' * 80
         self.assertEqual(self.share(text), text)
         self.press('Close')
@@ -1927,25 +1961,25 @@ class Sharing(Base):
         wait(lambda: 'Cannot connect' in self.dialog_text(), 'explanation')
 
     def test_no_network_is_explained_in_private_mode_too(self):
-        shell.js('T.ind.textServer.start = async () => null; T.ind.togglePrivateMode(); T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.textServer.start = async () => null; T.ind.togglePrivateMode(); T.ind._sharing.receive(); 0')
         wait(lambda: 'Cannot connect' in self.dialog_text(), 'explanation')
         self.press('Close')
         wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close')
 
     def test_no_network_is_explained_when_asking_for_the_text_page(self):
-        shell.js('T.ind.textServer.start = async () => null; 0')
+        shell.js('T.ind._sharing.textServer.start = async () => null; 0')
         self.share('https://example.com')
         self.press('Show as text page')
         wait(lambda: 'Cannot connect' in self.dialog_text(), 'explanation')
 
     def test_short_text_with_many_lines_fits_on_the_screen(self):
-        shell.js('T.ind.textServer.start = async () => null; 0')
+        shell.js('T.ind._sharing.textServer.start = async () => null; 0')
         text = 'a\n' * 140 + 'end'
         self.assertEqual(self.share(text), text)
         self.assertLess(shell.js('T.dialogs()[0].dialogLayout._dialog.get_transformed_size()[1]'), 700)
 
     def test_keyboard_works_after_text_was_received(self):
-        shell.js('T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.receive(); 0')
         url = self.scan()
         self.assertEqual(http(url, {'text': 'one'})[0], 204)
         wait(lambda: 'one' in self.dialog_text(), 'received text')
@@ -1953,7 +1987,7 @@ class Sharing(Base):
         wait(lambda: not shell.js('T.dialogs().length'), 'Enter to choose Done', 3)
 
     def test_escape_works_after_asking_for_another_text(self):
-        shell.js('T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.receive(); 0')
         url = self.scan()
         self.assertEqual(http(url, {'text': 'one'})[0], 204)
         self.press('Receive another')
@@ -1962,17 +1996,17 @@ class Sharing(Base):
         wait(lambda: not shell.js('T.dialogs().length'), 'dialog to close', 3)
 
     def test_two_quick_clicks_show_a_working_code(self):
-        shell.js('T.ind._openClipboardSync(); T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.receive(); T.ind._sharing.receive(); 0')
         self.assertEqual(http(self.scan())[0], 200)
 
     def test_nothing_is_left_when_the_dialog_cannot_open(self):
         shell.js_async('''import("resource:///org/gnome/shell/ui/modalDialog.js").then(m => {
             const original = m.ModalDialog.prototype.pushModal;
             m.ModalDialog.prototype.pushModal = () => false;
-            return T.ind._openClipboardSync().then(() => { m.ModalDialog.prototype.pushModal = original; return 0; });
+            return T.ind._sharing.receive().then(() => { m.ModalDialog.prototype.pushModal = original; return 0; });
         })''')
-        self.assertFalse(shell.js('T.ind.textServer.isRunning()'))
-        shell.js('T.ind._openClipboardSync(); 0')
+        self.assertFalse(shell.js('T.ind._sharing.textServer.isRunning()'))
+        shell.js('T.ind._sharing.receive(); 0')
         self.assertEqual(http(self.scan())[0], 200)
 
     def test_first_line_break_is_shared(self):
@@ -1999,7 +2033,7 @@ class Sharing(Base):
                 return None
 
     def test_large_uploads_are_refused(self):
-        shell.js('T.ind._openClipboardSync(); 0')
+        shell.js('T.ind._sharing.receive(); 0')
         url = self.scan()
         self.copy('before')
         megabyte = b'text=' + b'x' * (1024 * 1024 - 5)
@@ -2057,7 +2091,7 @@ class Sharing(Base):
 
     def test_disabling_the_extension_stops_the_server(self):
         url = self.share('x')
-        shell.js('T.server = T.ind.textServer; 0')
+        shell.js('T.server = T.ind._sharing.textServer; 0')
         shell.disable()
         try:
             wait(lambda: not server_up(url), 'server to stop', 3)
