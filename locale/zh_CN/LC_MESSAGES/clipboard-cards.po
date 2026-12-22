@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:58+0530\n"
+"POT-Creation-Date: 2026-12-22 18:42+0530\n"
 "PO-Revision-Date: 2024-01-27 14:47+0800\n"
 "Last-Translator: hiiiha\n"
 "Language-Team: \n"
@@ -21,249 +21,6 @@ msgstr ""
 "X-Poedit-Basepath: .\n"
 "X-Poedit-SearchPath-0: prefs.js\n"
 "X-Poedit-SearchPath-1: extension.js\n"
-
-#: clipCard.js:25
-msgid "Text"
-msgstr "文本"
-
-#: clipCard.js:26
-msgid "Link"
-msgstr "链接"
-
-#: clipCard.js:27
-msgid "Image"
-msgstr "图片"
-
-#: clipCard.js:28 extension.js:340
-msgid "Code"
-msgstr "代码"
-
-#: clipCard.js:29
-msgid "Color"
-msgstr "颜色"
-
-#: clipCard.js:34
-msgid "just now"
-msgstr "刚刚"
-
-#: clipCard.js:35
-#, javascript-format
-msgid "%d min"
-msgstr "%d 分钟"
-
-#: clipCard.js:36
-#, javascript-format
-msgid "%d h"
-msgstr "%d 小时"
-
-#: clipCard.js:37
-#, javascript-format
-msgid "%d d"
-msgstr "%d 天"
-
-#: clipCard.js:150 clipCard.js:288
-msgid "Pin"
-msgstr "固定"
-
-#: clipCard.js:151
-msgid "Paste"
-msgstr "粘贴"
-
-#: clipCard.js:154
-msgid "Share"
-msgstr "分享"
-
-#: clipCard.js:157
-msgid "Delete"
-msgstr "删除"
-
-#: clipCard.js:288
-msgid "Unpin"
-msgstr "取消固定"
-
-#: confirmDialog.js:131 confirmDialog.js:224
-msgid "Scan QR or type URL on same WiFi network"
-msgstr "在同一 WiFi 网络扫描二维码或输入链接"
-
-#: confirmDialog.js:188
-msgid "Close"
-msgstr "关闭"
-
-#: confirmDialog.js:199 qrcode.js:494
-msgid "QR code"
-msgstr "二维码"
-
-#: confirmDialog.js:207
-msgid "Show as text page"
-msgstr "以文本页面显示"
-
-#: confirmDialog.js:227 extension.js:598
-msgid "Cannot connect to a phone. Are you connected to a network?"
-msgstr "无法连接到手机。您是否已连接到网络？"
-
-#: confirmDialog.js:235
-msgid "Text received from phone"
-msgstr ""
-
-#: confirmDialog.js:239 extension.js:881
-msgid "Copied to clipboard"
-msgstr "已复制到剪贴板"
-
-#: confirmDialog.js:243
-msgid "Receive another"
-msgstr "再接收一条"
-
-#: confirmDialog.js:249
-msgid "Done"
-msgstr "完成"
-
-#: extension.js:144
-msgid "Text will be here"
-msgstr "文本将在此处显示"
-
-#: extension.js:294
-msgid "Type here to search..."
-msgstr "在此输入以搜索…"
-
-#: extension.js:312
-msgid "Not recording"
-msgstr "未在记录"
-
-#: extension.js:315
-msgid "What you copy is not being saved"
-msgstr "您复制的内容不会被保存"
-
-#: extension.js:324 prefs.js:330
-msgid "Private mode"
-msgstr "隐私模式"
-
-#: extension.js:336
-msgid "All"
-msgstr "全部"
-
-#: extension.js:337
-msgid "Pinned"
-msgstr "已固定"
-
-#: extension.js:338
-msgid "Links"
-msgstr "链接"
-
-#: extension.js:339
-msgid "Images"
-msgstr "图片"
-
-#: extension.js:393
-msgid "Receive Text"
-msgstr "接收文本"
-
-#: extension.js:396 prefs.js:329
-msgid "Clear history"
-msgstr "清空历史"
-
-#: extension.js:407
-msgid "Restart timer"
-msgstr "重新计时"
-
-#: extension.js:412
-msgid "Settings"
-msgstr "设置"
-
-#: extension.js:444
-msgid "Nothing found"
-msgstr "未找到任何内容"
-
-#: extension.js:444
-msgid "Clipboard is empty"
-msgstr "剪贴板为空"
-
-#: extension.js:557
-msgid "Scan to open the link on your phone"
-msgstr "扫描以在手机上打开链接"
-
-#: extension.js:594
-msgid "No network. The QR code holds the text itself."
-msgstr "没有网络。二维码中包含文本本身。"
-
-#: extension.js:619
-msgid "Clear all?"
-msgstr "清除所有记录吗？"
-
-#: extension.js:620
-msgid "Are you sure you want to delete all clipboard items?"
-msgstr "确定要删除所有剪贴板条目吗？"
-
-#: extension.js:621
-msgid "This operation cannot be undone."
-msgstr "此操作不可撤销。"
-
-#: extension.js:623
-msgid "Clear"
-msgstr "清除"
-
-#: extension.js:623 extension.js:882
-msgid "Cancel"
-msgstr "取消"
-
-#: extension.js:640
-msgid "Clipboard history cleared"
-msgstr "剪贴板已清空"
-
-#: extension.js:643
-#, fuzzy
-msgid "Clipboard history cleared automatically"
-msgstr "剪贴板已清空"
-
-#: extension.js:715
-msgid "The storage folder cannot be used"
-msgstr "无法使用该存储文件夹"
-
-#: extension.js:756
-msgid "The history file cannot be opened. New items will not be saved."
-msgstr "无法打开历史记录文件。新项目将不会被保存。"
-
-#: extension.js:757
-msgid "The history was saved by a newer version. New items will not be saved."
-msgstr "历史记录由较新版本保存。新项目将不会保存。"
-
-#: extension.js:758
-msgid "The storage folder is missing. New items will not be saved."
-msgstr "存储文件夹不存在。新项目将不会保存。"
-
-#: extension.js:762
-msgid "The history file was damaged. A copy of it is in the storage folder."
-msgstr "历史记录文件已损坏。其副本保存在存储文件夹中。"
-
-#: extension.js:765
-#, javascript-format
-msgid ""
-"Pinned items whose files are missing: %d. They come back if the files do "
-"within 30 days."
-msgstr "缺少文件的固定项目：%d。如果文件在 30 天内恢复，这些项目也会恢复。"
-
-#: extension.js:775
-msgid "The old history cannot be imported. Its files were not changed."
-msgstr "无法导入旧的历史记录。其文件未被更改。"
-
-#: extension.js:779
-#, javascript-format
-msgid "Items imported: %d"
-msgstr "已导入项目：%d"
-
-#: extension.js:780
-#, javascript-format
-msgid "Already in the history: %d"
-msgstr "已在历史记录中：%d"
-
-#: extension.js:781
-#, javascript-format
-msgid "Over the history size: %d"
-msgstr "超出历史记录大小：%d"
-
-#: extension.js:782
-#, javascript-format
-msgid "Missing or damaged: %d"
-msgstr "缺失或损坏：%d"
 
 #: prefs.js:83
 msgid "What to show in top bar"
@@ -532,6 +289,14 @@ msgstr "上一条"
 msgid "Next entry"
 msgstr "下一条"
 
+#: prefs.js:329 ui/historyMenu.js:340
+msgid "Clear history"
+msgstr "清空历史"
+
+#: prefs.js:330 ui/historyMenu.js:248
+msgid "Private mode"
+msgstr "隐私模式"
+
 #: prefs.js:334
 msgid "Shortcuts"
 msgstr "快捷键"
@@ -550,59 +315,293 @@ msgstr "关闭"
 msgid "Enter shortcut"
 msgstr "输入键盘快捷键"
 
-#: qrcode.js:186
+#: ui/clipCard.js:25
+msgid "Text"
+msgstr "文本"
+
+#: ui/clipCard.js:26
+msgid "Link"
+msgstr "链接"
+
+#: ui/clipCard.js:27
+msgid "Image"
+msgstr "图片"
+
+#: ui/clipCard.js:28 ui/historyMenu.js:265
+msgid "Code"
+msgstr "代码"
+
+#: ui/clipCard.js:29
+msgid "Color"
+msgstr "颜色"
+
+#: ui/clipCard.js:34
+msgid "just now"
+msgstr "刚刚"
+
+#: ui/clipCard.js:35
+#, javascript-format
+msgid "%d min"
+msgstr "%d 分钟"
+
+#: ui/clipCard.js:36
+#, javascript-format
+msgid "%d h"
+msgstr "%d 小时"
+
+#: ui/clipCard.js:37
+#, javascript-format
+msgid "%d d"
+msgstr "%d 天"
+
+#: ui/clipCard.js:150 ui/clipCard.js:288
+msgid "Pin"
+msgstr "固定"
+
+#: ui/clipCard.js:151
+msgid "Paste"
+msgstr "粘贴"
+
+#: ui/clipCard.js:154
+msgid "Share"
+msgstr "分享"
+
+#: ui/clipCard.js:157
+msgid "Delete"
+msgstr "删除"
+
+#: ui/clipCard.js:288
+msgid "Unpin"
+msgstr "取消固定"
+
+#: ui/confirmDialog.js:131 ui/confirmDialog.js:224
+msgid "Scan QR or type URL on same WiFi network"
+msgstr "在同一 WiFi 网络扫描二维码或输入链接"
+
+#: ui/confirmDialog.js:188
+msgid "Close"
+msgstr "关闭"
+
+#: ui/confirmDialog.js:199 ui/qrCode.js:50
+msgid "QR code"
+msgstr "二维码"
+
+#: ui/confirmDialog.js:207
+msgid "Show as text page"
+msgstr "以文本页面显示"
+
+#: ui/confirmDialog.js:227 ui/sharing.js:67
+msgid "Cannot connect to a phone. Are you connected to a network?"
+msgstr "无法连接到手机。您是否已连接到网络？"
+
+#: ui/confirmDialog.js:235
+msgid "Text received from phone"
+msgstr ""
+
+#: ui/confirmDialog.js:239 ui/indicator.js:325
+msgid "Copied to clipboard"
+msgstr "已复制到剪贴板"
+
+#: ui/confirmDialog.js:243
+msgid "Receive another"
+msgstr "再接收一条"
+
+#: ui/confirmDialog.js:249
+msgid "Done"
+msgstr "完成"
+
+#: ui/historyMenu.js:162
+msgid "Nothing found"
+msgstr "未找到任何内容"
+
+#: ui/historyMenu.js:162
+msgid "Clipboard is empty"
+msgstr "剪贴板为空"
+
+#: ui/historyMenu.js:221
+msgid "Type here to search..."
+msgstr "在此输入以搜索…"
+
+#: ui/historyMenu.js:236
+msgid "Not recording"
+msgstr "未在记录"
+
+#: ui/historyMenu.js:239
+msgid "What you copy is not being saved"
+msgstr "您复制的内容不会被保存"
+
+#: ui/historyMenu.js:261
+msgid "All"
+msgstr "全部"
+
+#: ui/historyMenu.js:262
+msgid "Pinned"
+msgstr "已固定"
+
+#: ui/historyMenu.js:263
+msgid "Links"
+msgstr "链接"
+
+#: ui/historyMenu.js:264
+msgid "Images"
+msgstr "图片"
+
+#: ui/historyMenu.js:338
+msgid "Receive Text"
+msgstr "接收文本"
+
+#: ui/historyMenu.js:350
+msgid "Restart timer"
+msgstr "重新计时"
+
+#: ui/historyMenu.js:354
+msgid "Settings"
+msgstr "设置"
+
+#: ui/indicator.js:82
+msgid "The storage folder cannot be used"
+msgstr "无法使用该存储文件夹"
+
+#: ui/indicator.js:326 ui/indicator.js:385
+msgid "Cancel"
+msgstr "取消"
+
+#: ui/indicator.js:384
+msgid "Clear all?"
+msgstr "清除所有记录吗？"
+
+#: ui/indicator.js:384
+msgid "Are you sure you want to delete all clipboard items?"
+msgstr "确定要删除所有剪贴板条目吗？"
+
+#: ui/indicator.js:385
+msgid "This operation cannot be undone."
+msgstr "此操作不可撤销。"
+
+#: ui/indicator.js:385
+msgid "Clear"
+msgstr "清除"
+
+#: ui/indicator.js:396
+#, fuzzy
+msgid "Clipboard history cleared automatically"
+msgstr "剪贴板已清空"
+
+#: ui/indicator.js:396
+msgid "Clipboard history cleared"
+msgstr "剪贴板已清空"
+
+#: ui/sharing.js:41
+msgid "Scan to open the link on your phone"
+msgstr "扫描以在手机上打开链接"
+
+#: ui/sharing.js:63
+msgid "No network. The QR code holds the text itself."
+msgstr "没有网络。二维码中包含文本本身。"
+
+#: ui/storageNotices.js:16
+msgid "The history file cannot be opened. New items will not be saved."
+msgstr "无法打开历史记录文件。新项目将不会被保存。"
+
+#: ui/storageNotices.js:18
+msgid "The history was saved by a newer version. New items will not be saved."
+msgstr "历史记录由较新版本保存。新项目将不会保存。"
+
+#: ui/storageNotices.js:20
+msgid "The storage folder is missing. New items will not be saved."
+msgstr "存储文件夹不存在。新项目将不会保存。"
+
+#: ui/storageNotices.js:22
+msgid "The history file was damaged. A copy of it is in the storage folder."
+msgstr "历史记录文件已损坏。其副本保存在存储文件夹中。"
+
+#: ui/storageNotices.js:24
+#, javascript-format
+msgid ""
+"Pinned items whose files are missing: %d. They come back if the files do "
+"within 30 days."
+msgstr "缺少文件的固定项目：%d。如果文件在 30 天内恢复，这些项目也会恢复。"
+
+#: ui/storageNotices.js:32
+msgid "The old history cannot be imported. Its files were not changed."
+msgstr "无法导入旧的历史记录。其文件未被更改。"
+
+#: ui/storageNotices.js:34
+#, javascript-format
+msgid "Items imported: %d"
+msgstr "已导入项目：%d"
+
+#: ui/storageNotices.js:35
+#, javascript-format
+msgid "Already in the history: %d"
+msgstr "已在历史记录中：%d"
+
+#: ui/storageNotices.js:36
+#, javascript-format
+msgid "Over the history size: %d"
+msgstr "超出历史记录大小：%d"
+
+#: ui/storageNotices.js:37
+#, javascript-format
+msgid "Missing or damaged: %d"
+msgstr "缺失或损坏：%d"
+
+#: lib/textServer.js:177
 msgid "Clipboard Cards"
 msgstr ""
 
-#: qrcode.js:187
+#: lib/textServer.js:178
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:188
+#: lib/textServer.js:179
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:189 qrcode.js:195
+#: lib/textServer.js:180 lib/textServer.js:186
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:190
+#: lib/textServer.js:181
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "在此输入以搜索…"
 
-#: qrcode.js:191
+#: lib/textServer.js:182
 #, fuzzy
 msgid "Connected to same WiFi network"
 msgstr "在同一 WiFi 网络扫描二维码或输入链接"
 
-#: qrcode.js:193
+#: lib/textServer.js:184
 msgid "Copy Text"
 msgstr "复制文本"
 
-#: qrcode.js:194
+#: lib/textServer.js:185
 msgid "Copied!"
 msgstr "已复制！"
 
-#: qrcode.js:196
+#: lib/textServer.js:187
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:197
+#: lib/textServer.js:188
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:198
+#: lib/textServer.js:189
 msgid "Press “Receive another” on your computer first"
 msgstr "请先在电脑上点击“再接收一条”"
 
-#: qrcode.js:199
+#: lib/textServer.js:190
 msgid "The text is too long"
 msgstr "文本太长"
 
-#: qrcode.js:200
+#: lib/textServer.js:191
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr "发送失败。电脑上是否仍显示二维码？"
+
+#~ msgid "Text will be here"
+#~ msgstr "文本将在此处显示"
 
 #~ msgid "Maximum file size (MB)"
 #~ msgstr "最大文件大小（MB）"

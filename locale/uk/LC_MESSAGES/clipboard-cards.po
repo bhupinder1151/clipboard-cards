@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:58+0530\n"
+"POT-Creation-Date: 2026-12-22 18:42+0530\n"
 "PO-Revision-Date: 2025-02-19 00:12+0200\n"
 "Last-Translator: Yevhen Popok <xalt7x.service@gmail.com>\n"
 "Language-Team: \n"
@@ -19,249 +19,6 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : "
 "n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 "X-Generator: Poedit 3.4.4\n"
-
-#: clipCard.js:25
-msgid "Text"
-msgstr ""
-
-#: clipCard.js:26
-msgid "Link"
-msgstr ""
-
-#: clipCard.js:27
-msgid "Image"
-msgstr ""
-
-#: clipCard.js:28 extension.js:340
-msgid "Code"
-msgstr ""
-
-#: clipCard.js:29
-msgid "Color"
-msgstr ""
-
-#: clipCard.js:34
-msgid "just now"
-msgstr ""
-
-#: clipCard.js:35
-#, javascript-format
-msgid "%d min"
-msgstr ""
-
-#: clipCard.js:36
-#, javascript-format
-msgid "%d h"
-msgstr ""
-
-#: clipCard.js:37
-#, javascript-format
-msgid "%d d"
-msgstr ""
-
-#: clipCard.js:150 clipCard.js:288
-msgid "Pin"
-msgstr ""
-
-#: clipCard.js:151
-msgid "Paste"
-msgstr ""
-
-#: clipCard.js:154
-msgid "Share"
-msgstr ""
-
-#: clipCard.js:157
-msgid "Delete"
-msgstr ""
-
-#: clipCard.js:288
-msgid "Unpin"
-msgstr ""
-
-#: confirmDialog.js:131 confirmDialog.js:224
-msgid "Scan QR or type URL on same WiFi network"
-msgstr ""
-
-#: confirmDialog.js:188
-msgid "Close"
-msgstr ""
-
-#: confirmDialog.js:199 qrcode.js:494
-msgid "QR code"
-msgstr ""
-
-#: confirmDialog.js:207
-msgid "Show as text page"
-msgstr ""
-
-#: confirmDialog.js:227 extension.js:598
-msgid "Cannot connect to a phone. Are you connected to a network?"
-msgstr ""
-
-#: confirmDialog.js:235
-msgid "Text received from phone"
-msgstr ""
-
-#: confirmDialog.js:239 extension.js:881
-msgid "Copied to clipboard"
-msgstr "Скопійовано до буфера обміну"
-
-#: confirmDialog.js:243
-msgid "Receive another"
-msgstr ""
-
-#: confirmDialog.js:249
-msgid "Done"
-msgstr ""
-
-#: extension.js:144
-msgid "Text will be here"
-msgstr "Текст буде тут"
-
-#: extension.js:294
-msgid "Type here to search..."
-msgstr "Пишіть тут для пошуку..."
-
-#: extension.js:312
-msgid "Not recording"
-msgstr ""
-
-#: extension.js:315
-msgid "What you copy is not being saved"
-msgstr ""
-
-#: extension.js:324 prefs.js:330
-msgid "Private mode"
-msgstr "Приватний режим"
-
-#: extension.js:336
-msgid "All"
-msgstr ""
-
-#: extension.js:337
-msgid "Pinned"
-msgstr ""
-
-#: extension.js:338
-msgid "Links"
-msgstr ""
-
-#: extension.js:339
-msgid "Images"
-msgstr ""
-
-#: extension.js:393
-msgid "Receive Text"
-msgstr ""
-
-#: extension.js:396 prefs.js:329
-msgid "Clear history"
-msgstr "Очистити історію"
-
-#: extension.js:407
-msgid "Restart timer"
-msgstr ""
-
-#: extension.js:412
-msgid "Settings"
-msgstr "Параметри"
-
-#: extension.js:444
-msgid "Nothing found"
-msgstr ""
-
-#: extension.js:444
-msgid "Clipboard is empty"
-msgstr "Вміст буфера обміну порожній"
-
-#: extension.js:557
-msgid "Scan to open the link on your phone"
-msgstr ""
-
-#: extension.js:594
-msgid "No network. The QR code holds the text itself."
-msgstr ""
-
-#: extension.js:619
-msgid "Clear all?"
-msgstr "Очистити все?"
-
-#: extension.js:620
-msgid "Are you sure you want to delete all clipboard items?"
-msgstr "Точно видалити всі записи з буфера обміну?"
-
-#: extension.js:621
-msgid "This operation cannot be undone."
-msgstr "Цю операцію неможливо скасувати."
-
-#: extension.js:623
-msgid "Clear"
-msgstr "Очистити"
-
-#: extension.js:623 extension.js:882
-msgid "Cancel"
-msgstr "Скасувати"
-
-#: extension.js:640
-msgid "Clipboard history cleared"
-msgstr "Історію буфера обміну очищено"
-
-#: extension.js:643
-#, fuzzy
-msgid "Clipboard history cleared automatically"
-msgstr "Історію буфера обміну очищено"
-
-#: extension.js:715
-msgid "The storage folder cannot be used"
-msgstr ""
-
-#: extension.js:756
-msgid "The history file cannot be opened. New items will not be saved."
-msgstr ""
-
-#: extension.js:757
-msgid "The history was saved by a newer version. New items will not be saved."
-msgstr ""
-
-#: extension.js:758
-msgid "The storage folder is missing. New items will not be saved."
-msgstr ""
-
-#: extension.js:762
-msgid "The history file was damaged. A copy of it is in the storage folder."
-msgstr ""
-
-#: extension.js:765
-#, javascript-format
-msgid ""
-"Pinned items whose files are missing: %d. They come back if the files do "
-"within 30 days."
-msgstr ""
-
-#: extension.js:775
-msgid "The old history cannot be imported. Its files were not changed."
-msgstr ""
-
-#: extension.js:779
-#, javascript-format
-msgid "Items imported: %d"
-msgstr ""
-
-#: extension.js:780
-#, javascript-format
-msgid "Already in the history: %d"
-msgstr ""
-
-#: extension.js:781
-#, javascript-format
-msgid "Over the history size: %d"
-msgstr ""
-
-#: extension.js:782
-#, javascript-format
-msgid "Missing or damaged: %d"
-msgstr ""
 
 #: prefs.js:83
 msgid "What to show in top bar"
@@ -529,6 +286,14 @@ msgstr "Попередній запис"
 msgid "Next entry"
 msgstr "Наступний запис"
 
+#: prefs.js:329 ui/historyMenu.js:340
+msgid "Clear history"
+msgstr "Очистити історію"
+
+#: prefs.js:330 ui/historyMenu.js:248
+msgid "Private mode"
+msgstr "Приватний режим"
+
 #: prefs.js:334
 msgid "Shortcuts"
 msgstr "Клавіатурні скорочення"
@@ -547,58 +312,292 @@ msgstr "Вимкнено"
 msgid "Enter shortcut"
 msgstr "Введіть клавіатурне скорочення"
 
-#: qrcode.js:186
+#: ui/clipCard.js:25
+msgid "Text"
+msgstr ""
+
+#: ui/clipCard.js:26
+msgid "Link"
+msgstr ""
+
+#: ui/clipCard.js:27
+msgid "Image"
+msgstr ""
+
+#: ui/clipCard.js:28 ui/historyMenu.js:265
+msgid "Code"
+msgstr ""
+
+#: ui/clipCard.js:29
+msgid "Color"
+msgstr ""
+
+#: ui/clipCard.js:34
+msgid "just now"
+msgstr ""
+
+#: ui/clipCard.js:35
+#, javascript-format
+msgid "%d min"
+msgstr ""
+
+#: ui/clipCard.js:36
+#, javascript-format
+msgid "%d h"
+msgstr ""
+
+#: ui/clipCard.js:37
+#, javascript-format
+msgid "%d d"
+msgstr ""
+
+#: ui/clipCard.js:150 ui/clipCard.js:288
+msgid "Pin"
+msgstr ""
+
+#: ui/clipCard.js:151
+msgid "Paste"
+msgstr ""
+
+#: ui/clipCard.js:154
+msgid "Share"
+msgstr ""
+
+#: ui/clipCard.js:157
+msgid "Delete"
+msgstr ""
+
+#: ui/clipCard.js:288
+msgid "Unpin"
+msgstr ""
+
+#: ui/confirmDialog.js:131 ui/confirmDialog.js:224
+msgid "Scan QR or type URL on same WiFi network"
+msgstr ""
+
+#: ui/confirmDialog.js:188
+msgid "Close"
+msgstr ""
+
+#: ui/confirmDialog.js:199 ui/qrCode.js:50
+msgid "QR code"
+msgstr ""
+
+#: ui/confirmDialog.js:207
+msgid "Show as text page"
+msgstr ""
+
+#: ui/confirmDialog.js:227 ui/sharing.js:67
+msgid "Cannot connect to a phone. Are you connected to a network?"
+msgstr ""
+
+#: ui/confirmDialog.js:235
+msgid "Text received from phone"
+msgstr ""
+
+#: ui/confirmDialog.js:239 ui/indicator.js:325
+msgid "Copied to clipboard"
+msgstr "Скопійовано до буфера обміну"
+
+#: ui/confirmDialog.js:243
+msgid "Receive another"
+msgstr ""
+
+#: ui/confirmDialog.js:249
+msgid "Done"
+msgstr ""
+
+#: ui/historyMenu.js:162
+msgid "Nothing found"
+msgstr ""
+
+#: ui/historyMenu.js:162
+msgid "Clipboard is empty"
+msgstr "Вміст буфера обміну порожній"
+
+#: ui/historyMenu.js:221
+msgid "Type here to search..."
+msgstr "Пишіть тут для пошуку..."
+
+#: ui/historyMenu.js:236
+msgid "Not recording"
+msgstr ""
+
+#: ui/historyMenu.js:239
+msgid "What you copy is not being saved"
+msgstr ""
+
+#: ui/historyMenu.js:261
+msgid "All"
+msgstr ""
+
+#: ui/historyMenu.js:262
+msgid "Pinned"
+msgstr ""
+
+#: ui/historyMenu.js:263
+msgid "Links"
+msgstr ""
+
+#: ui/historyMenu.js:264
+msgid "Images"
+msgstr ""
+
+#: ui/historyMenu.js:338
+msgid "Receive Text"
+msgstr ""
+
+#: ui/historyMenu.js:350
+msgid "Restart timer"
+msgstr ""
+
+#: ui/historyMenu.js:354
+msgid "Settings"
+msgstr "Параметри"
+
+#: ui/indicator.js:82
+msgid "The storage folder cannot be used"
+msgstr ""
+
+#: ui/indicator.js:326 ui/indicator.js:385
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: ui/indicator.js:384
+msgid "Clear all?"
+msgstr "Очистити все?"
+
+#: ui/indicator.js:384
+msgid "Are you sure you want to delete all clipboard items?"
+msgstr "Точно видалити всі записи з буфера обміну?"
+
+#: ui/indicator.js:385
+msgid "This operation cannot be undone."
+msgstr "Цю операцію неможливо скасувати."
+
+#: ui/indicator.js:385
+msgid "Clear"
+msgstr "Очистити"
+
+#: ui/indicator.js:396
+#, fuzzy
+msgid "Clipboard history cleared automatically"
+msgstr "Історію буфера обміну очищено"
+
+#: ui/indicator.js:396
+msgid "Clipboard history cleared"
+msgstr "Історію буфера обміну очищено"
+
+#: ui/sharing.js:41
+msgid "Scan to open the link on your phone"
+msgstr ""
+
+#: ui/sharing.js:63
+msgid "No network. The QR code holds the text itself."
+msgstr ""
+
+#: ui/storageNotices.js:16
+msgid "The history file cannot be opened. New items will not be saved."
+msgstr ""
+
+#: ui/storageNotices.js:18
+msgid "The history was saved by a newer version. New items will not be saved."
+msgstr ""
+
+#: ui/storageNotices.js:20
+msgid "The storage folder is missing. New items will not be saved."
+msgstr ""
+
+#: ui/storageNotices.js:22
+msgid "The history file was damaged. A copy of it is in the storage folder."
+msgstr ""
+
+#: ui/storageNotices.js:24
+#, javascript-format
+msgid ""
+"Pinned items whose files are missing: %d. They come back if the files do "
+"within 30 days."
+msgstr ""
+
+#: ui/storageNotices.js:32
+msgid "The old history cannot be imported. Its files were not changed."
+msgstr ""
+
+#: ui/storageNotices.js:34
+#, javascript-format
+msgid "Items imported: %d"
+msgstr ""
+
+#: ui/storageNotices.js:35
+#, javascript-format
+msgid "Already in the history: %d"
+msgstr ""
+
+#: ui/storageNotices.js:36
+#, javascript-format
+msgid "Over the history size: %d"
+msgstr ""
+
+#: ui/storageNotices.js:37
+#, javascript-format
+msgid "Missing or damaged: %d"
+msgstr ""
+
+#: lib/textServer.js:177
 msgid "Clipboard Cards"
 msgstr ""
 
-#: qrcode.js:187
+#: lib/textServer.js:178
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:188
+#: lib/textServer.js:179
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:189 qrcode.js:195
+#: lib/textServer.js:180 lib/textServer.js:186
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:190
+#: lib/textServer.js:181
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Пишіть тут для пошуку..."
 
-#: qrcode.js:191
+#: lib/textServer.js:182
 msgid "Connected to same WiFi network"
 msgstr ""
 
-#: qrcode.js:193
+#: lib/textServer.js:184
 msgid "Copy Text"
 msgstr ""
 
-#: qrcode.js:194
+#: lib/textServer.js:185
 msgid "Copied!"
 msgstr ""
 
-#: qrcode.js:196
+#: lib/textServer.js:187
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:197
+#: lib/textServer.js:188
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:198
+#: lib/textServer.js:189
 msgid "Press “Receive another” on your computer first"
 msgstr ""
 
-#: qrcode.js:199
+#: lib/textServer.js:190
 msgid "The text is too long"
 msgstr ""
 
-#: qrcode.js:200
+#: lib/textServer.js:191
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr ""
+
+#~ msgid "Text will be here"
+#~ msgstr "Текст буде тут"
 
 #, fuzzy
 #~ msgid "Clipboard Indicator Plus"

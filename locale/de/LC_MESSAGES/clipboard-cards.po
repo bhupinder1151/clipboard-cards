@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:58+0530\n"
+"POT-Creation-Date: 2026-12-22 18:42+0530\n"
 "PO-Revision-Date: 2024-04-23 18:10+0200\n"
 "Last-Translator: Norman Henges <normanhenges@gmail.com>\n"
 "Language-Team: Deutsch <openweather@jenslody.de>\n"
@@ -17,259 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.4.2\n"
-
-#: clipCard.js:25
-msgid "Text"
-msgstr "Text"
-
-#: clipCard.js:26
-msgid "Link"
-msgstr "Link"
-
-#: clipCard.js:27
-msgid "Image"
-msgstr "Bild"
-
-#: clipCard.js:28 extension.js:340
-msgid "Code"
-msgstr "Code"
-
-#: clipCard.js:29
-msgid "Color"
-msgstr "Farbe"
-
-#: clipCard.js:34
-msgid "just now"
-msgstr "gerade eben"
-
-#: clipCard.js:35
-#, javascript-format
-msgid "%d min"
-msgstr "%d Min."
-
-#: clipCard.js:36
-#, javascript-format
-msgid "%d h"
-msgstr "%d Std."
-
-#: clipCard.js:37
-#, javascript-format
-msgid "%d d"
-msgstr "%d T."
-
-#: clipCard.js:150 clipCard.js:288
-msgid "Pin"
-msgstr "Anheften"
-
-#: clipCard.js:151
-msgid "Paste"
-msgstr "Einfügen"
-
-#: clipCard.js:154
-msgid "Share"
-msgstr "Teilen"
-
-#: clipCard.js:157
-msgid "Delete"
-msgstr "Löschen"
-
-#: clipCard.js:288
-msgid "Unpin"
-msgstr "Lösen"
-
-#: confirmDialog.js:131 confirmDialog.js:224
-msgid "Scan QR or type URL on same WiFi network"
-msgstr "QR scannen oder URL im selben WLAN eingeben"
-
-#: confirmDialog.js:188
-msgid "Close"
-msgstr "Schließen"
-
-#: confirmDialog.js:199 qrcode.js:494
-msgid "QR code"
-msgstr "QR-Code"
-
-#: confirmDialog.js:207
-msgid "Show as text page"
-msgstr "Als Textseite zeigen"
-
-#: confirmDialog.js:227 extension.js:598
-msgid "Cannot connect to a phone. Are you connected to a network?"
-msgstr ""
-"Keine Verbindung zu einem Telefon möglich. Besteht eine Netzwerkverbindung?"
-
-#: confirmDialog.js:235
-msgid "Text received from phone"
-msgstr ""
-
-#: confirmDialog.js:239 extension.js:881
-msgid "Copied to clipboard"
-msgstr "In Zwischenablage kopiert"
-
-#: confirmDialog.js:243
-msgid "Receive another"
-msgstr "Weiteren Text empfangen"
-
-#: confirmDialog.js:249
-msgid "Done"
-msgstr "Fertig"
-
-#: extension.js:144
-msgid "Text will be here"
-msgstr "Text wird hier angezeigt"
-
-#: extension.js:294
-msgid "Type here to search..."
-msgstr "Text eingeben, um zu suchen…"
-
-#: extension.js:312
-msgid "Not recording"
-msgstr "Keine Aufzeichnung"
-
-#: extension.js:315
-msgid "What you copy is not being saved"
-msgstr "Kopierte Inhalte werden nicht gespeichert"
-
-#: extension.js:324 prefs.js:330
-msgid "Private mode"
-msgstr "Privater Modus"
-
-#: extension.js:336
-msgid "All"
-msgstr "Alle"
-
-#: extension.js:337
-msgid "Pinned"
-msgstr "Angeheftet"
-
-#: extension.js:338
-msgid "Links"
-msgstr "Links"
-
-#: extension.js:339
-msgid "Images"
-msgstr "Bilder"
-
-#: extension.js:393
-msgid "Receive Text"
-msgstr "Text empfangen"
-
-#: extension.js:396 prefs.js:329
-msgid "Clear history"
-msgstr "Verlauf löschen"
-
-#: extension.js:407
-msgid "Restart timer"
-msgstr "Timer neu starten"
-
-#: extension.js:412
-msgid "Settings"
-msgstr "Einstellungen"
-
-#: extension.js:444
-msgid "Nothing found"
-msgstr "Nichts gefunden"
-
-#: extension.js:444
-msgid "Clipboard is empty"
-msgstr "Zwischenablage ist leer"
-
-#: extension.js:557
-msgid "Scan to open the link on your phone"
-msgstr "Scannen, um den Link auf dem Handy zu öffnen"
-
-#: extension.js:594
-msgid "No network. The QR code holds the text itself."
-msgstr "Kein Netzwerk. Der QR-Code enthält den Text selbst."
-
-#: extension.js:619
-msgid "Clear all?"
-msgstr "Alles löschen?"
-
-#: extension.js:620
-msgid "Are you sure you want to delete all clipboard items?"
-msgstr "Soll die Zwischenablage wirklich geleert werden?"
-
-#: extension.js:621
-msgid "This operation cannot be undone."
-msgstr "Diese Aktion kann nicht rückgängig gemacht werden."
-
-#: extension.js:623
-msgid "Clear"
-msgstr "Löschen"
-
-#: extension.js:623 extension.js:882
-msgid "Cancel"
-msgstr "Abbrechen"
-
-#: extension.js:640
-msgid "Clipboard history cleared"
-msgstr "Verlauf der Zwischenablage gelöscht"
-
-#: extension.js:643
-#, fuzzy
-msgid "Clipboard history cleared automatically"
-msgstr "Verlauf der Zwischenablage gelöscht"
-
-#: extension.js:715
-msgid "The storage folder cannot be used"
-msgstr "Der Speicherordner kann nicht verwendet werden"
-
-#: extension.js:756
-msgid "The history file cannot be opened. New items will not be saved."
-msgstr ""
-"Die Verlaufsdatei kann nicht geöffnet werden. Neue Einträge werden nicht "
-"gespeichert."
-
-#: extension.js:757
-msgid "The history was saved by a newer version. New items will not be saved."
-msgstr ""
-"Der Verlauf wurde von einer neueren Version gespeichert. Neue Einträge "
-"werden nicht gespeichert."
-
-#: extension.js:758
-msgid "The storage folder is missing. New items will not be saved."
-msgstr "Der Speicherordner fehlt. Neue Einträge werden nicht gespeichert."
-
-#: extension.js:762
-msgid "The history file was damaged. A copy of it is in the storage folder."
-msgstr ""
-"Die Verlaufsdatei war beschädigt. Eine Kopie davon liegt im Speicherordner."
-
-#: extension.js:765
-#, javascript-format
-msgid ""
-"Pinned items whose files are missing: %d. They come back if the files do "
-"within 30 days."
-msgstr ""
-"Angeheftete Einträge, deren Dateien fehlen: %d. Sie erscheinen wieder, wenn "
-"die Dateien innerhalb von 30 Tagen zurückkehren."
-
-#: extension.js:775
-msgid "The old history cannot be imported. Its files were not changed."
-msgstr ""
-"Der alte Verlauf kann nicht importiert werden. Seine Dateien wurden nicht "
-"verändert."
-
-#: extension.js:779
-#, javascript-format
-msgid "Items imported: %d"
-msgstr "Importierte Einträge: %d"
-
-#: extension.js:780
-#, javascript-format
-msgid "Already in the history: %d"
-msgstr "Bereits im Verlauf: %d"
-
-#: extension.js:781
-#, javascript-format
-msgid "Over the history size: %d"
-msgstr "Über der Verlaufsgröße: %d"
-
-#: extension.js:782
-#, javascript-format
-msgid "Missing or damaged: %d"
-msgstr "Fehlend oder beschädigt: %d"
 
 #: prefs.js:83
 msgid "What to show in top bar"
@@ -542,6 +289,14 @@ msgstr "Vorheriger Eintrag"
 msgid "Next entry"
 msgstr "Nächster Eintrag"
 
+#: prefs.js:329 ui/historyMenu.js:340
+msgid "Clear history"
+msgstr "Verlauf löschen"
+
+#: prefs.js:330 ui/historyMenu.js:248
+msgid "Private mode"
+msgstr "Privater Modus"
+
 #: prefs.js:334
 msgid "Shortcuts"
 msgstr "Tastenkombinationen"
@@ -562,60 +317,304 @@ msgstr "Deaktiviert"
 msgid "Enter shortcut"
 msgstr "Tastenkombination eingeben"
 
-#: qrcode.js:186
+#: ui/clipCard.js:25
+msgid "Text"
+msgstr "Text"
+
+#: ui/clipCard.js:26
+msgid "Link"
+msgstr "Link"
+
+#: ui/clipCard.js:27
+msgid "Image"
+msgstr "Bild"
+
+#: ui/clipCard.js:28 ui/historyMenu.js:265
+msgid "Code"
+msgstr "Code"
+
+#: ui/clipCard.js:29
+msgid "Color"
+msgstr "Farbe"
+
+#: ui/clipCard.js:34
+msgid "just now"
+msgstr "gerade eben"
+
+#: ui/clipCard.js:35
+#, javascript-format
+msgid "%d min"
+msgstr "%d Min."
+
+#: ui/clipCard.js:36
+#, javascript-format
+msgid "%d h"
+msgstr "%d Std."
+
+#: ui/clipCard.js:37
+#, javascript-format
+msgid "%d d"
+msgstr "%d T."
+
+#: ui/clipCard.js:150 ui/clipCard.js:288
+msgid "Pin"
+msgstr "Anheften"
+
+#: ui/clipCard.js:151
+msgid "Paste"
+msgstr "Einfügen"
+
+#: ui/clipCard.js:154
+msgid "Share"
+msgstr "Teilen"
+
+#: ui/clipCard.js:157
+msgid "Delete"
+msgstr "Löschen"
+
+#: ui/clipCard.js:288
+msgid "Unpin"
+msgstr "Lösen"
+
+#: ui/confirmDialog.js:131 ui/confirmDialog.js:224
+msgid "Scan QR or type URL on same WiFi network"
+msgstr "QR scannen oder URL im selben WLAN eingeben"
+
+#: ui/confirmDialog.js:188
+msgid "Close"
+msgstr "Schließen"
+
+#: ui/confirmDialog.js:199 ui/qrCode.js:50
+msgid "QR code"
+msgstr "QR-Code"
+
+#: ui/confirmDialog.js:207
+msgid "Show as text page"
+msgstr "Als Textseite zeigen"
+
+#: ui/confirmDialog.js:227 ui/sharing.js:67
+msgid "Cannot connect to a phone. Are you connected to a network?"
+msgstr ""
+"Keine Verbindung zu einem Telefon möglich. Besteht eine Netzwerkverbindung?"
+
+#: ui/confirmDialog.js:235
+msgid "Text received from phone"
+msgstr ""
+
+#: ui/confirmDialog.js:239 ui/indicator.js:325
+msgid "Copied to clipboard"
+msgstr "In Zwischenablage kopiert"
+
+#: ui/confirmDialog.js:243
+msgid "Receive another"
+msgstr "Weiteren Text empfangen"
+
+#: ui/confirmDialog.js:249
+msgid "Done"
+msgstr "Fertig"
+
+#: ui/historyMenu.js:162
+msgid "Nothing found"
+msgstr "Nichts gefunden"
+
+#: ui/historyMenu.js:162
+msgid "Clipboard is empty"
+msgstr "Zwischenablage ist leer"
+
+#: ui/historyMenu.js:221
+msgid "Type here to search..."
+msgstr "Text eingeben, um zu suchen…"
+
+#: ui/historyMenu.js:236
+msgid "Not recording"
+msgstr "Keine Aufzeichnung"
+
+#: ui/historyMenu.js:239
+msgid "What you copy is not being saved"
+msgstr "Kopierte Inhalte werden nicht gespeichert"
+
+#: ui/historyMenu.js:261
+msgid "All"
+msgstr "Alle"
+
+#: ui/historyMenu.js:262
+msgid "Pinned"
+msgstr "Angeheftet"
+
+#: ui/historyMenu.js:263
+msgid "Links"
+msgstr "Links"
+
+#: ui/historyMenu.js:264
+msgid "Images"
+msgstr "Bilder"
+
+#: ui/historyMenu.js:338
+msgid "Receive Text"
+msgstr "Text empfangen"
+
+#: ui/historyMenu.js:350
+msgid "Restart timer"
+msgstr "Timer neu starten"
+
+#: ui/historyMenu.js:354
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: ui/indicator.js:82
+msgid "The storage folder cannot be used"
+msgstr "Der Speicherordner kann nicht verwendet werden"
+
+#: ui/indicator.js:326 ui/indicator.js:385
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ui/indicator.js:384
+msgid "Clear all?"
+msgstr "Alles löschen?"
+
+#: ui/indicator.js:384
+msgid "Are you sure you want to delete all clipboard items?"
+msgstr "Soll die Zwischenablage wirklich geleert werden?"
+
+#: ui/indicator.js:385
+msgid "This operation cannot be undone."
+msgstr "Diese Aktion kann nicht rückgängig gemacht werden."
+
+#: ui/indicator.js:385
+msgid "Clear"
+msgstr "Löschen"
+
+#: ui/indicator.js:396
+#, fuzzy
+msgid "Clipboard history cleared automatically"
+msgstr "Verlauf der Zwischenablage gelöscht"
+
+#: ui/indicator.js:396
+msgid "Clipboard history cleared"
+msgstr "Verlauf der Zwischenablage gelöscht"
+
+#: ui/sharing.js:41
+msgid "Scan to open the link on your phone"
+msgstr "Scannen, um den Link auf dem Handy zu öffnen"
+
+#: ui/sharing.js:63
+msgid "No network. The QR code holds the text itself."
+msgstr "Kein Netzwerk. Der QR-Code enthält den Text selbst."
+
+#: ui/storageNotices.js:16
+msgid "The history file cannot be opened. New items will not be saved."
+msgstr ""
+"Die Verlaufsdatei kann nicht geöffnet werden. Neue Einträge werden nicht "
+"gespeichert."
+
+#: ui/storageNotices.js:18
+msgid "The history was saved by a newer version. New items will not be saved."
+msgstr ""
+"Der Verlauf wurde von einer neueren Version gespeichert. Neue Einträge "
+"werden nicht gespeichert."
+
+#: ui/storageNotices.js:20
+msgid "The storage folder is missing. New items will not be saved."
+msgstr "Der Speicherordner fehlt. Neue Einträge werden nicht gespeichert."
+
+#: ui/storageNotices.js:22
+msgid "The history file was damaged. A copy of it is in the storage folder."
+msgstr ""
+"Die Verlaufsdatei war beschädigt. Eine Kopie davon liegt im Speicherordner."
+
+#: ui/storageNotices.js:24
+#, javascript-format
+msgid ""
+"Pinned items whose files are missing: %d. They come back if the files do "
+"within 30 days."
+msgstr ""
+"Angeheftete Einträge, deren Dateien fehlen: %d. Sie erscheinen wieder, wenn "
+"die Dateien innerhalb von 30 Tagen zurückkehren."
+
+#: ui/storageNotices.js:32
+msgid "The old history cannot be imported. Its files were not changed."
+msgstr ""
+"Der alte Verlauf kann nicht importiert werden. Seine Dateien wurden nicht "
+"verändert."
+
+#: ui/storageNotices.js:34
+#, javascript-format
+msgid "Items imported: %d"
+msgstr "Importierte Einträge: %d"
+
+#: ui/storageNotices.js:35
+#, javascript-format
+msgid "Already in the history: %d"
+msgstr "Bereits im Verlauf: %d"
+
+#: ui/storageNotices.js:36
+#, javascript-format
+msgid "Over the history size: %d"
+msgstr "Über der Verlaufsgröße: %d"
+
+#: ui/storageNotices.js:37
+#, javascript-format
+msgid "Missing or damaged: %d"
+msgstr "Fehlend oder beschädigt: %d"
+
+#: lib/textServer.js:177
 msgid "Clipboard Cards"
 msgstr ""
 
-#: qrcode.js:187
+#: lib/textServer.js:178
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: qrcode.js:188
+#: lib/textServer.js:179
 msgid "From Laptop"
 msgstr ""
 
-#: qrcode.js:189 qrcode.js:195
+#: lib/textServer.js:180 lib/textServer.js:186
 msgid "Send to Laptop"
 msgstr ""
 
-#: qrcode.js:190
+#: lib/textServer.js:181
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Text eingeben, um zu suchen…"
 
-#: qrcode.js:191
+#: lib/textServer.js:182
 #, fuzzy
 msgid "Connected to same WiFi network"
 msgstr "QR scannen oder URL im selben WLAN eingeben"
 
-#: qrcode.js:193
+#: lib/textServer.js:184
 msgid "Copy Text"
 msgstr "Text kopieren"
 
-#: qrcode.js:194
+#: lib/textServer.js:185
 msgid "Copied!"
 msgstr "Kopiert!"
 
-#: qrcode.js:196
+#: lib/textServer.js:187
 msgid "Sending..."
 msgstr ""
 
-#: qrcode.js:197
+#: lib/textServer.js:188
 msgid "Sent!"
 msgstr ""
 
-#: qrcode.js:198
+#: lib/textServer.js:189
 msgid "Press “Receive another” on your computer first"
 msgstr "Klicken Sie zuerst auf dem Computer auf „Weiteren Text empfangen“"
 
-#: qrcode.js:199
+#: lib/textServer.js:190
 msgid "The text is too long"
 msgstr "Der Text ist zu lang"
 
-#: qrcode.js:200
+#: lib/textServer.js:191
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr ""
 "Senden fehlgeschlagen. Wird der QR-Code noch auf dem Computer angezeigt?"
+
+#~ msgid "Text will be here"
+#~ msgstr "Text wird hier angezeigt"
 
 #~ msgid "Maximum file size (MB)"
 #~ msgstr "Maximale Dateigröße (MB)"
