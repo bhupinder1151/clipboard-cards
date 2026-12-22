@@ -1,5 +1,5 @@
 MODULES = *.js lib/*.js locale/*/LC_MESSAGES/*.mo metadata.json stylesheet.css LICENSE schemas/*.xml
-INSTALLPATH=~/.local/share/gnome-shell/extensions/pastecards@bhupinder1151.github.io/
+INSTALLPATH=~/.local/share/gnome-shell/extensions/clipboard-cards@bhupinder1151.github.io/
 
 all: compile-locales compile-settings
 
@@ -11,9 +11,9 @@ compile-locales:
 		msgfmt $(file) -o $(subst .po,.mo,$(file));)
 
 update-po-files:
-	xgettext -L JavaScript --from-code=UTF-8 -k_ -o pastecards.pot *.js
+	xgettext -L JavaScript --from-code=UTF-8 -k_ -o clipboard-cards.pot *.js
 	$(foreach file, $(wildcard locale/*/LC_MESSAGES/*.po), \
-		msgmerge --no-fuzzy-matching $(file) pastecards.pot -o $(file);)
+		msgmerge --no-fuzzy-matching $(file) clipboard-cards.pot -o $(file);)
 
 install: all
 	rm -rf $(INSTALLPATH)

@@ -421,7 +421,7 @@ files that already exist: images are never rewritten, so change their mode).
 *Tests:* 50 quick copies cause at most two writes; a pin is on disk at once; the last write survives a disable.
 *Done:* one save per copy instead of three.
 
-**8. New identity, new file, one migration (done: PasteCards; tried on a copy of the real folder).** Saves are not delayed
+**8. New identity, new file, one migration (done: Clipboard Cards; tried on a copy of the real folder).** Saves are not delayed
 by 500 ms as section 7 suggests: with one save per copy there was no need, and no copy waits in memory. Sections 7 and 9. Needs decisions 2 and 3. Limit of 1000 included, so
 that no later step has to trim a file. Schema, gettext domain, type names, panel id, empty shortcuts, description, zip
 without README and compiled schema.

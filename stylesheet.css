@@ -1,9 +1,9 @@
 /* Top bar ---------------------------------------------------------------- */
-.pastecards-hbox.private-mode {
+.clipboard-cards-hbox.private-mode {
     color: rgba(255,255,255,0.3);
 }
 
-.pastecards-img-preview {
+.clipboard-cards-img-preview {
     border: solid 1px white;
     width: 1em;
     height: 1em;
@@ -11,7 +11,7 @@
 }
 
 /* Menu -------------------------------------------------------------------- */
-.pastecards-menu {
+.clipboard-cards-menu {
     background-color: #1e1e20;
     border: 1px solid #38383b;
     color: #f2f2f3;
@@ -19,11 +19,11 @@
     width: 410px;
 }
 
-.pastecards-header {
+.clipboard-cards-header {
     spacing: 8px;
 }
 
-.pastecards-menu .pastecards-search {
+.clipboard-cards-menu .clipboard-cards-search {
     background-color: #2c2c2f;
     border: 2px solid transparent;
     border-radius: 12px;
@@ -32,68 +32,68 @@
     padding: 7px 10px;
 }
 
-.pastecards-menu .pastecards-search:focus {
+.clipboard-cards-menu .clipboard-cards-search:focus {
     box-shadow: none;
     border-color: #5a5a5f;
 }
 
-.pastecards-menu .pastecards-search StIcon {
+.clipboard-cards-menu .clipboard-cards-search StIcon {
     color: #a5a5ab;
     icon-size: 16px;
     padding: 0 4px;
 }
 
-.pastecards-private-button {
+.clipboard-cards-private-button {
     border-radius: 12px;
     color: #a5a5ab;
     padding: 9px 11px;
 }
 
-.pastecards-private-button StIcon {
+.clipboard-cards-private-button StIcon {
     icon-size: 18px;
 }
 
-.pastecards-private-button:hover, .pastecards-private-button:focus {
+.clipboard-cards-private-button:hover, .clipboard-cards-private-button:focus {
     background-color: #38383b;
     color: #ffffff;
 }
 
-.pastecards-private-button:checked {
+.clipboard-cards-private-button:checked {
     background-color: #e5a50a;
     color: #1e1e20;
 }
 
-.pastecards-private-banner {
+.clipboard-cards-private-banner {
     background-color: rgba(229,165,10,0.18);
     border-radius: 12px;
     color: #f8d784;
     padding: 9px 14px;
 }
 
-.pastecards-private-banner-title {
+.clipboard-cards-private-banner-title {
     font-weight: bold;
 }
 
 /* Filter chips ------------------------------------------------------------ */
-.pastecards-chips {
+.clipboard-cards-chips {
     spacing: 6px;
     padding: 12px 0 10px 0;
 }
 
-.pastecards-chip {
+.clipboard-cards-chip {
     background-color: #2c2c2f;
     border-radius: 99px;
     color: #c8c8cd;
     padding: 5px 13px;
 }
 
-.pastecards-chip:hover, .pastecards-chip:focus {
+.clipboard-cards-chip:hover, .clipboard-cards-chip:focus {
     background-color: #434347;
     color: #ffffff;
 }
 
 /* The second value is the user's accent color, known from GNOME 47 on */
-.pastecards-chip:checked {
+.clipboard-cards-chip:checked {
     background-color: #3584e4;
     background-color: -st-accent-color;
     color: #ffffff;
@@ -101,16 +101,16 @@
 }
 
 /* Cards ------------------------------------------------------------------- */
-.pastecards-list {
+.clipboard-cards-list {
     -st-vfade-offset: 24px;
     max-height: 460px;
 }
 
-.pastecards-cards {
+.clipboard-cards-cards {
     spacing: 8px;
 }
 
-.pastecards-card {
+.clipboard-cards-card {
     background-color: #2c2c2f;
     border-radius: 12px;
     color: #f2f2f3;
@@ -118,12 +118,12 @@
     spacing: 8px;
 }
 
-.pastecards-card-highlighted {
+.clipboard-cards-card-highlighted {
     background-color: #38383b;
     color: #ffffff;
 }
 
-.pastecards-card-bar {
+.clipboard-cards-card-bar {
     background-color: #3584e4;
     background-color: -st-accent-color;
     border-radius: 2px;
@@ -131,7 +131,7 @@
     width: 4px;
 }
 
-.pastecards-card-type {
+.clipboard-cards-card-type {
     background-color: rgba(255,255,255,0.08);
     border-radius: 8px;
     color: #c8c8cd;
@@ -139,85 +139,85 @@
     width: 30px;
 }
 
-.pastecards-card-type StIcon {
+.clipboard-cards-card-type StIcon {
     icon-size: 16px;
 }
 
-.pastecards-card-body {
+.clipboard-cards-card-body {
     spacing: 2px;
 }
 
-.pastecards-card-code {
+.clipboard-cards-card-code {
     font-family: monospace;
     font-size: .9em;
 }
 
-.pastecards-card-footer {
+.clipboard-cards-card-footer {
     spacing: 2px;
 }
 
-.pastecards-card-details {
+.clipboard-cards-card-details {
     color: #a5a5ab;
     font-size: .85em;
 }
 
-.pastecards-card-pin {
+.clipboard-cards-card-pin {
     color: #c8c8cd;
     icon-size: 12px;
     margin-right: 4px;
 }
 
-.pastecards-card-action {
+.clipboard-cards-card-action {
     border-radius: 8px;
     color: #c8c8cd;
     padding: 6px;
 }
 
-.pastecards-card-action StIcon {
+.clipboard-cards-card-action StIcon {
     icon-size: 15px;
 }
 
-.pastecards-card-action:hover, .pastecards-card-action:focus {
+.clipboard-cards-card-action:hover, .clipboard-cards-card-action:focus {
     background-color: rgba(255,255,255,0.16);
     color: #ffffff;
 }
 
-.pastecards-card-action:checked {
+.clipboard-cards-card-action:checked {
     color: #ffffff;
 }
 
 /* Messages in place of the cards ------------------------------------------ */
-.pastecards-empty {
+.clipboard-cards-empty {
     color: #a5a5ab;
     padding: 40px 0;
     spacing: 14px;
 }
 
-.pastecards-empty StIcon {
+.clipboard-cards-empty StIcon {
     icon-size: 48px;
 }
 
 /* Bottom bar -------------------------------------------------------------- */
-.pastecards-footer {
+.clipboard-cards-footer {
     margin-top: 10px;
     spacing: 4px;
 }
 
-.pastecards-footer-button {
+.clipboard-cards-footer-button {
     border-radius: 10px;
     color: #c8c8cd;
     padding: 7px 11px;
 }
 
-.pastecards-footer-button StBoxLayout {
+.clipboard-cards-footer-button StBoxLayout {
     spacing: 7px;
 }
 
-.pastecards-footer-button StIcon {
+.clipboard-cards-footer-button StIcon {
     icon-size: 16px;
 }
 
-.pastecards-footer-button:hover, .pastecards-footer-button:focus {
+.clipboard-cards-footer-button:hover, .clipboard-cards-footer-button:focus {
     background-color: #38383b;
     color: #ffffff;
 }

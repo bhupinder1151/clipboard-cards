@@ -1,6 +1,6 @@
-<schemalist gettext-domain="pastecards">
-    <schema id="org.gnome.shell.extensions.pastecards"
-        path="/org/gnome/shell/extensions/pastecards/">
+<schemalist gettext-domain="clipboard-cards">
+    <schema id="org.gnome.shell.extensions.clipboard-cards"
+        path="/org/gnome/shell/extensions/clipboard-cards/">
 
     <key type="i" name="preview-lines">
         <default>2</default>
@@ -124,33 +124,33 @@
             If true, user can delete and cycle through the history with keyboard shortcuts
         </description>
     </key>
-    <key name="pastecards-clear-history" type="as">
+    <key name="clipboard-cards-clear-history" type="as">
         <default>[]</default>
             <summary>Key to clear the history</summary>
             <description>
             </description>
         </key>
-        <key name="pastecards-prev-entry" type="as">
+        <key name="clipboard-cards-prev-entry" type="as">
         <default>[]</default>
             <summary>Key to cycle to the previous entry in the clipboard</summary>
             <description>
             </description>
         </key>
-        <key name="pastecards-next-entry" type="as">
+        <key name="clipboard-cards-next-entry" type="as">
         <default>[]</default>
             <summary>Next entry</summary>
             <description>
                 Key to cycle to the next entry in the clipboard
             </description>
         </key>
-        <key name="pastecards-toggle-menu" type="as">
+        <key name="clipboard-cards-toggle-menu" type="as">
         <default>[]</default>
             <summary>Toggle the menu</summary>
             <description>
                 Key to toggle the clipboard menu
             </description>
         </key>
-        <key name="pastecards-private-mode" type="as">
+        <key name="clipboard-cards-private-mode" type="as">
         <default>[]</default>
             <summary>Toggle "Private Mode"</summary>
             <description>

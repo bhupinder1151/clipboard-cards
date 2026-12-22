@@ -10,7 +10,7 @@ import Gtk from 'gi://Gtk';
 import { ExtensionPreferences, gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import { PrefsFields } from './constants.js';
 
-export default class PasteCardsPreferences extends ExtensionPreferences {
+export default class ClipboardCardsPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         // Keep the settings alive as long as the window

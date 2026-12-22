@@ -7,9 +7,9 @@
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 ubuntu=${UBUNTU:-24.04}
-image=pastecards-test:$ubuntu
+image=clipboard-cards-test:$ubuntu
 output=$repo/tests/output/$ubuntu
-prefix=pastecards-test-$$
+prefix=clipboard-cards-test-$$
 
 docker build -q --build-arg UBUNTU="$ubuntu" -t "$image" "$repo/tests" >/dev/null
 

@@ -1,99 +1,102 @@
-# Czech translation for gnome-shell-extension-clipboard-indicator.
-# Copyright (C) 2014-2017, Yotam Bar-On
+# German translation for gnome-shell-extension-clipboard-indicator.
+# Copyright (C) 2014-2015, Yotam Bar-On
 # This file is distributed under the same license as the gnome-shell-extension-clipboard-indicator package.
-# Daniel Rusek <mail@asciiwolf.com>, 2017.
+# Jens Lody <openweather@jenslody.de>, 2015.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: 2022-03-21 20:40+0100\n"
-"Last-Translator: Radek Šťastný <dedkus@gmail.com>\n"
-"Language-Team: \n"
-"Language: cs\n"
+"PO-Revision-Date: 2024-04-23 18:10+0200\n"
+"Last-Translator: Norman Henges <normanhenges@gmail.com>\n"
+"Language-Team: Deutsch <openweather@jenslody.de>\n"
+"Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.4.2\n"
 
 #: clipCard.js:25
 msgid "Text"
-msgstr ""
+msgstr "Text"
 
 #: clipCard.js:26
 msgid "Link"
-msgstr ""
+msgstr "Link"
 
 #: clipCard.js:27
 msgid "Image"
-msgstr ""
+msgstr "Bild"
 
 #: clipCard.js:28 extension.js:340
 msgid "Code"
-msgstr ""
+msgstr "Code"
 
 #: clipCard.js:29
 msgid "Color"
-msgstr ""
+msgstr "Farbe"
 
 #: clipCard.js:34
 msgid "just now"
-msgstr ""
+msgstr "gerade eben"
 
 #: clipCard.js:35
 #, javascript-format
 msgid "%d min"
-msgstr ""
+msgstr "%d Min."
 
 #: clipCard.js:36
 #, javascript-format
 msgid "%d h"
-msgstr ""
+msgstr "%d Std."
 
 #: clipCard.js:37
 #, javascript-format
 msgid "%d d"
-msgstr ""
+msgstr "%d T."
 
 #: clipCard.js:150 clipCard.js:288
 msgid "Pin"
-msgstr ""
+msgstr "Anheften"
 
 #: clipCard.js:151
 msgid "Paste"
-msgstr ""
+msgstr "Einfügen"
 
 #: clipCard.js:154
 msgid "Share"
-msgstr ""
+msgstr "Teilen"
 
 #: clipCard.js:157
 msgid "Delete"
-msgstr ""
+msgstr "Löschen"
 
 #: clipCard.js:288
 msgid "Unpin"
-msgstr ""
+msgstr "Lösen"
 
 #: confirmDialog.js:131 confirmDialog.js:224
 msgid "Scan QR or type URL on same WiFi network"
-msgstr ""
+msgstr "QR scannen oder URL im selben WLAN eingeben"
 
 #: confirmDialog.js:188
 msgid "Close"
-msgstr ""
+msgstr "Schließen"
 
 #: confirmDialog.js:199 qrcode.js:494
 msgid "QR code"
-msgstr ""
+msgstr "QR-Code"
 
 #: confirmDialog.js:207
 msgid "Show as text page"
-msgstr ""
+msgstr "Als Textseite zeigen"
 
 #: confirmDialog.js:227 extension.js:598
 msgid "Cannot connect to a phone. Are you connected to a network?"
 msgstr ""
+"Keine Verbindung zu einem Telefon möglich. Besteht eine Netzwerkverbindung?"
 
 #: confirmDialog.js:235
 msgid "Text received from phone"
@@ -101,133 +104,137 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr "Zkopírováno do schránky"
+msgstr "In Zwischenablage kopiert"
 
 #: confirmDialog.js:243
 msgid "Receive another"
-msgstr ""
+msgstr "Weiteren Text empfangen"
 
 #: confirmDialog.js:249
 msgid "Done"
-msgstr ""
+msgstr "Fertig"
 
 #: extension.js:144
 msgid "Text will be here"
-msgstr "Zde bude text"
+msgstr "Text wird hier angezeigt"
 
 #: extension.js:294
 msgid "Type here to search..."
-msgstr "Vyhledávejte psaním…"
+msgstr "Text eingeben, um zu suchen…"
 
 #: extension.js:312
 msgid "Not recording"
-msgstr ""
+msgstr "Keine Aufzeichnung"
 
 #: extension.js:315
 msgid "What you copy is not being saved"
-msgstr ""
+msgstr "Kopierte Inhalte werden nicht gespeichert"
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr "Stop (proti úniku citlivých údajů)"
+msgstr "Privater Modus"
 
 #: extension.js:336
 msgid "All"
-msgstr ""
+msgstr "Alle"
 
 #: extension.js:337
 msgid "Pinned"
-msgstr ""
+msgstr "Angeheftet"
 
 #: extension.js:338
 msgid "Links"
-msgstr ""
+msgstr "Links"
 
 #: extension.js:339
 msgid "Images"
-msgstr ""
+msgstr "Bilder"
 
 #: extension.js:393
 msgid "Receive Text"
-msgstr ""
+msgstr "Text empfangen"
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr "Vyčistit historii"
+msgstr "Verlauf löschen"
 
 #: extension.js:407
 msgid "Restart timer"
-msgstr ""
+msgstr "Timer neu starten"
 
 #: extension.js:412
 msgid "Settings"
-msgstr "Nastavení"
+msgstr "Einstellungen"
 
 #: extension.js:444
 msgid "Nothing found"
-msgstr ""
+msgstr "Nichts gefunden"
 
 #: extension.js:444
-#, fuzzy
 msgid "Clipboard is empty"
-msgstr "Obsah schránky"
+msgstr "Zwischenablage ist leer"
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
-msgstr ""
+msgstr "Scannen, um den Link auf dem Handy zu öffnen"
 
 #: extension.js:594
 msgid "No network. The QR code holds the text itself."
-msgstr ""
+msgstr "Kein Netzwerk. Der QR-Code enthält den Text selbst."
 
 #: extension.js:619
 msgid "Clear all?"
-msgstr "Vyčistit vše?"
+msgstr "Alles löschen?"
 
 #: extension.js:620
 msgid "Are you sure you want to delete all clipboard items?"
-msgstr "Opravdu chcete smazat všechny položky schránky?"
+msgstr "Soll die Zwischenablage wirklich geleert werden?"
 
 #: extension.js:621
 msgid "This operation cannot be undone."
-msgstr "Tato operace nejde vrátit."
+msgstr "Diese Aktion kann nicht rückgängig gemacht werden."
 
 #: extension.js:623
 msgid "Clear"
-msgstr "Vyčistit"
+msgstr "Löschen"
 
 #: extension.js:623 extension.js:882
 msgid "Cancel"
-msgstr "Storno"
+msgstr "Abbrechen"
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr "Historie schránky vyčištěna"
+msgstr "Verlauf der Zwischenablage gelöscht"
 
 #: extension.js:643
 #, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr "Historie schránky vyčištěna"
+msgstr "Verlauf der Zwischenablage gelöscht"
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
-msgstr ""
+msgstr "Der Speicherordner kann nicht verwendet werden"
 
 #: extension.js:756
 msgid "The history file cannot be opened. New items will not be saved."
 msgstr ""
+"Die Verlaufsdatei kann nicht geöffnet werden. Neue Einträge werden nicht "
+"gespeichert."
 
 #: extension.js:757
 msgid "The history was saved by a newer version. New items will not be saved."
 msgstr ""
+"Der Verlauf wurde von einer neueren Version gespeichert. Neue Einträge "
+"werden nicht gespeichert."
 
 #: extension.js:758
 msgid "The storage folder is missing. New items will not be saved."
-msgstr ""
+msgstr "Der Speicherordner fehlt. Neue Einträge werden nicht gespeichert."
 
 #: extension.js:762
 msgid "The history file was damaged. A copy of it is in the storage folder."
 msgstr ""
+"Die Verlaufsdatei war beschädigt. Eine Kopie davon liegt im Speicherordner."
 
 #: extension.js:765
 #, javascript-format
@@ -235,257 +242,265 @@ msgid ""
 "Pinned items whose files are missing: %d. They come back if the files do "
 "within 30 days."
 msgstr ""
+"Angeheftete Einträge, deren Dateien fehlen: %d. Sie erscheinen wieder, wenn "
+"die Dateien innerhalb von 30 Tagen zurückkehren."
 
 #: extension.js:775
 msgid "The old history cannot be imported. Its files were not changed."
 msgstr ""
+"Der alte Verlauf kann nicht importiert werden. Seine Dateien wurden nicht "
+"verändert."
 
 #: extension.js:779
 #, javascript-format
 msgid "Items imported: %d"
-msgstr ""
+msgstr "Importierte Einträge: %d"
 
 #: extension.js:780
 #, javascript-format
 msgid "Already in the history: %d"
-msgstr ""
+msgstr "Bereits im Verlauf: %d"
 
 #: extension.js:781
 #, javascript-format
 msgid "Over the history size: %d"
-msgstr ""
+msgstr "Über der Verlaufsgröße: %d"
 
 #: extension.js:782
 #, javascript-format
 msgid "Missing or damaged: %d"
-msgstr ""
+msgstr "Fehlend oder beschädigt: %d"
 
 #: prefs.js:83
 msgid "What to show in top bar"
-msgstr "Co zobrazovat v horní liště"
+msgstr "Folgendes in oberer Leiste anzeigen"
 
 #: prefs.js:84
 msgid "Icon"
-msgstr "Ikona"
+msgstr "Symbol"
 
 #: prefs.js:84
 msgid "Clipboard Content"
-msgstr "Obsah schránky"
+msgstr "Inhalt der Zwischenablage"
 
 #: prefs.js:84
 msgid "Both"
-msgstr "Obojí"
+msgstr "Beides"
 
 #: prefs.js:84
 msgid "Neither"
-msgstr ""
+msgstr "Nichts"
 
 #: prefs.js:86
 msgid "Number of characters in top bar"
-msgstr "Počet znaků v horní liště"
+msgstr "Anzahl der Zeichen in oberer Leiste"
 
 #: prefs.js:87
 msgid "Remove down arrow in top bar"
-msgstr "Nezobrazovat šipku dolů v horní liště"
+msgstr "Pfeil in oberer Leiste ausblenden"
 
 #: prefs.js:97
 msgid "General"
-msgstr ""
+msgstr "Allgemein"
 
 #: prefs.js:98
 msgid "Menu"
-msgstr ""
+msgstr "Menü"
 
 #: prefs.js:99
 msgid "Preview lines"
-msgstr ""
+msgstr "Vorschauzeilen"
 
 #: prefs.js:100
 msgid "Show actions"
-msgstr ""
+msgstr "Aktionen anzeigen"
 
 #: prefs.js:100
 msgid "On hover"
-msgstr ""
+msgstr "Beim Überfahren"
 
 #: prefs.js:100
 msgid "Always"
-msgstr ""
+msgstr "Immer"
 
 #: prefs.js:102
 msgid "When selecting an item"
-msgstr ""
+msgstr "Beim Auswählen eines Eintrags"
 
 #: prefs.js:103
 msgid "Paste it immediately"
-msgstr ""
+msgstr "Sofort einfügen"
 
 #: prefs.js:104
 msgid "Move it to the top"
-msgstr ""
+msgstr "Nach oben verschieben"
 
 #: prefs.js:106
 msgid "Search"
-msgstr ""
+msgstr "Suche"
 
 #: prefs.js:107
 msgid "Case-sensitive search"
-msgstr ""
+msgstr "Groß-/Kleinschreibung beachten"
 
 #: prefs.js:108
 msgid "Regular expression matching in search"
-msgstr ""
+msgstr "Reguläre Ausdrücke in der Suche"
 
 #: prefs.js:110
 msgid "Top bar"
-msgstr ""
+msgstr "Obere Leiste"
 
 #: prefs.js:111
 msgid "Notifications"
-msgstr ""
+msgstr "Benachrichtigungen"
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr "Při zkopírování zobrazit oznámení"
+msgstr "Benachrichtigung beim Kopieren anzeigen"
 
 #: prefs.js:113
 #, fuzzy
 msgid "Show notification on cycle"
-msgstr "Při zkopírování zobrazit oznámení"
+msgstr "Benachrichtigung beim Kopieren anzeigen"
 
 #: prefs.js:121
 msgid "Use custom storage location"
-msgstr ""
+msgstr "Benutzerdefinierten Speicherort verwenden"
 
 #: prefs.js:122
 msgid "Your history moves along, unless the folder already contains one"
-msgstr ""
+msgstr "Der Verlauf zieht mit um, außer der Ordner enthält bereits einen"
 
 #: prefs.js:126
 msgid "History"
-msgstr ""
+msgstr "Verlauf"
 
 #: prefs.js:127
 msgid "Saving"
-msgstr ""
+msgstr "Speichern"
 
 #: prefs.js:128
 msgid "History Size"
-msgstr "Hloubka historie"
+msgstr "Größe des Verlaufs"
 
 #: prefs.js:129
 msgid "Pinned items do not count"
-msgstr ""
+msgstr "Angeheftete Einträge zählen nicht mit"
 
 #: prefs.js:130
 msgid "Save images in history"
-msgstr ""
+msgstr "Bilder im Verlauf speichern"
 
 #: prefs.js:131
 msgid "Remove whitespace around text"
-msgstr "Odebrat prázdné znaky kolem textu"
+msgstr "Leerzeichen vor und nach dem Text entfernen"
 
 #: prefs.js:133
 msgid "“Clear history” button"
-msgstr ""
+msgstr "Schaltfläche „Verlauf löschen“"
 
 #: prefs.js:134
 msgid "Ask before clearing"
-msgstr ""
+msgstr "Vor dem Löschen nachfragen"
 
 #: prefs.js:135
 msgid "Keep the current item"
-msgstr ""
+msgstr "Aktuellen Eintrag behalten"
 
 #: prefs.js:137
 msgid "Storage"
-msgstr ""
+msgstr "Speicher"
 
 #: prefs.js:140
 msgid "Maximum amount of text (MB)"
-msgstr ""
+msgstr "Maximale Textmenge (MB)"
 
 #: prefs.js:141
 msgid ""
 "Above this, the oldest texts that are not pinned are removed at the next "
 "start"
 msgstr ""
+"Darüber werden beim nächsten Start die ältesten nicht angehefteten Texte "
+"entfernt"
 
 #: prefs.js:148
 msgid "Storage folder"
-msgstr ""
+msgstr "Speicherordner"
 
 #: prefs.js:149
 msgid "Browse..."
-msgstr ""
+msgstr "Durchsuchen …"
 
 #: prefs.js:154
 msgid "Not set"
-msgstr ""
+msgstr "Nicht festgelegt"
 
 #: prefs.js:160
 msgid "Select Storage Folder"
-msgstr ""
+msgstr "Speicherordner auswählen"
 
 #: prefs.js:178
 msgid "Import history"
-msgstr ""
+msgstr "Verlauf importieren"
 
 #: prefs.js:179
 msgid ""
 "Adds the items of another history.json or of a registry.txt from Clipboard "
 "Indicator"
 msgstr ""
+"Fügt die Einträge einer anderen history.json oder einer registry.txt von "
+"Clipboard Indicator hinzu"
 
 #: prefs.js:181
 msgid "Choose file..."
-msgstr ""
+msgstr "Datei auswählen..."
 
 #: prefs.js:186
 msgid "Choose a history file"
-msgstr ""
+msgstr "Verlaufsdatei auswählen"
 
 #: prefs.js:206
 #, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr "Historie schránky vyčištěna"
+msgstr "Verlauf beim Neustart des Systems löschen"
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
-msgstr ""
+msgstr "Löschintervall (in Minuten)"
 
 #: prefs.js:211
 msgid "Privacy"
-msgstr ""
+msgstr "Datenschutz"
 
 #: prefs.js:213
 msgid "Automatic clearing"
-msgstr ""
+msgstr "Automatisches Löschen"
 
 #: prefs.js:214
-#, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr "Historie schránky vyčištěna"
+msgstr "Verlauf beim Neustart des Systems löschen"
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
-msgstr ""
+msgstr "Angeheftete Einträge werden ebenfalls gelöscht"
 
 #: prefs.js:219
 msgid "Disk"
-msgstr ""
+msgstr "Festplatte"
 
 #: prefs.js:220
 msgid "Save only pinned items to disk"
-msgstr ""
+msgstr "Nur angeheftete Einträge auf der Festplatte speichern"
 
 #: prefs.js:221
 msgid "Other items are lost when you lock the screen or log out"
 msgstr ""
+"Andere Einträge gehen beim Sperren des Bildschirms oder Abmelden verloren"
 
 #: prefs.js:233
 msgid "Choose from installed applications"
-msgstr ""
+msgstr "Aus installierten Anwendungen wählen"
 
 #: prefs.js:241
 msgid "Window class name, e.g. \"KeePassXC\""
@@ -501,54 +516,54 @@ msgstr ""
 
 #: prefs.js:274
 msgid "Remove"
-msgstr ""
+msgstr "Entfernen"
 
 #: prefs.js:284
 msgid "Search applications..."
-msgstr ""
+msgstr "Anwendungen suchen …"
 
 #: prefs.js:318
 msgid "Choose an application"
-msgstr ""
+msgstr "Anwendung auswählen"
 
 #: prefs.js:324
-#, fuzzy
 msgid "Enable shortcuts"
-msgstr "Klávesové zkratky"
+msgstr "Tastenkombinationen aktivieren"
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr "Přepnout nabídku"
+msgstr "Menü öffnen/schließen"
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr "Předchozí položka"
+msgstr "Vorheriger Eintrag"
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr "Následující položka"
+msgstr "Nächster Eintrag"
 
 #: prefs.js:334
 msgid "Shortcuts"
-msgstr ""
+msgstr "Tastenkombinationen"
 
 #: prefs.js:337
 msgid ""
 "Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
 "it off."
 msgstr ""
+"Zum Ändern auf ein Tastenkürzel klicken. Escape bricht ab, die Rücktaste "
+"schaltet es aus."
 
 #: prefs.js:352
 msgid "Disabled"
-msgstr ""
+msgstr "Deaktiviert"
 
 #: prefs.js:389
-#, fuzzy
 msgid "Enter shortcut"
-msgstr "Klávesové zkratky"
+msgstr "Tastenkombination eingeben"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -566,19 +581,20 @@ msgstr ""
 #: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
-msgstr "Vyhledávejte psaním…"
+msgstr "Text eingeben, um zu suchen…"
 
 #: qrcode.js:191
+#, fuzzy
 msgid "Connected to same WiFi network"
-msgstr ""
+msgstr "QR scannen oder URL im selben WLAN eingeben"
 
 #: qrcode.js:193
 msgid "Copy Text"
-msgstr ""
+msgstr "Text kopieren"
 
 #: qrcode.js:194
 msgid "Copied!"
-msgstr ""
+msgstr "Kopiert!"
 
 #: qrcode.js:196
 msgid "Sending..."
@@ -590,50 +606,120 @@ msgstr ""
 
 #: qrcode.js:198
 msgid "Press “Receive another” on your computer first"
-msgstr ""
+msgstr "Klicken Sie zuerst auf dem Computer auf „Weiteren Text empfangen“"
 
 #: qrcode.js:199
 msgid "The text is too long"
-msgstr ""
+msgstr "Der Text ist zu lang"
 
 #: qrcode.js:200
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr ""
+"Senden fehlgeschlagen. Wird der QR-Code noch auf dem Computer angezeigt?"
+
+#~ msgid "Maximum file size (MB)"
+#~ msgstr "Maximale Dateigröße (MB)"
+
+#~ msgid ""
+#~ "If the history file reaches this size, the next start keeps only the "
+#~ "pinned items. The old file is kept as a backup."
+#~ msgstr ""
+#~ "Erreicht die Verlaufsdatei diese Größe, bleiben beim nächsten Start nur "
+#~ "die angehefteten Einträge. Die alte Datei bleibt als Sicherung erhalten."
 
 #, fuzzy
 #~ msgid "Clipboard Indicator Plus"
-#~ msgstr "Historie schránky vyčištěna"
+#~ msgstr "Clipboard Indicator Plus"
+
+#~ msgid "QR Code (URL)"
+#~ msgstr "QR-Code (URL)"
+
+#~ msgid "QR Code"
+#~ msgstr "QR-Code"
+
+#~ msgid "Save to Downloads"
+#~ msgstr "In Downloads speichern"
 
 #, fuzzy
 #~ msgid "Failed to start clipboard sync"
-#~ msgstr "Zkopírováno do schránky"
+#~ msgstr "In Zwischenablage kopiert"
+
+#~ msgid ""
+#~ "If the history file reaches this size, the next start begins with an "
+#~ "empty history, without pinned items. The old file is kept as a backup."
+#~ msgstr ""
+#~ "Erreicht die Verlaufsdatei diese Größe, beginnt der nächste Start mit "
+#~ "einem leeren Verlauf, auch ohne angeheftete Einträge. Die alte Datei "
+#~ "bleibt als Sicherung erhalten."
 
 #~ msgid "Preview Size (characters)"
-#~ msgstr "Délka náhledu (znaky)"
+#~ msgstr "Vorschaugröße (Zeichen)"
 
-#, fuzzy
 #~ msgid "Max cache file size (MB)"
-#~ msgstr "Velikost mezipaměti nejvýše (KB)"
+#~ msgstr "Maximale Größe der Cachedatei (MB)"
 
-#, fuzzy
 #~ msgid "Cache only pinned items"
-#~ msgstr "Ukládat do mezipaměti pouze oblíbené"
+#~ msgstr "Nur Favoriten im Cache behalten"
 
 #~ msgid "Show confirmation on Clear History"
-#~ msgstr "Zobrazit oznámení při mazání historie"
+#~ msgstr "Bestätigung beim Löschen des Verlaufs anzeigen"
 
 #~ msgid "Move item to the top after selection"
-#~ msgstr "Po výběru posunout položku na začátek seznamu"
+#~ msgstr "Eintrag nach Auswahl nach oben verschieben"
+
+#~ msgid "Keep selected entry after Clear History"
+#~ msgstr "Gewählten Eintrag beim Löschen des Verlaufs beibehalten"
+
+#~ msgid "Show paste buttons"
+#~ msgstr "Schaltflächen zum Einfügen anzeigen"
+
+#~ msgid "Adds a paste button to each entry that lets you paste it directly"
+#~ msgstr "Fügt jedem Eintrag eine Schaltfläche zum direkten Einfügen hinzu"
+
+#~ msgid "Place the pinned section on the bottom"
+#~ msgstr "Favoriten am Ende der Liste anzeigen"
+
+#~ msgid "Requires restarting the extension"
+#~ msgstr "Erfordert Neustart der Erweiterung"
+
+#~ msgid "Store clipboard history in a custom folder instead of ~/.cache/"
+#~ msgstr ""
+#~ "Zwischenablageverlauf in einem benutzerdefinierten Ordner speichern statt "
+#~ "in ~/.cache/"
+
+#~ msgid "UI"
+#~ msgstr "Oberfläche"
+
+#~ msgid "Behavior"
+#~ msgstr "Verhalten"
+
+#~ msgid "Changes require restarting GNOME Shell to take effect"
+#~ msgstr "Änderungen erfordern Neustart der GNOME Shell"
+
+#~ msgid "Limits"
+#~ msgstr "Grenzwerte"
+
+#~ msgid "Topbar"
+#~ msgstr "Obere Leiste"
 
 #, fuzzy
 #~ msgid "Clipboard Sync"
-#~ msgstr "Obsah schránky"
+#~ msgstr "Inhalt der Zwischenablage"
+
+#~ msgid "Manage and access your copied items"
+#~ msgstr "Kopierte Elemente verwalten und zugreifen"
+
+#~ msgid "Last Copied Text"
+#~ msgstr "Zuletzt kopierter Text"
+
+#~ msgid "Fetched just now"
+#~ msgstr "Gerade abgerufen"
+
+#~ msgid "Tap text to select if button doesn't work"
+#~ msgstr "Text antippen zum Auswählen, falls Button nicht funktioniert"
 
 #~ msgid "Refresh Interval (ms)"
-#~ msgstr "Interval obnovování (ms)"
+#~ msgstr "Aktualisierungsintervall (ms)"
 
 #~ msgid "Enable Deletion"
-#~ msgstr "Zapnout mazání"
-
-#~ msgid "Disable cache file"
-#~ msgstr "Nepoužívat mezipaměť (soubor)"
+#~ msgstr "Löschen ermöglichen"

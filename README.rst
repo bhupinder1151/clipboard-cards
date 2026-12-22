@@ -1,13 +1,13 @@
-==============================
-PasteCards - Clipboard Manager
-==============================
+===============
+Clipboard Cards
+===============
 
-Copied something, then copied something else, and lost the first one? PasteCards remembers what you
+Copied something, then copied something else, and lost the first one? Clipboard Cards remembers what you
 copy on your GNOME desktop. Click its icon in the top bar, find what you need, and use it again.
 
 .. image:: ./screenshot.png
   :width: 466
-  :alt: The PasteCards menu with a search field, filters, and cards for a text, an image, code, a color and a link
+  :alt: The Clipboard Cards menu with a search field, filters, and cards for a text, an image, code, a color and a link
 
 What you can do
 ---------------
@@ -37,21 +37,21 @@ Install
 
 You need GNOME 46, 49, 50 or 51. To see yours, open Settings, then *System* and *About*.
 
-PasteCards is not in the GNOME extension store yet. Until then, install it with these commands.
+Clipboard Cards is not in the GNOME extension store yet. Until then, install it with these commands.
 
 1. Open a terminal and install the tools. On Ubuntu or Debian::
 
     sudo apt install git make gettext libglib2.0-bin
 
-2. Download and install PasteCards::
+2. Download and install Clipboard Cards::
 
-    git clone https://github.com/bhupinder1151/pastecards.git
-    cd pastecards
+    git clone https://github.com/bhupinder1151/clipboard-cards.git
+    cd clipboard-cards
     make install
 
 3. Log out and in again, then turn it on::
 
-    gnome-extensions enable pastecards@bhupinder1151.github.io
+    gnome-extensions enable clipboard-cards@bhupinder1151.github.io
 
 A clipboard icon appears in the top bar.
 
@@ -79,19 +79,19 @@ Questions
   As many items as you choose in the settings, up to 1000. Pinned items do not count.
 
 **Where is my history?**
-  In the hidden folder ``~/.local/state/pastecards@bhupinder1151.github.io``. You can choose another folder in the settings.
+  In the hidden folder ``~/.local/state/clipboard-cards@bhupinder1151.github.io``. You can choose another folder in the settings.
 
 **Can I bring my history from Clipboard Indicator?**
   Yes. Open the settings, choose *Import history*, and select ``registry.txt`` in the hidden folder
   ``~/.cache/clipboard-indicator@tudmotu.com``.
 
 **Something does not work. What now?**
-  Please `report it <https://github.com/bhupinder1151/pastecards/issues>`_, with your GNOME version and what you did.
+  Please `report it <https://github.com/bhupinder1151/clipboard-cards/issues>`_, with your GNOME version and what you did.
 
 Coming from Clipboard Indicator Plus
 ------------------------------------
 
-This is the old name of PasteCards. To keep your settings and shortcuts, run these commands instead of
+This is an older name of Clipboard Cards. To keep your settings and shortcuts, run these commands instead of
 step 3 above. They need the package ``dconf-cli``::
 
     gnome-extensions disable clipboard-indicator-plus
@@ -106,10 +106,10 @@ The old files are never changed, so they still hold what you copied. When everyt
 Credits and licence
 -------------------
 
-PasteCards is based on `Clipboard Indicator <https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator>`_
+Clipboard Cards is based on `Clipboard Indicator <https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator>`_
 by Yotam Bar-On (Tudmotu) and contributors. Thank you! This is not the official Clipboard Indicator.
 
-Most of the code that PasteCards adds was written with AI. Files with such code say so at the top.
+Most of the code that Clipboard Cards adds was written with AI. Files with such code say so at the top.
 
 It is free software under the MIT licence, see ``LICENSE``.
 

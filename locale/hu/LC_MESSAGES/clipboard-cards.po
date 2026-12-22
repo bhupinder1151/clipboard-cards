@@ -1,22 +1,22 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# Hungarian translation for gnome-shell-extension-clipboard-indicator.
+# Copyright (C) 2014-2015, Yotam Bar-On
+# This file is distributed under the same license as the gnome-shell-extension-clipboard-indicator package.
+# uno20001 <regisztralo111@gmail.com>, 2020.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: 2024-11-19 14:49+0900\n"
-"Last-Translator: \n"
+"PO-Revision-Date: 2020-10-31 16:25+0100\n"
+"Last-Translator: Meskó Balázs <mesko.balazs@fsf.hu>\n"
 "Language-Team: \n"
-"Language: ko\n"
+"Language: hu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.4.2\n"
+"X-Generator: Poedit 2.4.1\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: clipCard.js:25
 msgid "Text"
@@ -103,7 +103,7 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr "클립보드에 복사됨"
+msgstr "Vágólapra másolva"
 
 #: confirmDialog.js:243
 msgid "Receive another"
@@ -115,11 +115,11 @@ msgstr ""
 
 #: extension.js:144
 msgid "Text will be here"
-msgstr "텍스트가 여기에 표시됩니다"
+msgstr "A szöveg itt fog megjelenni"
 
 #: extension.js:294
 msgid "Type here to search..."
-msgstr "검색하려면 입력..."
+msgstr "Írjon ide a kereséshez…"
 
 #: extension.js:312
 msgid "Not recording"
@@ -131,7 +131,7 @@ msgstr ""
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr "프라이빗 모드"
+msgstr "Privát mód"
 
 #: extension.js:336
 msgid "All"
@@ -155,7 +155,7 @@ msgstr ""
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr "기록 지우기"
+msgstr "Előzmények törlése"
 
 #: extension.js:407
 msgid "Restart timer"
@@ -163,15 +163,16 @@ msgstr ""
 
 #: extension.js:412
 msgid "Settings"
-msgstr "설정"
+msgstr "Beállítások"
 
 #: extension.js:444
 msgid "Nothing found"
 msgstr ""
 
 #: extension.js:444
+#, fuzzy
 msgid "Clipboard is empty"
-msgstr "클립보드가 비었습니다"
+msgstr "Vágólap tartalma"
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
@@ -183,32 +184,32 @@ msgstr ""
 
 #: extension.js:619
 msgid "Clear all?"
-msgstr "모두 지우시겠습니까?"
+msgstr "Összes törlése?"
 
 #: extension.js:620
 msgid "Are you sure you want to delete all clipboard items?"
-msgstr "모든 클립보드 항목을 지우시겠습니까?"
+msgstr "Biztos, hogy törli az összes vágólapelemet?"
 
 #: extension.js:621
 msgid "This operation cannot be undone."
-msgstr "이 동작은 되돌릴 수 없습니다."
+msgstr "Ez a művelet nem vonható vissza."
 
 #: extension.js:623
 msgid "Clear"
-msgstr "지우기"
+msgstr "Törlés"
 
 #: extension.js:623 extension.js:882
 msgid "Cancel"
-msgstr "취소"
+msgstr "Mégse"
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr "클립보드 기록을 지움"
+msgstr "Vágólap előzmények törölve"
 
 #: extension.js:643
 #, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr "클립보드 기록을 지움"
+msgstr "Vágólap előzmények törölve"
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
@@ -263,19 +264,19 @@ msgstr ""
 
 #: prefs.js:83
 msgid "What to show in top bar"
-msgstr ""
+msgstr "Mi legyen látható a felső sávban"
 
 #: prefs.js:84
 msgid "Icon"
-msgstr "아이콘"
+msgstr "Ikon"
 
 #: prefs.js:84
 msgid "Clipboard Content"
-msgstr "클립보드 내용"
+msgstr "Vágólap tartalma"
 
 #: prefs.js:84
 msgid "Both"
-msgstr ""
+msgstr "Mindkettő"
 
 #: prefs.js:84
 msgid "Neither"
@@ -283,11 +284,11 @@ msgstr ""
 
 #: prefs.js:86
 msgid "Number of characters in top bar"
-msgstr ""
+msgstr "Karakterek száma a felső sávban"
 
 #: prefs.js:87
 msgid "Remove down arrow in top bar"
-msgstr ""
+msgstr "A lefelé mutató nyíl eltávolítása a felső sávból"
 
 #: prefs.js:97
 msgid "General"
@@ -343,15 +344,16 @@ msgstr ""
 
 #: prefs.js:111
 msgid "Notifications"
-msgstr "알림"
+msgstr ""
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr ""
+msgstr "Értesítés vágólapra másoláskor"
 
 #: prefs.js:113
+#, fuzzy
 msgid "Show notification on cycle"
-msgstr ""
+msgstr "Értesítés vágólapra másoláskor"
 
 #: prefs.js:121
 msgid "Use custom storage location"
@@ -371,7 +373,7 @@ msgstr ""
 
 #: prefs.js:128
 msgid "History Size"
-msgstr "기록 크기"
+msgstr "Előzmények száma"
 
 #: prefs.js:129
 msgid "Pinned items do not count"
@@ -383,7 +385,7 @@ msgstr ""
 
 #: prefs.js:131
 msgid "Remove whitespace around text"
-msgstr ""
+msgstr "Szóközök eltávolítása a szöveg körül"
 
 #: prefs.js:133
 msgid "“Clear history” button"
@@ -448,7 +450,7 @@ msgstr ""
 #: prefs.js:206
 #, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr "클립보드 기록을 지움"
+msgstr "Vágólap előzmények törölve"
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
@@ -465,7 +467,7 @@ msgstr ""
 #: prefs.js:214
 #, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr "클립보드 기록을 지움"
+msgstr "Vágólap előzmények törölve"
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
@@ -512,20 +514,21 @@ msgid "Choose an application"
 msgstr ""
 
 #: prefs.js:324
+#, fuzzy
 msgid "Enable shortcuts"
-msgstr ""
+msgstr "Gyorsbillentyűk"
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr ""
+msgstr "Menü megnyitása/bezárása"
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr ""
+msgstr "Előző"
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr ""
+msgstr "Következő"
 
 #: prefs.js:334
 msgid "Shortcuts"
@@ -542,11 +545,12 @@ msgid "Disabled"
 msgstr ""
 
 #: prefs.js:389
+#, fuzzy
 msgid "Enter shortcut"
-msgstr ""
+msgstr "Gyorsbillentyűk"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -564,7 +568,7 @@ msgstr ""
 #: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
-msgstr "검색하려면 입력..."
+msgstr "Írjon ide a kereséshez…"
 
 #: qrcode.js:191
 msgid "Connected to same WiFi network"
@@ -600,30 +604,36 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "Clipboard Indicator Plus"
-#~ msgstr "클립보드 기록을 지움"
+#~ msgstr "Vágólap előzmények törölve"
 
 #, fuzzy
 #~ msgid "Failed to start clipboard sync"
-#~ msgstr "클립보드에 복사됨"
+#~ msgstr "Vágólapra másolva"
 
 #~ msgid "Preview Size (characters)"
-#~ msgstr "미리보기 크기 (글자 수)"
+#~ msgstr "Előnézet mérete (karakter)"
 
+#, fuzzy
 #~ msgid "Max cache file size (MB)"
-#~ msgstr "최대 캐시 파일 크기 (MB)"
+#~ msgstr "Gyorsítótár mérete (KiB)"
 
+#, fuzzy
 #~ msgid "Cache only pinned items"
-#~ msgstr "고정된 항목만 캐시하기"
+#~ msgstr "Csak a kedvencek gyorsítótárazása"
 
-#~ msgid "Requires restarting the extension"
-#~ msgstr "확장 재시작이 필요합니다"
+#, fuzzy
+#~ msgid "Show confirmation on Clear History"
+#~ msgstr "Értesítés vágólapra másoláskor"
 
-#~ msgid "UI"
-#~ msgstr "UI"
-
-#~ msgid "Topbar"
-#~ msgstr "상단바"
+#~ msgid "Move item to the top after selection"
+#~ msgstr "Első helyre mozgatás kiválasztás után"
 
 #, fuzzy
 #~ msgid "Clipboard Sync"
-#~ msgstr "클립보드 내용"
+#~ msgstr "Vágólap tartalma"
+
+#~ msgid "Refresh Interval (ms)"
+#~ msgstr "Frissítési időköz (ms)"
+
+#~ msgid "Enable Deletion"
+#~ msgstr "Törlés engedélyezése"

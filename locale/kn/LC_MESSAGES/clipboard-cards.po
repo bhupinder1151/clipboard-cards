@@ -1,16 +1,17 @@
-# Basque translation for gnome-shell-extension-clipboard-indicator.
-# This file is distributed under the same license as the Dash to Dock package.
-# Ibai Oihanguren Sala <ibai@oihanguren.com>, 2020.
+# Kannada translations for PACKAGE package.
+# Copyright (C) 2024 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# Sachin <sachin.aralapura@gmail.com>, 2024.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: gnome-shell-extension-clipboard-indicator\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: 2020-10-05 23:34+0200\n"
-"Last-Translator: Ibai Oihanguren Sala <ibai@oihanguren.com>\n"
-"Language-Team: \n"
-"Language: eu\n"
+"PO-Revision-Date: 2024-12-20 23:19+0530\n"
+"Last-Translator: Sachin <sachin.aralapura@gmail.com>\n"
+"Language-Team: Kannada <debian-l10n-kannada@lists.debian.org>\n"
+"Language: kn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -100,7 +101,7 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr "Arbelera kopiatuta"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ"
 
 #: confirmDialog.js:243
 msgid "Receive another"
@@ -112,11 +113,11 @@ msgstr ""
 
 #: extension.js:144
 msgid "Text will be here"
-msgstr "Testua hemen azalduko da"
+msgstr "ಪಠ್ಯ ಇಲ್ಲಿ ಇರುತ್ತದೆ"
 
 #: extension.js:294
 msgid "Type here to search..."
-msgstr "Idatzi hemen bilatzeko..."
+msgstr "ಹುಡುಕಲು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ..."
 
 #: extension.js:312
 msgid "Not recording"
@@ -128,7 +129,7 @@ msgstr ""
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr "Modu pribatua"
+msgstr "ಖಾಸಗಿ ಮೋಡ್"
 
 #: extension.js:336
 msgid "All"
@@ -152,7 +153,7 @@ msgstr ""
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr "Garbitu historia"
+msgstr "ಇತಿಹಾಸವನ್ನು ಅಳಿಸಿ"
 
 #: extension.js:407
 msgid "Restart timer"
@@ -160,16 +161,15 @@ msgstr ""
 
 #: extension.js:412
 msgid "Settings"
-msgstr "Ezarpenak"
+msgstr "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
 
 #: extension.js:444
 msgid "Nothing found"
 msgstr ""
 
 #: extension.js:444
-#, fuzzy
 msgid "Clipboard is empty"
-msgstr "Arbelaren edukia"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಖಾಲಿಯಾಗಿದೆ"
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
@@ -181,32 +181,32 @@ msgstr ""
 
 #: extension.js:619
 msgid "Clear all?"
-msgstr "Guztia garbitu?"
+msgstr "ಎಲ್ಲಾ ಅಳಿಸಬಹುದೇ?"
 
 #: extension.js:620
 msgid "Are you sure you want to delete all clipboard items?"
-msgstr "Ziur arbeleko elementu guztiak kendu nahi dituzula?"
+msgstr "ನೀವು ಎಲ್ಲಾ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಐಟಂಗಳನ್ನು ಅಳಿಸಲು ಖಚಿತವೇ?"
 
 #: extension.js:621
 msgid "This operation cannot be undone."
-msgstr "Ezin da eragiketa hau desegin."
+msgstr "ಈ ಕಾರ್ಯವನ್ನು ಹಿಂತೆಗೆದುಕೊಳ್ಳಲು ಸಾಧ್ಯವಿಲ್ಲ."
 
 #: extension.js:623
 msgid "Clear"
-msgstr "Garbitu"
+msgstr "ಅಳಿಸಿ"
 
 #: extension.js:623 extension.js:882
 msgid "Cancel"
-msgstr "Utzi"
+msgstr "ರದ್ದುಗೊಳಿಸಿ"
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr "Arbelaren historia garbituta"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಇತಿಹಾಸ ಅಳಿಸಲಾಗಿದೆ"
 
 #: extension.js:643
 #, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr "Arbelaren historia garbituta"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಇತಿಹಾಸ ಅಳಿಸಲಾಗಿದೆ"
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
@@ -261,31 +261,31 @@ msgstr ""
 
 #: prefs.js:83
 msgid "What to show in top bar"
-msgstr "Zer erakutsi goiko barran"
+msgstr "ಟಾಪ್ ಬಾರ್‌ನಲ್ಲಿ ಏನು ತೋರಿಸಬೇಕು"
 
 #: prefs.js:84
 msgid "Icon"
-msgstr "Ikonoa"
+msgstr "ಚಿಹ್ನೆ"
 
 #: prefs.js:84
 msgid "Clipboard Content"
-msgstr "Arbelaren edukia"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ವಿಷಯ"
 
 #: prefs.js:84
 msgid "Both"
-msgstr "Biak"
+msgstr "ಎರಡೂ"
 
 #: prefs.js:84
 msgid "Neither"
-msgstr ""
+msgstr "ಯಾವುದೂ ಇಲ್ಲ"
 
 #: prefs.js:86
 msgid "Number of characters in top bar"
-msgstr "Goiko barrako karaktere kopurua"
+msgstr "ಟಾಪ್ ಬಾರ್‌ನ ಅಕ್ಷರಗಳ ಸಂಖ್ಯೆ"
 
 #: prefs.js:87
 msgid "Remove down arrow in top bar"
-msgstr "Kendu beheranzko gezia goiko barran"
+msgstr "ಟಾಪ್ ಬಾರ್‌ನ ಕೆಳಗಿನ ಬಾಣವನ್ನು ತೆಗೆದುಹಾಕಿ"
 
 #: prefs.js:97
 msgid "General"
@@ -341,16 +341,16 @@ msgstr ""
 
 #: prefs.js:111
 msgid "Notifications"
-msgstr ""
+msgstr "ಅಧಿಸೂಚನೆಗಳು"
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr "Erakutsi jakinarazpena kopiatzean"
+msgstr "ನಕಲಿಸಿದಾಗ ಅಧಿಸೂಚನೆ ತೋರಿಸಿ"
 
 #: prefs.js:113
 #, fuzzy
 msgid "Show notification on cycle"
-msgstr "Erakutsi jakinarazpena kopiatzean"
+msgstr "ನಕಲಿಸಿದಾಗ ಅಧಿಸೂಚನೆ ತೋರಿಸಿ"
 
 #: prefs.js:121
 msgid "Use custom storage location"
@@ -370,7 +370,7 @@ msgstr ""
 
 #: prefs.js:128
 msgid "History Size"
-msgstr "Historiaren tamaina"
+msgstr "ಇತಿಹಾಸದ ಗಾತ್ರ"
 
 #: prefs.js:129
 msgid "Pinned items do not count"
@@ -382,7 +382,7 @@ msgstr ""
 
 #: prefs.js:131
 msgid "Remove whitespace around text"
-msgstr "Kendu testuaren inguruko hutsuneak"
+msgstr "ಪಠ್ಯದ ಸುತ್ತಲಿನ ಖಾಲಿ ಸ್ಥಳವನ್ನು ತೆಗೆದುಹಾಕಿ"
 
 #: prefs.js:133
 msgid "“Clear history” button"
@@ -447,7 +447,7 @@ msgstr ""
 #: prefs.js:206
 #, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr "Arbelaren historia garbituta"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಇತಿಹಾಸ ಅಳಿಸಲಾಗಿದೆ"
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
@@ -464,7 +464,7 @@ msgstr ""
 #: prefs.js:214
 #, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr "Arbelaren historia garbituta"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಇತಿಹಾಸ ಅಳಿಸಲಾಗಿದೆ"
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
@@ -511,25 +511,24 @@ msgid "Choose an application"
 msgstr ""
 
 #: prefs.js:324
-#, fuzzy
 msgid "Enable shortcuts"
-msgstr "Laster-teklak"
+msgstr "ಶಾರ್ಟ್‌ಕಟ್‌ಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ"
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr "Erakutsi/ezkutatu menua"
+msgstr "ಮೆನು ಪರಿವರ್ತನೆ ಮಾಡಿ"
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr "Aurreko sarrera"
+msgstr "ಹಿಂದಿನ ಎಂಟ್ರಿ"
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr "Hurrengo sarrera"
+msgstr "ಮುಂದಿನ ಎಂಟ್ರಿ"
 
 #: prefs.js:334
 msgid "Shortcuts"
-msgstr ""
+msgstr "ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು"
 
 #: prefs.js:337
 msgid ""
@@ -539,15 +538,14 @@ msgstr ""
 
 #: prefs.js:352
 msgid "Disabled"
-msgstr ""
+msgstr "ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ"
 
 #: prefs.js:389
-#, fuzzy
 msgid "Enter shortcut"
-msgstr "Laster-teklak"
+msgstr "ಶಾರ್ಟ್‌ಕಟ್ ನಮೂದಿಸಿ"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -565,7 +563,7 @@ msgstr ""
 #: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
-msgstr "Idatzi hemen bilatzeko..."
+msgstr "ಹುಡುಕಲು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ..."
 
 #: qrcode.js:191
 msgid "Connected to same WiFi network"
@@ -601,36 +599,51 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "Clipboard Indicator Plus"
-#~ msgstr "Arbelaren historia garbituta"
+#~ msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಇತಿಹಾಸ ಅಳಿಸಲಾಗಿದೆ"
 
 #, fuzzy
 #~ msgid "Failed to start clipboard sync"
-#~ msgstr "Arbelera kopiatuta"
+#~ msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ"
 
 #~ msgid "Preview Size (characters)"
-#~ msgstr "Aurrebistaren tamaina (karaktereak)"
+#~ msgstr "ಪೂರ್ವವೀಕ್ಷಣಾ ಗಾತ್ರ (ಅಕ್ಷರಗಳು)"
 
-#, fuzzy
 #~ msgid "Max cache file size (MB)"
-#~ msgstr "Cache fitxategiaren gehienezko tamaina (kb)"
+#~ msgstr "ಗರಿಷ್ಠ ಕಾಚೆ ಫೈಲ್ ಗಾತ್ರ (MB)"
 
-#, fuzzy
 #~ msgid "Cache only pinned items"
-#~ msgstr "Cacheratu gogokoak soilik"
+#~ msgstr "ಪಿನ್ ಮಾಡಿರುವ ಐಟಂಗಳನ್ನು ಮಾತ್ರ ಕಾಶೆ ಮಾಡಿ"
 
-#, fuzzy
 #~ msgid "Show confirmation on Clear History"
-#~ msgstr "Erakutsi jakinarazpena kopiatzean"
+#~ msgstr "ಇತಿಹಾಸವನ್ನು ಅಳಿಸುವಾಗ ದೃಢೀಕರಣ ತೋರಿಸಿ"
 
 #~ msgid "Move item to the top after selection"
-#~ msgstr "Eraman elementua goraino hautatu ostean"
+#~ msgstr "ಆಯ್ಕೆ ಮಾಡಿದ ನಂತರ ಐಟಂವನ್ನು ಮೇಲಕ್ಕೆ ಸರಿಸಿ"
+
+#~ msgid "Keep selected entry after Clear History"
+#~ msgstr "ಇತಿಹಾಸ ಅಳಿಸಿದ ನಂತರ ಆಯ್ಕೆ ಮಾಡಿದ ಎಂಟ್ರಿಯನ್ನು ಉಳಿಸಿ"
+
+#~ msgid "Show paste buttons"
+#~ msgstr "ಪೇಸ್ಟ್ ಬಟನ್‌ಗಳನ್ನು ತೋರಿಸಿ"
+
+#~ msgid "Adds a paste button to each entry that lets you paste it directly"
+#~ msgstr "ಪ್ರತ್ಯೇಕ ಎಂಟ್ರಿಗೆ ನೇರವಾಗಿ ಪೇಸ್ಟ್ ಮಾಡಲು ಪೇಸ್ಟ್ ಬಟನ್ ಸೇರಿಸುತ್ತದೆ"
+
+#~ msgid "Place the pinned section on the bottom"
+#~ msgstr "ಪಿನ್ ಮಾಡಿರುವ ವಿಭಾಗವನ್ನು ಕೆಳಭಾಗದಲ್ಲಿ ಇರಿಸಿ"
+
+#~ msgid "Requires restarting the extension"
+#~ msgstr "ವಿಸ್ತರಣೆಯನ್ನು ಮರುಪ್ರಾರಂಭಿಸಲು ಅಗತ್ಯವಿದೆ"
+
+#~ msgid "UI"
+#~ msgstr "ಬಳಕೆದಾರ ಇಂಟರ್‌ಫೇಸ್"
+
+#~ msgid "Limits"
+#~ msgstr "ಮಿತಿಗಳು"
+
+#~ msgid "Topbar"
+#~ msgstr "ಟಾಪ್‌ಬಾರ್"
 
 #, fuzzy
 #~ msgid "Clipboard Sync"
-#~ msgstr "Arbelaren edukia"
-
-#~ msgid "Refresh Interval (ms)"
-#~ msgstr "Berritze-maiztasuna (ms)"
-
-#~ msgid "Enable Deletion"
-#~ msgstr "Gaitu ezabaketa"
+#~ msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ವಿಷಯ"

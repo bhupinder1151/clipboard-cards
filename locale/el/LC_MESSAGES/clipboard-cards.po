@@ -3,19 +3,20 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"PO-Revision-Date: 2017-05-04 17:27+0300\n"
+"Last-Translator: Raphael Rochet <raphael@rri.fr>\n"
+"Language-Team: \n"
+"Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 2.0.1\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: clipCard.js:25
 msgid "Text"
@@ -102,7 +103,7 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr ""
+msgstr "Αντεγραμμένο στο πρόχειρο"
 
 #: confirmDialog.js:243
 msgid "Receive another"
@@ -130,7 +131,7 @@ msgstr ""
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr ""
+msgstr "Ιδιωτική λειτουργία"
 
 #: extension.js:336
 msgid "All"
@@ -154,7 +155,7 @@ msgstr ""
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr ""
+msgstr "Εκκάθαρση ιστορικού"
 
 #: extension.js:407
 msgid "Restart timer"
@@ -162,15 +163,16 @@ msgstr ""
 
 #: extension.js:412
 msgid "Settings"
-msgstr ""
+msgstr "Ρυθμίσεις"
 
 #: extension.js:444
 msgid "Nothing found"
 msgstr ""
 
 #: extension.js:444
+#, fuzzy
 msgid "Clipboard is empty"
-msgstr ""
+msgstr "Κενό ιστορικό"
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
@@ -202,11 +204,12 @@ msgstr ""
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr ""
+msgstr "Κενό ιστορικό"
 
 #: extension.js:643
+#, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr ""
+msgstr "Κενό ιστορικό"
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
@@ -345,11 +348,12 @@ msgstr ""
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr ""
+msgstr "Εμφάνιση ειδοποίησης με την αντιγραφή"
 
 #: prefs.js:113
+#, fuzzy
 msgid "Show notification on cycle"
-msgstr ""
+msgstr "Εμφάνιση ειδοποίησης με την αντιγραφή"
 
 #: prefs.js:121
 msgid "Use custom storage location"
@@ -369,7 +373,7 @@ msgstr ""
 
 #: prefs.js:128
 msgid "History Size"
-msgstr ""
+msgstr "Μέγεθος ιστορικού"
 
 #: prefs.js:129
 msgid "Pinned items do not count"
@@ -444,8 +448,9 @@ msgid "Choose a history file"
 msgstr ""
 
 #: prefs.js:206
+#, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr ""
+msgstr "Κενό ιστορικό"
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
@@ -460,8 +465,9 @@ msgid "Automatic clearing"
 msgstr ""
 
 #: prefs.js:214
+#, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr ""
+msgstr "Κενό ιστορικό"
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
@@ -508,20 +514,21 @@ msgid "Choose an application"
 msgstr ""
 
 #: prefs.js:324
+#, fuzzy
 msgid "Enable shortcuts"
-msgstr ""
+msgstr "Συντομεύσεις πληκτρολογίου"
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr ""
+msgstr "Εμφάνιση/Απόκρυψη μενού"
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr ""
+msgstr "Προηγούμενη καταχώρηση"
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr ""
+msgstr "Επόμενη καταχώρηση"
 
 #: prefs.js:334
 msgid "Shortcuts"
@@ -538,11 +545,12 @@ msgid "Disabled"
 msgstr ""
 
 #: prefs.js:389
+#, fuzzy
 msgid "Enter shortcut"
-msgstr ""
+msgstr "Συντομεύσεις πληκτρολογίου"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -592,3 +600,29 @@ msgstr ""
 #: qrcode.js:200
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Clipboard Indicator Plus"
+#~ msgstr "Κενό ιστορικό"
+
+#, fuzzy
+#~ msgid "Failed to start clipboard sync"
+#~ msgstr "Αντεγραμμένο στο πρόχειρο"
+
+#~ msgid "Preview Size (characters)"
+#~ msgstr "Μέγεθος προεπισκόπησης (χαρακτήρες)"
+
+#, fuzzy
+#~ msgid "Max cache file size (MB)"
+#~ msgstr "Μέγιστο μέγεθος αρχείων κρυφής μνήμης (kb)"
+
+#, fuzzy
+#~ msgid "Show confirmation on Clear History"
+#~ msgstr "Εμφάνιση ειδοποίησης με την αντιγραφή"
+
+#, fuzzy
+#~ msgid "Clipboard Sync"
+#~ msgstr "Κενό ιστορικό"
+
+#~ msgid "Refresh Interval (ms)"
+#~ msgstr "Διάστημα επαναφόρτωσης (ms)"

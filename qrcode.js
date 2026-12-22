@@ -183,7 +183,7 @@ export class TextServer {
     }
 
     #serveHtmlPage(msg) {
-        const titleStr = _('PasteCards');
+        const titleStr = _('Clipboard Cards');
         const subtitleStr = _('Share clipboard between devices');
         const fromLaptopStr = _('From Laptop');
         const toLaptopStr = _('Send to Laptop');

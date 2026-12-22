@@ -1,22 +1,20 @@
-# Catalan translation for gnome-shell-extension-clipboard-indicator.
-# Copyright (C) 2018 THE PACKAGE'S COPYRIGHT HOLDER
+# Czech translation for gnome-shell-extension-clipboard-indicator.
+# Copyright (C) 2014-2017, Yotam Bar-On
 # This file is distributed under the same license as the gnome-shell-extension-clipboard-indicator package.
-# Adolfo Jayme Barrientos <fitojb@ubuntu.com>, 2018.
+# Daniel Rusek <mail@asciiwolf.com>, 2017.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: gnome-shell-extension-clipboard-indicator\n"
+"Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: 2018-03-10 10:10-0600\n"
-"Last-Translator: Ahmed Ayman <ahmedayman055g@gmail.com>\n"
+"PO-Revision-Date: 2022-03-21 20:40+0100\n"
+"Last-Translator: Radek Šťastný <dedkus@gmail.com>\n"
 "Language-Team: \n"
-"Language: ca\n"
+"Language: cs\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 2.0.6\n"
 
 #: clipCard.js:25
 msgid "Text"
@@ -103,7 +101,7 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr "تم النسخ في الحافظة"
+msgstr "Zkopírováno do schránky"
 
 #: confirmDialog.js:243
 msgid "Receive another"
@@ -115,11 +113,11 @@ msgstr ""
 
 #: extension.js:144
 msgid "Text will be here"
-msgstr "النص سيكون هنا"
+msgstr "Zde bude text"
 
 #: extension.js:294
 msgid "Type here to search..."
-msgstr "...اكتب هنا للبحث"
+msgstr "Vyhledávejte psaním…"
 
 #: extension.js:312
 msgid "Not recording"
@@ -131,7 +129,7 @@ msgstr ""
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr "الوضع السري"
+msgstr "Stop (proti úniku citlivých údajů)"
 
 #: extension.js:336
 msgid "All"
@@ -155,7 +153,7 @@ msgstr ""
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr "محو السجل"
+msgstr "Vyčistit historii"
 
 #: extension.js:407
 msgid "Restart timer"
@@ -163,7 +161,7 @@ msgstr ""
 
 #: extension.js:412
 msgid "Settings"
-msgstr "الإعدادات"
+msgstr "Nastavení"
 
 #: extension.js:444
 msgid "Nothing found"
@@ -172,7 +170,7 @@ msgstr ""
 #: extension.js:444
 #, fuzzy
 msgid "Clipboard is empty"
-msgstr "محتوى الحافظة"
+msgstr "Obsah schránky"
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
@@ -184,32 +182,32 @@ msgstr ""
 
 #: extension.js:619
 msgid "Clear all?"
-msgstr "حذف الكل؟"
+msgstr "Vyčistit vše?"
 
 #: extension.js:620
 msgid "Are you sure you want to delete all clipboard items?"
-msgstr "هل أنت متأكد أنك تريد حذف جميع عناصر الحافطة؟"
+msgstr "Opravdu chcete smazat všechny položky schránky?"
 
 #: extension.js:621
 msgid "This operation cannot be undone."
-msgstr ".هذه العملية لا يمكن التراجع عنها"
+msgstr "Tato operace nejde vrátit."
 
 #: extension.js:623
 msgid "Clear"
-msgstr "إزالة"
+msgstr "Vyčistit"
 
 #: extension.js:623 extension.js:882
 msgid "Cancel"
-msgstr "إلغاء"
+msgstr "Storno"
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr "تم إزالة سجل الحافظة"
+msgstr "Historie schránky vyčištěna"
 
 #: extension.js:643
 #, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr "تم إزالة سجل الحافظة"
+msgstr "Historie schránky vyčištěna"
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
@@ -264,19 +262,19 @@ msgstr ""
 
 #: prefs.js:83
 msgid "What to show in top bar"
-msgstr "ما سيظهر في الشريط العلوي"
+msgstr "Co zobrazovat v horní liště"
 
 #: prefs.js:84
 msgid "Icon"
-msgstr "أيقونة"
+msgstr "Ikona"
 
 #: prefs.js:84
 msgid "Clipboard Content"
-msgstr "محتوى الحافظة"
+msgstr "Obsah schránky"
 
 #: prefs.js:84
 msgid "Both"
-msgstr "كلاهما"
+msgstr "Obojí"
 
 #: prefs.js:84
 msgid "Neither"
@@ -284,12 +282,11 @@ msgstr ""
 
 #: prefs.js:86
 msgid "Number of characters in top bar"
-msgstr "عدد الأحرف في الشريط العلوي"
+msgstr "Počet znaků v horní liště"
 
 #: prefs.js:87
-#, fuzzy
 msgid "Remove down arrow in top bar"
-msgstr "إزالة السهم السفلي في الشريط العلوي"
+msgstr "Nezobrazovat šipku dolů v horní liště"
 
 #: prefs.js:97
 msgid "General"
@@ -349,12 +346,12 @@ msgstr ""
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr "أظهر إشعار عند النسخ"
+msgstr "Při zkopírování zobrazit oznámení"
 
 #: prefs.js:113
 #, fuzzy
 msgid "Show notification on cycle"
-msgstr "أظهر إشعار عند النسخ"
+msgstr "Při zkopírování zobrazit oznámení"
 
 #: prefs.js:121
 msgid "Use custom storage location"
@@ -374,7 +371,7 @@ msgstr ""
 
 #: prefs.js:128
 msgid "History Size"
-msgstr "عدد العناصر في السجل"
+msgstr "Hloubka historie"
 
 #: prefs.js:129
 msgid "Pinned items do not count"
@@ -386,7 +383,7 @@ msgstr ""
 
 #: prefs.js:131
 msgid "Remove whitespace around text"
-msgstr "إزالة المسافات الفارغة حول النص"
+msgstr "Odebrat prázdné znaky kolem textu"
 
 #: prefs.js:133
 msgid "“Clear history” button"
@@ -451,7 +448,7 @@ msgstr ""
 #: prefs.js:206
 #, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr "تم إزالة سجل الحافظة"
+msgstr "Historie schránky vyčištěna"
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
@@ -468,7 +465,7 @@ msgstr ""
 #: prefs.js:214
 #, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr "تم إزالة سجل الحافظة"
+msgstr "Historie schránky vyčištěna"
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
@@ -517,19 +514,19 @@ msgstr ""
 #: prefs.js:324
 #, fuzzy
 msgid "Enable shortcuts"
-msgstr "إختصارات لوحة المفاتيح"
+msgstr "Klávesové zkratky"
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr "أظهر/أخفي القائمة"
+msgstr "Přepnout nabídku"
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr "الإدخال السابق"
+msgstr "Předchozí položka"
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr "الإدخال التالي"
+msgstr "Následující položka"
 
 #: prefs.js:334
 msgid "Shortcuts"
@@ -548,10 +545,10 @@ msgstr ""
 #: prefs.js:389
 #, fuzzy
 msgid "Enter shortcut"
-msgstr "إختصارات لوحة المفاتيح"
+msgstr "Klávesové zkratky"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -569,7 +566,7 @@ msgstr ""
 #: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
-msgstr "...اكتب هنا للبحث"
+msgstr "Vyhledávejte psaním…"
 
 #: qrcode.js:191
 msgid "Connected to same WiFi network"
@@ -605,36 +602,38 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "Clipboard Indicator Plus"
-#~ msgstr "تم إزالة سجل الحافظة"
+#~ msgstr "Historie schránky vyčištěna"
 
 #, fuzzy
 #~ msgid "Failed to start clipboard sync"
-#~ msgstr "تم النسخ في الحافظة"
+#~ msgstr "Zkopírováno do schránky"
 
 #~ msgid "Preview Size (characters)"
-#~ msgstr "عدد الأحرف في المراجعة"
+#~ msgstr "Délka náhledu (znaky)"
 
 #, fuzzy
 #~ msgid "Max cache file size (MB)"
-#~ msgstr "أقصى حجم لملف ذاكرة التخزين المؤقت بالكيلوبايت"
+#~ msgstr "Velikost mezipaměti nejvýše (KB)"
 
 #, fuzzy
 #~ msgid "Cache only pinned items"
-#~ msgstr "خزن فقط المفضلة"
+#~ msgstr "Ukládat do mezipaměti pouze oblíbené"
 
-#, fuzzy
 #~ msgid "Show confirmation on Clear History"
-#~ msgstr "أظهر إشعار عند النسخ"
+#~ msgstr "Zobrazit oznámení při mazání historie"
 
 #~ msgid "Move item to the top after selection"
-#~ msgstr "انقل العنصر إلى الأعلى بعد إختياره"
+#~ msgstr "Po výběru posunout položku na začátek seznamu"
 
 #, fuzzy
 #~ msgid "Clipboard Sync"
-#~ msgstr "محتوى الحافظة"
+#~ msgstr "Obsah schránky"
 
 #~ msgid "Refresh Interval (ms)"
-#~ msgstr "فترة التحديث بالمللي ثانية"
+#~ msgstr "Interval obnovování (ms)"
+
+#~ msgid "Enable Deletion"
+#~ msgstr "Zapnout mazání"
 
 #~ msgid "Disable cache file"
-#~ msgstr "إلغاء ملف ذاكرة التخزين المؤقت"
+#~ msgstr "Nepoužívat mezipaměť (soubor)"

@@ -552,7 +552,7 @@ msgid "Enter shortcut"
 msgstr "Wprowadź skrót klawiszowy"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187

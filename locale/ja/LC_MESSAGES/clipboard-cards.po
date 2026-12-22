@@ -8,14 +8,18 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: 2021-11-20 14:03+0100\n"
-"Last-Translator: Quentin PAGÈS\n"
+"PO-Revision-Date: 2021-08-27 16:24+0900\n"
+"Last-Translator: nexryai <nexryai@outlook.com>\n"
 "Language-Team: \n"
-"Language: oc\n"
+"Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.0\n"
+"X-Poedit-Basepath: .\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Poedit-SearchPath-0: prefs.js\n"
+"X-Poedit-SearchPath-1: extension.js\n"
 
 #: clipCard.js:25
 msgid "Text"
@@ -102,7 +106,7 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr "Copiat dins lo quichapapièrs"
+msgstr "コピーしました"
 
 #: confirmDialog.js:243
 msgid "Receive another"
@@ -114,11 +118,11 @@ msgstr ""
 
 #: extension.js:144
 msgid "Text will be here"
-msgstr "Lo tèxt serà aicí"
+msgstr "ここにテキストを入力"
 
 #: extension.js:294
 msgid "Type here to search..."
-msgstr "Picatz aquí per recercar..."
+msgstr "検索ワードを入力..."
 
 #: extension.js:312
 msgid "Not recording"
@@ -130,7 +134,7 @@ msgstr ""
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr "Mòde privat"
+msgstr "プライベートモード"
 
 #: extension.js:336
 msgid "All"
@@ -154,7 +158,7 @@ msgstr ""
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr "Escafar l’istoric"
+msgstr "履歴を消去"
 
 #: extension.js:407
 msgid "Restart timer"
@@ -162,7 +166,7 @@ msgstr ""
 
 #: extension.js:412
 msgid "Settings"
-msgstr "Preferéncias"
+msgstr "設定"
 
 #: extension.js:444
 msgid "Nothing found"
@@ -171,7 +175,7 @@ msgstr ""
 #: extension.js:444
 #, fuzzy
 msgid "Clipboard is empty"
-msgstr "Contengut del quichapapièrs"
+msgstr "クリップボードの内容"
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
@@ -183,32 +187,32 @@ msgstr ""
 
 #: extension.js:619
 msgid "Clear all?"
-msgstr "Tot escafar ?"
+msgstr "全消去しますか？"
 
 #: extension.js:620
 msgid "Are you sure you want to delete all clipboard items?"
-msgstr "Volètz vertadièrament suprimir totes los elements del quichapapièr ?"
+msgstr "クリップボードの履歴を全て削除してよろしいですか？"
 
 #: extension.js:621
 msgid "This operation cannot be undone."
-msgstr "Aquò pòt pas èsser anullat."
+msgstr "この操作を元に戻すことはできません。"
 
 #: extension.js:623
 msgid "Clear"
-msgstr "Escafar"
+msgstr "クリア"
 
 #: extension.js:623 extension.js:882
 msgid "Cancel"
-msgstr "Anullar"
+msgstr "キャンセル"
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr "Istoric del quichapapièrs escafat"
+msgstr "消去しました"
 
 #: extension.js:643
 #, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr "Istoric del quichapapièrs escafat"
+msgstr "消去しました"
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
@@ -263,19 +267,19 @@ msgstr ""
 
 #: prefs.js:83
 msgid "What to show in top bar"
-msgstr "Qué veire a la barra d’ennaut"
+msgstr "表示内容"
 
 #: prefs.js:84
 msgid "Icon"
-msgstr "Icòna"
+msgstr "アイコン"
 
 #: prefs.js:84
 msgid "Clipboard Content"
-msgstr "Contengut del quichapapièrs"
+msgstr "クリップボードの内容"
 
 #: prefs.js:84
 msgid "Both"
-msgstr "Los dos"
+msgstr "両方"
 
 #: prefs.js:84
 msgid "Neither"
@@ -283,11 +287,11 @@ msgstr ""
 
 #: prefs.js:86
 msgid "Number of characters in top bar"
-msgstr "Nombre de caractèrs a la barra d’ennaut"
+msgstr "トップバーの単語数"
 
 #: prefs.js:87
 msgid "Remove down arrow in top bar"
-msgstr "Suprimir la sageta bassa de la barra d’ennaut"
+msgstr "トップバーの単語数"
 
 #: prefs.js:97
 msgid "General"
@@ -347,12 +351,12 @@ msgstr ""
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr "Afichar una notificacion en copiant"
+msgstr "コピー時に通知を表示する"
 
 #: prefs.js:113
 #, fuzzy
 msgid "Show notification on cycle"
-msgstr "Afichar una notificacion en copiant"
+msgstr "コピー時に通知を表示する"
 
 #: prefs.js:121
 msgid "Use custom storage location"
@@ -372,7 +376,7 @@ msgstr ""
 
 #: prefs.js:128
 msgid "History Size"
-msgstr "Talha de l'istoric"
+msgstr "保存件数"
 
 #: prefs.js:129
 msgid "Pinned items do not count"
@@ -384,7 +388,7 @@ msgstr ""
 
 #: prefs.js:131
 msgid "Remove whitespace around text"
-msgstr "Suprimir los espacis blancs a l’entorn del tèxt"
+msgstr "テキスト周りのホワイトスペースを削除する"
 
 #: prefs.js:133
 msgid "“Clear history” button"
@@ -449,7 +453,7 @@ msgstr ""
 #: prefs.js:206
 #, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr "Istoric del quichapapièrs escafat"
+msgstr "消去しました"
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
@@ -466,7 +470,7 @@ msgstr ""
 #: prefs.js:214
 #, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr "Istoric del quichapapièrs escafat"
+msgstr "消去しました"
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
@@ -515,19 +519,19 @@ msgstr ""
 #: prefs.js:324
 #, fuzzy
 msgid "Enable shortcuts"
-msgstr "Acorchis de clavièr"
+msgstr "キーボードショートカット"
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr "Alternar menú"
+msgstr "メニュー"
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr "Entrada precedenta"
+msgstr "前へ"
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr "Entrada seguenta"
+msgstr "次へ"
 
 #: prefs.js:334
 msgid "Shortcuts"
@@ -546,10 +550,10 @@ msgstr ""
 #: prefs.js:389
 #, fuzzy
 msgid "Enter shortcut"
-msgstr "Acorchis de clavièr"
+msgstr "キーボードショートカット"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -567,7 +571,7 @@ msgstr ""
 #: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
-msgstr "Picatz aquí per recercar..."
+msgstr "検索ワードを入力..."
 
 #: qrcode.js:191
 msgid "Connected to same WiFi network"
@@ -603,33 +607,36 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "Clipboard Indicator Plus"
-#~ msgstr "Istoric del quichapapièrs escafat"
+#~ msgstr "消去しました"
 
 #, fuzzy
 #~ msgid "Failed to start clipboard sync"
-#~ msgstr "Copiat dins lo quichapapièrs"
+#~ msgstr "コピーしました"
 
 #~ msgid "Preview Size (characters)"
-#~ msgstr "Talha de la previsualizacion (caractèrs)"
+#~ msgstr "プレビュー文字数"
 
 #, fuzzy
 #~ msgid "Max cache file size (MB)"
-#~ msgstr "Talha maximala del fichièr de cache (ko)"
+#~ msgstr "最大キャッシュサイズ（KB）"
 
 #, fuzzy
 #~ msgid "Cache only pinned items"
-#~ msgstr "Metre sonque los favorits en cache"
+#~ msgstr "お気に入りのみをキャッシュ"
 
 #, fuzzy
 #~ msgid "Show confirmation on Clear History"
-#~ msgstr "Afichar una notificacion en copiant"
+#~ msgstr "コピー時に通知を表示する"
 
 #~ msgid "Move item to the top after selection"
-#~ msgstr "Desplaçar l’element ennaut aprèp seleccion"
+#~ msgstr "選択後にアイテムをトップに移動"
 
 #, fuzzy
 #~ msgid "Clipboard Sync"
-#~ msgstr "Contengut del quichapapièrs"
+#~ msgstr "クリップボードの内容"
 
 #~ msgid "Refresh Interval (ms)"
-#~ msgstr "Interval de refresquiment (ms)"
+#~ msgstr "更新間隔（ミリ秒）"
+
+#~ msgid "Disable cache file"
+#~ msgstr "キャッシュを無効化"

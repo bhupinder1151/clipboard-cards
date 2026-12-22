@@ -1,104 +1,105 @@
-# Brazilian Portuguese translation for gnome-shell-extension-clipboard-indicator.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# Chinese translations for PACKAGE package.
+# Copyright (C) 2015 THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# Diego R Lima <contact@diegoribeiro.net>, 2017.
-#
+# 绿色圣光 <lishaohui.qd@163.com>, 2015, 2017.
+# Zhang WenChao <zhangwenchao001@gmail.com>, 2018
+# hiiiha <avenzhao@yandex.com>, 2024
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: 2017-11-09 03:01-0300\n"
-"Last-Translator: Diego R Lima <contact@diegoribeiro.net>\n"
+"PO-Revision-Date: 2024-01-27 14:47+0800\n"
+"Last-Translator: hiiiha\n"
 "Language-Team: \n"
-"Language: pt_BR\n"
+"Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.0.3\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Poedit-Basepath: ../../..\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Poedit 3.4.1\n"
+"X-Poedit-Basepath: .\n"
 "X-Poedit-SearchPath-0: prefs.js\n"
 "X-Poedit-SearchPath-1: extension.js\n"
 
 #: clipCard.js:25
 msgid "Text"
-msgstr "Texto"
+msgstr "文本"
 
 #: clipCard.js:26
 msgid "Link"
-msgstr "Link"
+msgstr "链接"
 
 #: clipCard.js:27
 msgid "Image"
-msgstr "Imagem"
+msgstr "图片"
 
 #: clipCard.js:28 extension.js:340
 msgid "Code"
-msgstr "Código"
+msgstr "代码"
 
 #: clipCard.js:29
 msgid "Color"
-msgstr "Cor"
+msgstr "颜色"
 
 #: clipCard.js:34
 msgid "just now"
-msgstr "agora mesmo"
+msgstr "刚刚"
 
 #: clipCard.js:35
 #, javascript-format
 msgid "%d min"
-msgstr "%d min"
+msgstr "%d 分钟"
 
 #: clipCard.js:36
 #, javascript-format
 msgid "%d h"
-msgstr "%d h"
+msgstr "%d 小时"
 
 #: clipCard.js:37
 #, javascript-format
 msgid "%d d"
-msgstr "%d d"
+msgstr "%d 天"
 
 #: clipCard.js:150 clipCard.js:288
 msgid "Pin"
-msgstr "Fixar"
+msgstr "固定"
 
 #: clipCard.js:151
 msgid "Paste"
-msgstr "Colar"
+msgstr "粘贴"
 
 #: clipCard.js:154
 msgid "Share"
-msgstr "Compartilhar"
+msgstr "分享"
 
 #: clipCard.js:157
 msgid "Delete"
-msgstr "Excluir"
+msgstr "删除"
 
 #: clipCard.js:288
 msgid "Unpin"
-msgstr "Desafixar"
+msgstr "取消固定"
 
 #: confirmDialog.js:131 confirmDialog.js:224
 msgid "Scan QR or type URL on same WiFi network"
-msgstr "Escaneie QR ou digite URL na mesma rede WiFi"
+msgstr "在同一 WiFi 网络扫描二维码或输入链接"
 
 #: confirmDialog.js:188
 msgid "Close"
-msgstr "Fechar"
+msgstr "关闭"
 
 #: confirmDialog.js:199 qrcode.js:494
 msgid "QR code"
-msgstr "Código QR"
+msgstr "二维码"
 
 #: confirmDialog.js:207
 msgid "Show as text page"
-msgstr "Mostrar como página de texto"
+msgstr "以文本页面显示"
 
 #: confirmDialog.js:227 extension.js:598
 msgid "Cannot connect to a phone. Are you connected to a network?"
-msgstr "Não é possível conectar a um telefone. Você está conectado a uma rede?"
+msgstr "无法连接到手机。您是否已连接到网络？"
 
 #: confirmDialog.js:235
 msgid "Text received from phone"
@@ -106,407 +107,390 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr "Copiado para a área de transferência"
+msgstr "已复制到剪贴板"
 
 #: confirmDialog.js:243
 msgid "Receive another"
-msgstr "Receber outro"
+msgstr "再接收一条"
 
 #: confirmDialog.js:249
 msgid "Done"
-msgstr "Concluído"
+msgstr "完成"
 
 #: extension.js:144
 msgid "Text will be here"
-msgstr "O texto estará aqui"
+msgstr "文本将在此处显示"
 
 #: extension.js:294
 msgid "Type here to search..."
-msgstr "Digite aqui para pesquisar..."
+msgstr "在此输入以搜索…"
 
 #: extension.js:312
 msgid "Not recording"
-msgstr "Não está gravando"
+msgstr "未在记录"
 
 #: extension.js:315
 msgid "What you copy is not being saved"
-msgstr "O que você copia não está sendo salvo"
+msgstr "您复制的内容不会被保存"
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr "Modo privado"
+msgstr "隐私模式"
 
 #: extension.js:336
 msgid "All"
-msgstr "Todos"
+msgstr "全部"
 
 #: extension.js:337
 msgid "Pinned"
-msgstr "Fixados"
+msgstr "已固定"
 
 #: extension.js:338
 msgid "Links"
-msgstr "Links"
+msgstr "链接"
 
 #: extension.js:339
 msgid "Images"
-msgstr "Imagens"
+msgstr "图片"
 
 #: extension.js:393
 msgid "Receive Text"
-msgstr "Receber texto"
+msgstr "接收文本"
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr "Apagar histórico"
+msgstr "清空历史"
 
 #: extension.js:407
 msgid "Restart timer"
-msgstr "Reiniciar temporizador"
+msgstr "重新计时"
 
 #: extension.js:412
 msgid "Settings"
-msgstr "Configurações"
+msgstr "设置"
 
 #: extension.js:444
 msgid "Nothing found"
-msgstr "Nada encontrado"
+msgstr "未找到任何内容"
 
 #: extension.js:444
-#, fuzzy
 msgid "Clipboard is empty"
-msgstr "Conteúdo da área de transferência"
+msgstr "剪贴板为空"
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
-msgstr "Escaneie para abrir o link no celular"
+msgstr "扫描以在手机上打开链接"
 
 #: extension.js:594
 msgid "No network. The QR code holds the text itself."
-msgstr "Sem rede. O código QR contém o próprio texto."
+msgstr "没有网络。二维码中包含文本本身。"
 
 #: extension.js:619
 msgid "Clear all?"
-msgstr "Deseja limpar tudo?"
+msgstr "清除所有记录吗？"
 
 #: extension.js:620
 msgid "Are you sure you want to delete all clipboard items?"
-msgstr ""
-"Tem certeza de que deseja excluir todos os itens da área de transferência?"
+msgstr "确定要删除所有剪贴板条目吗？"
 
 #: extension.js:621
 msgid "This operation cannot be undone."
-msgstr "Esta operação não pode ser desfeita"
+msgstr "此操作不可撤销。"
 
 #: extension.js:623
 msgid "Clear"
-msgstr "Limpar"
+msgstr "清除"
 
 #: extension.js:623 extension.js:882
 msgid "Cancel"
-msgstr "Cancelar"
+msgstr "取消"
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr "Histórico da área de transferência apagado"
+msgstr "剪贴板已清空"
 
 #: extension.js:643
 #, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr "Histórico da área de transferência apagado"
+msgstr "剪贴板已清空"
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
-msgstr "A pasta de armazenamento não pode ser usada"
+msgstr "无法使用该存储文件夹"
 
 #: extension.js:756
 msgid "The history file cannot be opened. New items will not be saved."
-msgstr ""
-"O arquivo do histórico não pode ser aberto. Novos itens não serão salvos."
+msgstr "无法打开历史记录文件。新项目将不会被保存。"
 
 #: extension.js:757
 msgid "The history was saved by a newer version. New items will not be saved."
-msgstr ""
-"O histórico foi salvo por uma versão mais recente. Novos itens não serão "
-"salvos."
+msgstr "历史记录由较新版本保存。新项目将不会保存。"
 
 #: extension.js:758
 msgid "The storage folder is missing. New items will not be saved."
-msgstr ""
-"A pasta de armazenamento não foi encontrada. Novos itens não serão salvos."
+msgstr "存储文件夹不存在。新项目将不会保存。"
 
 #: extension.js:762
 msgid "The history file was damaged. A copy of it is in the storage folder."
-msgstr ""
-"O arquivo do histórico estava danificado. Há uma cópia na pasta de "
-"armazenamento."
+msgstr "历史记录文件已损坏。其副本保存在存储文件夹中。"
 
 #: extension.js:765
 #, javascript-format
 msgid ""
 "Pinned items whose files are missing: %d. They come back if the files do "
 "within 30 days."
-msgstr ""
-"Itens fixados cujos arquivos estão ausentes: %d. Eles voltarão se os "
-"arquivos reaparecerem em até 30 dias."
+msgstr "缺少文件的固定项目：%d。如果文件在 30 天内恢复，这些项目也会恢复。"
 
 #: extension.js:775
 msgid "The old history cannot be imported. Its files were not changed."
-msgstr ""
-"Não foi possível importar o histórico antigo. Seus arquivos não foram "
-"alterados."
+msgstr "无法导入旧的历史记录。其文件未被更改。"
 
 #: extension.js:779
 #, javascript-format
 msgid "Items imported: %d"
-msgstr "Itens importados: %d"
+msgstr "已导入项目：%d"
 
 #: extension.js:780
 #, javascript-format
 msgid "Already in the history: %d"
-msgstr "Já no histórico: %d"
+msgstr "已在历史记录中：%d"
 
 #: extension.js:781
 #, javascript-format
 msgid "Over the history size: %d"
-msgstr "Acima do tamanho do histórico: %d"
+msgstr "超出历史记录大小：%d"
 
 #: extension.js:782
 #, javascript-format
 msgid "Missing or damaged: %d"
-msgstr "Ausentes ou danificados: %d"
+msgstr "缺失或损坏：%d"
 
 #: prefs.js:83
 msgid "What to show in top bar"
-msgstr "O que mostrar na barra superior"
+msgstr "在顶栏中的显示方式"
 
 #: prefs.js:84
 msgid "Icon"
-msgstr "Ícone"
+msgstr "图标"
 
 #: prefs.js:84
 msgid "Clipboard Content"
-msgstr "Conteúdo da área de transferência"
+msgstr "剪贴板内容"
 
 #: prefs.js:84
 msgid "Both"
-msgstr "Ambos"
+msgstr "图标和剪贴板内容"
 
 #: prefs.js:84
 msgid "Neither"
-msgstr ""
+msgstr "不显示"
 
 #: prefs.js:86
 msgid "Number of characters in top bar"
-msgstr "Número de caracteres na barra superior"
+msgstr "顶栏显示的字符数量"
 
 #: prefs.js:87
-#, fuzzy
 msgid "Remove down arrow in top bar"
-msgstr "Número de caracteres na barra superior"
+msgstr "移除顶栏中的下拉箭头"
 
 #: prefs.js:97
 msgid "General"
-msgstr "Geral"
+msgstr "常规"
 
 #: prefs.js:98
 msgid "Menu"
-msgstr "Menu"
+msgstr "菜单"
 
 #: prefs.js:99
 msgid "Preview lines"
-msgstr "Linhas da prévia"
+msgstr "预览行数"
 
 #: prefs.js:100
 msgid "Show actions"
-msgstr "Mostrar ações"
+msgstr "显示操作按钮"
 
 #: prefs.js:100
 msgid "On hover"
-msgstr "Ao passar o mouse"
+msgstr "悬停时"
 
 #: prefs.js:100
 msgid "Always"
-msgstr "Sempre"
+msgstr "始终"
 
 #: prefs.js:102
 msgid "When selecting an item"
-msgstr "Ao selecionar um item"
+msgstr "选择项目时"
 
 #: prefs.js:103
 msgid "Paste it immediately"
-msgstr "Colar imediatamente"
+msgstr "立即粘贴"
 
 #: prefs.js:104
 msgid "Move it to the top"
-msgstr "Mover para o topo"
+msgstr "移到顶部"
 
 #: prefs.js:106
 msgid "Search"
-msgstr "Pesquisa"
+msgstr "搜索"
 
 #: prefs.js:107
 msgid "Case-sensitive search"
-msgstr "Diferenciar maiúsculas de minúsculas"
+msgstr "区分大小写"
 
 #: prefs.js:108
 msgid "Regular expression matching in search"
-msgstr "Expressões regulares na pesquisa"
+msgstr "在搜索中使用正则表达式"
 
 #: prefs.js:110
 msgid "Top bar"
-msgstr "Barra superior"
+msgstr "顶栏"
 
 #: prefs.js:111
 msgid "Notifications"
-msgstr ""
+msgstr "通知"
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr "Mostrar notificação sobre cópia"
+msgstr "复制时显示通知"
 
 #: prefs.js:113
 #, fuzzy
 msgid "Show notification on cycle"
-msgstr "Mostrar notificação sobre cópia"
+msgstr "复制时显示通知"
 
 #: prefs.js:121
 msgid "Use custom storage location"
-msgstr "Usar local de armazenamento personalizado"
+msgstr "使用自定义存储位置"
 
 #: prefs.js:122
 msgid "Your history moves along, unless the folder already contains one"
-msgstr "O histórico é movido junto, a menos que a pasta já contenha um"
+msgstr "历史记录会一并移动，除非该文件夹中已有历史记录"
 
 #: prefs.js:126
 msgid "History"
-msgstr "Histórico"
+msgstr "历史记录"
 
 #: prefs.js:127
 msgid "Saving"
-msgstr "Salvamento"
+msgstr "保存"
 
 #: prefs.js:128
 msgid "History Size"
-msgstr "Tamanho do histórico"
+msgstr "历史条数"
 
 #: prefs.js:129
 msgid "Pinned items do not count"
-msgstr "Itens fixados não contam"
+msgstr "已固定的项目不计入"
 
 #: prefs.js:130
 msgid "Save images in history"
-msgstr "Salvar imagens no histórico"
+msgstr "在历史记录中保存图片"
 
 #: prefs.js:131
 msgid "Remove whitespace around text"
-msgstr "Remover os espaços em branco ao redor do texto"
+msgstr "移除文字周围的空白字符"
 
 #: prefs.js:133
 msgid "“Clear history” button"
-msgstr "Botão “Limpar histórico”"
+msgstr "“清除历史记录”按钮"
 
 #: prefs.js:134
 msgid "Ask before clearing"
-msgstr "Perguntar antes de limpar"
+msgstr "清除前询问"
 
 #: prefs.js:135
 msgid "Keep the current item"
-msgstr "Manter o item atual"
+msgstr "保留当前项目"
 
 #: prefs.js:137
 msgid "Storage"
-msgstr "Armazenamento"
+msgstr "存储"
 
 #: prefs.js:140
 msgid "Maximum amount of text (MB)"
-msgstr "Quantidade máxima de texto (MB)"
+msgstr "最大文本量 (MB)"
 
 #: prefs.js:141
 msgid ""
 "Above this, the oldest texts that are not pinned are removed at the next "
 "start"
-msgstr ""
-"Acima disso, os textos mais antigos não fixados são removidos na próxima "
-"inicialização"
+msgstr "超过此值时，最旧的未固定文本将在下次启动时删除"
 
 #: prefs.js:148
 msgid "Storage folder"
-msgstr "Pasta de armazenamento"
+msgstr "存储文件夹"
 
 #: prefs.js:149
 msgid "Browse..."
-msgstr "Procurar..."
+msgstr "浏览…"
 
 #: prefs.js:154
 msgid "Not set"
-msgstr "Não definida"
+msgstr "未设置"
 
 #: prefs.js:160
 msgid "Select Storage Folder"
-msgstr "Selecionar pasta de armazenamento"
+msgstr "选择存储文件夹"
 
 #: prefs.js:178
 msgid "Import history"
-msgstr "Importar histórico"
+msgstr "导入历史记录"
 
 #: prefs.js:179
 msgid ""
 "Adds the items of another history.json or of a registry.txt from Clipboard "
 "Indicator"
 msgstr ""
-"Adiciona os itens de outro history.json ou de um registry.txt do Clipboard "
-"Indicator"
+"添加另一个 history.json 或 Clipboard Indicator 的 registry.txt 中的项目"
 
 #: prefs.js:181
 msgid "Choose file..."
-msgstr "Escolher arquivo..."
+msgstr "选择文件..."
 
 #: prefs.js:186
 msgid "Choose a history file"
-msgstr "Escolher um arquivo de histórico"
+msgstr "选择历史记录文件"
 
 #: prefs.js:206
 #, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr "Histórico da área de transferência apagado"
+msgstr "系统重启时清除历史记录"
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
-msgstr "Intervalo de limpeza do histórico (em minutos)"
+msgstr "历史记录清除间隔（分钟）"
 
 #: prefs.js:211
 msgid "Privacy"
-msgstr "Privacidade"
+msgstr "隐私"
 
 #: prefs.js:213
 msgid "Automatic clearing"
-msgstr "Limpeza automática"
+msgstr "自动清除"
 
 #: prefs.js:214
-#, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr "Histórico da área de transferência apagado"
+msgstr "系统重启时清除历史记录"
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
-msgstr "Os itens fixados também são apagados"
+msgstr "已固定的项目也会被清除"
 
 #: prefs.js:219
 msgid "Disk"
-msgstr "Disco"
+msgstr "磁盘"
 
 #: prefs.js:220
 msgid "Save only pinned items to disk"
-msgstr "Salvar em disco apenas itens fixados"
+msgstr "仅将已固定的项目保存到磁盘"
 
 #: prefs.js:221
 msgid "Other items are lost when you lock the screen or log out"
-msgstr "Os outros itens são perdidos ao bloquear a tela ou encerrar a sessão"
+msgstr "锁定屏幕或注销后，其他项目将丢失"
 
 #: prefs.js:233
 msgid "Choose from installed applications"
-msgstr "Escolher entre os aplicativos instalados"
+msgstr "从已安装的应用程序中选择"
 
 #: prefs.js:241
 msgid "Window class name, e.g. \"KeePassXC\""
@@ -522,56 +506,52 @@ msgstr ""
 
 #: prefs.js:274
 msgid "Remove"
-msgstr "Remover"
+msgstr "移除"
 
 #: prefs.js:284
 msgid "Search applications..."
-msgstr "Pesquisar aplicativos..."
+msgstr "搜索应用程序…"
 
 #: prefs.js:318
 msgid "Choose an application"
-msgstr "Escolher um aplicativo"
+msgstr "选择应用程序"
 
 #: prefs.js:324
-#, fuzzy
 msgid "Enable shortcuts"
-msgstr "Atalhos do teclado"
+msgstr "开启键盘快捷键"
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr "Abrir menu"
+msgstr "切换菜单"
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr "Entrada anterior"
+msgstr "上一条"
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr "Próxima entrada"
+msgstr "下一条"
 
 #: prefs.js:334
 msgid "Shortcuts"
-msgstr ""
+msgstr "快捷键"
 
 #: prefs.js:337
 msgid ""
 "Click a shortcut to change it. Press Escape to cancel or Backspace to turn "
 "it off."
-msgstr ""
-"Clique em um atalho para alterá-lo. Pressione Escape para cancelar ou "
-"Backspace para desativá-lo."
+msgstr "点击快捷键即可更改。按 Esc 取消，按退格键将其关闭。"
 
 #: prefs.js:352
 msgid "Disabled"
-msgstr ""
+msgstr "关闭"
 
 #: prefs.js:389
-#, fuzzy
 msgid "Enter shortcut"
-msgstr "Atalhos do teclado"
+msgstr "输入键盘快捷键"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -589,20 +569,20 @@ msgstr ""
 #: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
-msgstr "Digite aqui para pesquisar..."
+msgstr "在此输入以搜索…"
 
 #: qrcode.js:191
 #, fuzzy
 msgid "Connected to same WiFi network"
-msgstr "Escaneie QR ou digite URL na mesma rede WiFi"
+msgstr "在同一 WiFi 网络扫描二维码或输入链接"
 
 #: qrcode.js:193
 msgid "Copy Text"
-msgstr "Copiar texto"
+msgstr "复制文本"
 
 #: qrcode.js:194
 msgid "Copied!"
-msgstr "Copiado!"
+msgstr "已复制！"
 
 #: qrcode.js:196
 msgid "Sending..."
@@ -614,95 +594,116 @@ msgstr ""
 
 #: qrcode.js:198
 msgid "Press “Receive another” on your computer first"
-msgstr "Primeiro clique em “Receber outro” no computador"
+msgstr "请先在电脑上点击“再接收一条”"
 
 #: qrcode.js:199
 msgid "The text is too long"
-msgstr "O texto é longo demais"
+msgstr "文本太长"
 
 #: qrcode.js:200
 msgid "Sending failed. Is the QR code still shown on your computer?"
-msgstr "Falha no envio. O código QR ainda está visível no computador?"
+msgstr "发送失败。电脑上是否仍显示二维码？"
 
 #~ msgid "Maximum file size (MB)"
-#~ msgstr "Tamanho máximo do arquivo (MB)"
+#~ msgstr "最大文件大小（MB）"
 
 #~ msgid ""
 #~ "If the history file reaches this size, the next start keeps only the "
 #~ "pinned items. The old file is kept as a backup."
 #~ msgstr ""
-#~ "Se o arquivo do histórico atingir esse tamanho, o próximo início manterá "
-#~ "apenas os itens fixados. O arquivo antigo é mantido como backup."
+#~ "如果历史记录文件达到此大小，下次启动时将仅保留已固定的项目。旧文件会保留为"
+#~ "备份。"
 
 #, fuzzy
 #~ msgid "Clipboard Indicator Plus"
 #~ msgstr "Clipboard Indicator Plus"
 
 #~ msgid "QR Code (URL)"
-#~ msgstr "Código QR (URL)"
+#~ msgstr "二维码 (链接)"
 
 #~ msgid "QR Code"
-#~ msgstr "Código QR"
+#~ msgstr "二维码"
 
 #~ msgid "Save to Downloads"
-#~ msgstr "Salvar em Downloads"
+#~ msgstr "保存到下载"
 
 #, fuzzy
 #~ msgid "Failed to start clipboard sync"
-#~ msgstr "Copiado para a área de transferência"
+#~ msgstr "已复制到剪贴板"
 
 #~ msgid ""
 #~ "If the history file reaches this size, the next start begins with an "
 #~ "empty history, without pinned items. The old file is kept as a backup."
 #~ msgstr ""
-#~ "Se o arquivo do histórico atingir esse tamanho, o próximo início começará "
-#~ "com um histórico vazio, sem itens fixados. O arquivo antigo é mantido "
-#~ "como backup."
+#~ "如果历史记录文件达到此大小，下次启动时历史记录将为空，也不含已固定的项目。"
+#~ "旧文件会保留为备份。"
 
 #~ msgid "Preview Size (characters)"
-#~ msgstr "Tamanho da visualização (caracteres)"
+#~ msgstr "预览长度（字符）"
 
-#, fuzzy
 #~ msgid "Max cache file size (MB)"
-#~ msgstr "Tamanho máximo do arquivo de cache (kb)"
+#~ msgstr "最大缓存文件大小 (MB)"
 
-#, fuzzy
 #~ msgid "Cache only pinned items"
-#~ msgstr "Manter cache apenas de favoritos"
+#~ msgstr "仅缓存收藏条目"
 
-#, fuzzy
 #~ msgid "Show confirmation on Clear History"
-#~ msgstr "Mostrar notificação sobre cópia"
+#~ msgstr "清除历史时显示通知"
 
 #~ msgid "Move item to the top after selection"
-#~ msgstr "Mover o item para o topo após a seleção"
+#~ msgstr "选择后将项目移到顶部"
+
+#~ msgid "Keep selected entry after Clear History"
+#~ msgstr "清除历史后保存选中条目"
+
+#~ msgid "Show paste buttons"
+#~ msgstr "显示粘贴按钮"
+
+#~ msgid "Adds a paste button to each entry that lets you paste it directly"
+#~ msgstr "在每个条目之后显示直接粘贴按钮"
+
+#~ msgid "Place the pinned section on the bottom"
+#~ msgstr "将收藏的内容置底"
+
+#~ msgid "Requires restarting the extension"
+#~ msgstr "需要重启此扩展"
 
 #~ msgid "Store clipboard history in a custom folder instead of ~/.cache/"
-#~ msgstr ""
-#~ "Armazenar histórico da área de transferência em pasta personalizada em "
-#~ "vez de ~/.cache/"
+#~ msgstr "将剪贴板历史存储在自定义文件夹而不是 ~/.cache/"
+
+#~ msgid "UI"
+#~ msgstr "界面"
+
+#~ msgid "Behavior"
+#~ msgstr "行为"
 
 #~ msgid "Changes require restarting GNOME Shell to take effect"
-#~ msgstr "Alterações requerem reinicialização do GNOME Shell"
+#~ msgstr "更改需要重启 GNOME Shell 生效"
+
+#~ msgid "Limits"
+#~ msgstr "限制"
+
+#~ msgid "Topbar"
+#~ msgstr "顶栏"
 
 #, fuzzy
 #~ msgid "Clipboard Sync"
-#~ msgstr "Conteúdo da área de transferência"
+#~ msgstr "剪贴板内容"
 
 #~ msgid "Manage and access your copied items"
-#~ msgstr "Gerenciar e acessar seus itens copiados"
+#~ msgstr "管理和访问已复制的项目"
 
 #~ msgid "Last Copied Text"
-#~ msgstr "Último texto copiado"
+#~ msgstr "上次复制的文本"
 
 #~ msgid "Fetched just now"
-#~ msgstr "Obtido agora mesmo"
+#~ msgstr "刚刚获取"
 
 #~ msgid "Tap text to select if button doesn't work"
-#~ msgstr "Toque no texto para selecionar se o botão não funcionar"
+#~ msgstr "如果按钮无效，请点击文本选择"
 
 #~ msgid "Refresh Interval (ms)"
-#~ msgstr "Intervalo de atualização (ms)"
+#~ msgstr "刷新间隔（毫秒）"
 
 #~ msgid "Disable cache file"
-#~ msgstr "Desabilitar arquivo de cache"
+#~ msgstr "禁用缓存文件"

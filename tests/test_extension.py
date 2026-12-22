@@ -204,7 +204,7 @@ class Basics(Base):
     def test_notifications_are_gone_after_disabling(self):
         shell.setting('notify-on-copy', 'true')
         self.copy('one')
-        count = 'T.Main.messageTray.getSources().filter(s => s.title === "PasteCards").length'
+        count = 'T.Main.messageTray.getSources().filter(s => s.title === "Clipboard Cards").length'
         wait(lambda: shell.js(count) == 1, 'notification')
         shell.disable()
         self.assertEqual(shell.js(count), 0)
@@ -747,7 +747,7 @@ class SettingsWindow:
             ['gjs', '-m', '/src/tests/settings_window.js', UUID], text=True,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors,
             env={**os.environ, 'GI_TYPELIB_PATH': f'{lib}/girepository-1.0:{lib}', 'LD_LIBRARY_PATH': lib})
-        wait(lambda: shell.js('global.display.focus_window?.title') == 'PasteCards - Clipboard Manager', 'settings window', 15)
+        wait(lambda: shell.js('global.display.focus_window?.title') == 'Clipboard Cards', 'settings window', 15)
         time.sleep(0.5)
 
     def js(self, code):
@@ -852,7 +852,7 @@ class Settings(Base):
         return self.window.js('buttonIn("Next entry").label')
 
     def test_shortcut_can_be_changed_and_turned_off(self):
-        shell.setting('pastecards-next-entry', "['<Control>F12']")
+        shell.setting('clipboard-cards-next-entry', "['<Control>F12']")
         self.show('shortcuts')
         self.assertEqual(self.label(), 'Ctrl+F12')
         self.edit_shortcut()
@@ -860,16 +860,16 @@ class Settings(Base):
         self.key('Control_L')  # a modifier alone, or a letter, is not a shortcut
         self.key('a')
         time.sleep(0.5)
-        self.assertEqual(self.get('pastecards-next-entry'), "['<Control>F12']")
+        self.assertEqual(self.get('clipboard-cards-next-entry'), "['<Control>F12']")
         self.key('F7')
-        self.expect('pastecards-next-entry', "['F7']")
+        self.expect('clipboard-cards-next-entry', "['F7']")
         self.edit_shortcut()
         self.key('BackSpace')
-        self.expect('pastecards-next-entry', '@as []')
+        self.expect('clipboard-cards-next-entry', '@as []')
         self.assertEqual(self.label(), 'Disabled')
 
     def test_cancelled_shortcut_does_not_change(self):
-        shell.setting('pastecards-next-entry', "['<Control>F12']")
+        shell.setting('clipboard-cards-next-entry', "['<Control>F12']")
         self.show('shortcuts')
         self.edit_shortcut()
         self.key('Escape')
@@ -882,7 +882,7 @@ class Settings(Base):
         self.window.js('row("Enable shortcuts").grab_focus(); 0')  # and so does going elsewhere
         self.key('F7')
         time.sleep(0.5)
-        self.assertEqual((self.get('pastecards-next-entry'), self.label()), ("['<Control>F12']", 'Ctrl+F12'))
+        self.assertEqual((self.get('clipboard-cards-next-entry'), self.label()), ("['<Control>F12']", 'Ctrl+F12'))
 
     def test_excluded_apps_can_be_added_and_removed(self):
         self.show('privacy')
@@ -1466,9 +1466,9 @@ class MigrateSettings(Base):
             shell.gsettings('org.gnome.shell', 'disabled-extensions', '[]')
             shell.gsettings('org.gnome.shell', 'enabled-extensions', f"['{UUID}']")
         expected = {'history-size': '1000', 'cache-size': '100', 'strip-text': 'true', 'excluded-apps': values['excluded-apps'],
-                    'custom-storage-path': values['custom-storage-path'], 'pastecards-toggle-menu': "['<Alt><Super>v']",
-                    'pastecards-prev-entry': '@as []', 'pastecards-clear-history': "['<Control>F10']",
-                    'pastecards-private-mode': "['<Control>F8']", 'preview-lines': '2'}
+                    'custom-storage-path': values['custom-storage-path'], 'clipboard-cards-toggle-menu': "['<Alt><Super>v']",
+                    'clipboard-cards-prev-entry': '@as []', 'clipboard-cards-clear-history': "['<Control>F10']",
+                    'clipboard-cards-private-mode': "['<Control>F8']", 'preview-lines': '2'}
         self.assertEqual({key: self.get(key) for key in expected}, expected)
         after = subprocess.run(['dconf', 'dump', self.old], capture_output=True, text=True).stdout
         self.assertEqual(after, before)

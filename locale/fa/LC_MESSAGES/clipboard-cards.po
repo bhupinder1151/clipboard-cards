@@ -1,24 +1,21 @@
-# Turkish translation for gnome-shell-extension-clipboard-indicator.
-# Copyright (C) 2017-2018, neynefes
-# This file is distributed under the same license as the gnome-shell-extension-clipboard-indicator package.
-# Hüseyin Karacabey <neynefes@ubuntu-tr.net>, 2017.
-# Osman Coskun <osman.coskun@pardus.org.tr>, 2025.
-# bywkgexmkiltxh <ascdasvcfasx@outlook.com>, 2025.
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# آوید <avds+git@disroot.org>, 2024.
 #
+#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: unnamed project\n"
+"Project-Id-Version: 60\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: 2025-09-21 16:43+0300\n"
-"Last-Translator: bywkgexmkiltxh <ascdasvcfasx@outlook.com>\n"
-"Language-Team: Turkish <dev@pardus.org.tr>\n"
-"Language: tr\n"
+"PO-Revision-Date: 2024-04-07 17:57+0330\n"
+"Last-Translator: Avid <avds+git@disroot.org>\n"
+"Language-Team: Farsi <avds+git@disroot.org>\n"
+"Language: fa_IR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Gtranslator 48.0\n"
 
 #: clipCard.js:25
 msgid "Text"
@@ -105,7 +102,7 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr "Panoya kopyalandı"
+msgstr "به تخته‌گیره رونوشت شد"
 
 #: confirmDialog.js:243
 msgid "Receive another"
@@ -117,11 +114,11 @@ msgstr ""
 
 #: extension.js:144
 msgid "Text will be here"
-msgstr "Metin burada olacak"
+msgstr "متن این‌جا خواهد بود"
 
 #: extension.js:294
 msgid "Type here to search..."
-msgstr "Aramak için buraya yaz..."
+msgstr "برای جست‌وجو این‌جا بنویسید..."
 
 #: extension.js:312
 msgid "Not recording"
@@ -133,7 +130,7 @@ msgstr ""
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr "Gizli kip"
+msgstr "حالت خصوصی"
 
 #: extension.js:336
 msgid "All"
@@ -157,7 +154,7 @@ msgstr ""
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr "Geçmişi temizle"
+msgstr "پاک‌سازی تاریخچه"
 
 #: extension.js:407
 msgid "Restart timer"
@@ -165,7 +162,7 @@ msgstr ""
 
 #: extension.js:412
 msgid "Settings"
-msgstr "Ayarlar"
+msgstr "تنظیمات"
 
 #: extension.js:444
 msgid "Nothing found"
@@ -173,7 +170,7 @@ msgstr ""
 
 #: extension.js:444
 msgid "Clipboard is empty"
-msgstr "Pano boş"
+msgstr "تخته‌گیره خالیست"
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
@@ -185,32 +182,32 @@ msgstr ""
 
 #: extension.js:619
 msgid "Clear all?"
-msgstr "Hepsi temizlensin mi?"
+msgstr "همه پاک شوند؟"
 
 #: extension.js:620
 msgid "Are you sure you want to delete all clipboard items?"
-msgstr "Tüm pano öğelerini silmek istediğinizden emin misiniz?"
+msgstr "آیا از حذف همهٔ موارد تخته‌گیره مطمئنید؟"
 
 #: extension.js:621
 msgid "This operation cannot be undone."
-msgstr "Bu işlem geri alınamaz."
+msgstr "این عملیات نمی‌تواند بازگردانی شود."
 
 #: extension.js:623
 msgid "Clear"
-msgstr "Temizle"
+msgstr "پاک‌سازی"
 
 #: extension.js:623 extension.js:882
 msgid "Cancel"
-msgstr "İptal"
+msgstr "لغو"
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr "Pano geçmişi temizlendi"
+msgstr "تاریخچهٔ تخته‌گیره پاک شد"
 
 #: extension.js:643
 #, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr "Pano geçmişi temizlendi"
+msgstr "تاریخچهٔ تخته‌گیره پاک شد"
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
@@ -265,31 +262,31 @@ msgstr ""
 
 #: prefs.js:83
 msgid "What to show in top bar"
-msgstr "Üst çubukta görüntülenecek öğe"
+msgstr "چه در نوار بالایی نمایش داده شود"
 
 #: prefs.js:84
 msgid "Icon"
-msgstr "Simge"
+msgstr "نقشک"
 
 #: prefs.js:84
 msgid "Clipboard Content"
-msgstr "Pano İçeriği"
+msgstr "محتویات تخته‌گیره"
 
 #: prefs.js:84
 msgid "Both"
-msgstr "İkisi Birden"
+msgstr "هر دو"
 
 #: prefs.js:84
 msgid "Neither"
-msgstr "Hiçbiri"
+msgstr "هیچ‌کدام"
 
 #: prefs.js:86
 msgid "Number of characters in top bar"
-msgstr "Üst çubukta görüntülenecek karakter sayısı"
+msgstr "شمار نویسه‌ها در نوار بالایی"
 
 #: prefs.js:87
 msgid "Remove down arrow in top bar"
-msgstr "Üst çubuktaki oku kaldır"
+msgstr "برداشتن پیکان رو به پایین در نوار بالایی"
 
 #: prefs.js:97
 msgid "General"
@@ -345,15 +342,16 @@ msgstr ""
 
 #: prefs.js:111
 msgid "Notifications"
-msgstr "Bildirimler"
+msgstr "آگاهی‌ها"
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr "Kopyalandığında bildirim göster"
+msgstr "نمایش آگاهی هنگام رونوشت"
 
 #: prefs.js:113
+#, fuzzy
 msgid "Show notification on cycle"
-msgstr "Bildirimleri döngüyle göster"
+msgstr "نمایش آگاهی هنگام رونوشت"
 
 #: prefs.js:121
 msgid "Use custom storage location"
@@ -373,7 +371,7 @@ msgstr ""
 
 #: prefs.js:128
 msgid "History Size"
-msgstr "Geçmiş boyutu"
+msgstr "اندازهٔ‌ تاریخچه"
 
 #: prefs.js:129
 msgid "Pinned items do not count"
@@ -385,7 +383,7 @@ msgstr ""
 
 #: prefs.js:131
 msgid "Remove whitespace around text"
-msgstr "Metnin çevresindeki boşlukları sil"
+msgstr "برداشتن فاصلهٔ دور متن"
 
 #: prefs.js:133
 msgid "“Clear history” button"
@@ -450,7 +448,7 @@ msgstr ""
 #: prefs.js:206
 #, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr "Pano geçmişini sistem yeniden başlatıldığında temizle"
+msgstr "تاریخچهٔ تخته‌گیره پاک شد"
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
@@ -465,8 +463,9 @@ msgid "Automatic clearing"
 msgstr ""
 
 #: prefs.js:214
+#, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr "Pano geçmişini sistem yeniden başlatıldığında temizle"
+msgstr "تاریخچهٔ تخته‌گیره پاک شد"
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
@@ -490,15 +489,15 @@ msgstr ""
 
 #: prefs.js:241
 msgid "Window class name, e.g. \"KeePassXC\""
-msgstr "Pencere sınıf adı, örn. \"KeePassXC\""
+msgstr ""
 
 #: prefs.js:249
 msgid "Excluded Apps"
-msgstr "Dışlanan Uygulamalar"
+msgstr ""
 
 #: prefs.js:250
 msgid "Content copied will not be saved while these apps are in focus"
-msgstr "Bu uygulamalar odaklanmışsa kopyalanan içerikler kaydedilmeyecek"
+msgstr ""
 
 #: prefs.js:274
 msgid "Remove"
@@ -514,23 +513,23 @@ msgstr ""
 
 #: prefs.js:324
 msgid "Enable shortcuts"
-msgstr "Kısayolları etkinleştir"
+msgstr "به کار اندازی میان‌برها"
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr "Menüyü değiştir"
+msgstr "تغییر وضعیت فهرست"
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr "Önceki girdi"
+msgstr "ورودی پیشین"
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr "Sonraki girdi"
+msgstr "ورودی پسین"
 
 #: prefs.js:334
 msgid "Shortcuts"
-msgstr "Kısayollar"
+msgstr "میان‌برها"
 
 #: prefs.js:337
 msgid ""
@@ -540,14 +539,14 @@ msgstr ""
 
 #: prefs.js:352
 msgid "Disabled"
-msgstr "Devre Dışı"
+msgstr "از کار افتاده"
 
 #: prefs.js:389
 msgid "Enter shortcut"
-msgstr "Kısayol gir"
+msgstr "ورود میان‌بر"
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -565,7 +564,7 @@ msgstr ""
 #: qrcode.js:190
 #, fuzzy
 msgid "Type or paste text here..."
-msgstr "Aramak için buraya yaz..."
+msgstr "برای جست‌وجو این‌جا بنویسید..."
 
 #: qrcode.js:191
 msgid "Connected to same WiFi network"
@@ -601,68 +600,51 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "Clipboard Indicator Plus"
-#~ msgstr "Pano geçmişi temizlendi"
+#~ msgstr "تاریخچهٔ تخته‌گیره پاک شد"
 
 #, fuzzy
 #~ msgid "Failed to start clipboard sync"
-#~ msgstr "Panoya kopyalandı"
+#~ msgstr "به تخته‌گیره رونوشت شد"
 
 #~ msgid "Preview Size (characters)"
-#~ msgstr "Ön izleme boyutu (karakter)"
+#~ msgstr "اندازهٔ پیش‌نمایش (نویسه)"
 
 #~ msgid "Max cache file size (MB)"
-#~ msgstr "En yüksek önbellek boyutu (MB)"
+#~ msgstr "بیشینهٔ اندازهٔ پروندهٔ انبارش (م‌ب)"
 
 #~ msgid "Cache only pinned items"
-#~ msgstr "Yalnızca iliştirilen öğeleri önbellekte tut"
+#~ msgstr "فقط انبارش موارد سنجاق‌شده"
 
 #~ msgid "Show confirmation on Clear History"
-#~ msgstr "Geçmişi temizlerken onay iste"
+#~ msgstr "نمایش تائیدیه هنگام پاک‌سازی تاریخچه"
 
 #~ msgid "Move item to the top after selection"
-#~ msgstr "Seçilen öğeyi en üste taşı"
+#~ msgstr "جابه‌جایی مورد به بالا پس از گزینش"
 
 #~ msgid "Keep selected entry after Clear History"
-#~ msgstr "Seçili girdileri geçmişi temizlerken sakla"
+#~ msgstr "نگه داشتن ورودی برگزیده پس از پاک‌سازی تاریخچه"
 
 #~ msgid "Show paste buttons"
-#~ msgstr "Yapıştırma düğmelerini göster"
+#~ msgstr "نمایش دکمهٔ جای‌گذاری"
 
 #~ msgid "Adds a paste button to each entry that lets you paste it directly"
-#~ msgstr ""
-#~ "Her bir girdiye doğrudan yapıştırmanızı sağlayan bir yapıştırma düğmesi "
-#~ "ekler"
+#~ msgstr "افزودن یک دکمه به هر ورودی برای جای‌گذاری مستقیم"
 
 #~ msgid "Place the pinned section on the bottom"
-#~ msgstr "İliştirilmiş bölmeyi aşağıda göster"
+#~ msgstr "جای دادن بخش سنجاق‌شده در پایین"
 
 #~ msgid "Requires restarting the extension"
-#~ msgstr "Eklentinin yeniden başlatılmasını gerektirir"
-
-#~ msgid "Paste on select"
-#~ msgstr "Seçerken yapıştır"
-
-#~ msgid "Cache images"
-#~ msgstr "Resimleri önbellekte tut"
+#~ msgstr "نیازمند راه‌اندازی دوبارهٔ افزونه"
 
 #~ msgid "UI"
-#~ msgstr "Arayüz"
-
-#~ msgid "Behavior"
-#~ msgstr "Davranış"
-
-#~ msgid "Exclusion"
-#~ msgstr "Dışlama"
+#~ msgstr "رابط کاربری"
 
 #~ msgid "Limits"
-#~ msgstr "Sınırlamalar"
+#~ msgstr "محدودیت‌ها"
 
 #~ msgid "Topbar"
-#~ msgstr "Üst Çubuk"
+#~ msgstr "نوار بالایی"
 
 #, fuzzy
 #~ msgid "Clipboard Sync"
-#~ msgstr "Pano İçeriği"
-
-#~ msgid "Refresh Interval (ms)"
-#~ msgstr "Yenileme sıklığı (ms)"
+#~ msgstr "محتویات تخته‌گیره"

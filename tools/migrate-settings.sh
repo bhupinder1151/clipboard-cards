@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Generated with AI for personal use.
-# Copies the settings of Clipboard Indicator (Plus) to PasteCards and turns PasteCards on.
-# The old settings are only read. The history itself is imported by PasteCards when it starts.
+# Copies the settings of Clipboard Indicator (Plus) to Clipboard Cards and turns Clipboard Cards on.
+# The old settings are only read. The history itself is imported by Clipboard Cards when it starts.
 set -euo pipefail
 
 old_uuid=clipboard-indicator-plus
-new_uuid=pastecards@bhupinder1151.github.io
+new_uuid=clipboard-cards@bhupinder1151.github.io
 old_path=/org/gnome/shell/extensions/clipboard-indicator/
-schema=org.gnome.shell.extensions.pastecards
+schema=org.gnome.shell.extensions.clipboard-cards
 schemas=${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$new_uuid/schemas
 
 fail() { echo "$1" >&2; exit 1; }
@@ -23,13 +23,13 @@ done
 put() { gsettings --schemadir "$schemas" set "$schema" "$1" "$2"; }
 at_most() { [ "$1" -gt "$2" ] && echo "$2" || echo "$1"; }
 
-# These had shortcuts from the start, but in PasteCards they are empty until someone sets them
+# These had shortcuts from the start, but in Clipboard Cards they are empty until someone sets them
 declare -A shortcuts=(
     [private-mode-binding]="['<Control>F8']" [toggle-menu]="['<Control>F9']" [clear-history]="['<Control>F10']"
     [prev-entry]="['<Control>F11']" [next-entry]="['<Control>F12']")
 for key in "${!shortcuts[@]}"; do
     value=$(dconf read "$old_path$key")
-    new_key=pastecards-${key/private-mode-binding/private-mode}
+    new_key=clipboard-cards-${key/private-mode-binding/private-mode}
     put "$new_key" "${value:-${shortcuts[$key]}}"
 done
 
@@ -55,4 +55,4 @@ if [[ $disabled == *"'$new_uuid'"* ]]; then
 fi
 if [ "$enabled" = '@as []' ]; then enabled="['$new_uuid']"; else enabled="${enabled%]}, '$new_uuid']"; fi
 gsettings set org.gnome.shell enabled-extensions "$enabled"
-echo "Copied $count settings and the shortcuts. Log out and in again to start PasteCards."
+echo "Copied $count settings and the shortcuts. Log out and in again to start Clipboard Cards."

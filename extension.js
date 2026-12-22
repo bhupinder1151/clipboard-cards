@@ -72,9 +72,9 @@ function isFirstRunSinceBoot(settings) {
     return true;
 }
 
-export default class PasteCardsExtension extends Extension {
+export default class ClipboardCardsExtension extends Extension {
     enable() {
-        this.pasteCards = new PasteCardsButton({
+        this.clipboardCards = new ClipboardCardsButton({
             clipboard: St.Clipboard.get_default(),
             settings: this.getSettings(),
             openSettings: this.openPreferences,
@@ -82,21 +82,21 @@ export default class PasteCardsExtension extends Extension {
             lastSave: this._lastSave
         });
 
-        Main.panel.addToStatusArea('pasteCards', this.pasteCards, 1);
+        Main.panel.addToStatusArea('clipboardCards', this.clipboardCards, 1);
     }
 
     disable() {
         // The next enable() waits for it before it reads the file
-        this._lastSave = this.pasteCards.settleStores();
-        this.pasteCards.destroy();
-        this.pasteCards = null;
+        this._lastSave = this.clipboardCards.settleStores();
+        this.clipboardCards.destroy();
+        this.clipboardCards = null;
         EXCLUDED_APPS = [];
     }
 }
 
-const PasteCardsButton = GObject.registerClass({
-    GTypeName: 'PasteCardsButton'
-}, class PasteCardsButton extends PanelMenu.Button {
+const ClipboardCardsButton = GObject.registerClass({
+    GTypeName: 'ClipboardCardsButton'
+}, class ClipboardCardsButton extends PanelMenu.Button {
     #refreshInProgress = false;
 
     destroy() {
@@ -116,7 +116,7 @@ const PasteCardsButton = GObject.registerClass({
     }
 
     _init(extension) {
-        super._init(0.0, "PasteCardsButton");
+        super._init(0.0, "ClipboardCardsButton");
         this.extension = extension;
         this.store = new HistoryStore(extension.settings, extension.uuid, extension.lastSave);
         this.keyboard = new Keyboard();
@@ -130,14 +130,14 @@ const PasteCardsButton = GObject.registerClass({
         this._filter = 'all';
 
         let hbox = new St.BoxLayout({
-            style_class: 'panel-status-menu-box pastecards-hbox'
+            style_class: 'panel-status-menu-box clipboard-cards-hbox'
         });
 
         this.hbox = hbox;
 
         this.icon = new St.Icon({
             icon_name: INDICATOR_ICON,
-            style_class: 'system-status-icon pastecards-icon'
+            style_class: 'system-status-icon clipboard-cards-icon'
         });
 
         this._buttonText = new St.Label({
@@ -146,7 +146,7 @@ const PasteCardsButton = GObject.registerClass({
         });
 
         this._buttonImgPreview = new St.Bin({
-            style_class: 'pastecards-topbar-preview'
+            style_class: 'clipboard-cards-topbar-preview'
         });
 
         hbox.add_child(this.icon);
@@ -193,7 +193,7 @@ const PasteCardsButton = GObject.registerClass({
                 this._buttonImgPreview.destroy_all_children();
                 const img = new St.Icon({
                     gicon: Gio.BytesIcon.new(entry.asBytes()),
-                    style_class: 'pastecards-img-preview',
+                    style_class: 'clipboard-cards-img-preview',
                     y_align: Clutter.ActorAlign.CENTER
                 });
 
@@ -208,15 +208,15 @@ const PasteCardsButton = GObject.registerClass({
         const clipHistory = await this.store.read();
         if (this._destroyed) return;
 
-        this.menu.box.add_style_class_name('pastecards-menu');
+        this.menu.box.add_style_class_name('clipboard-cards-menu');
         this.menu.box.add_child(this.#createHeader());
         this.menu.box.add_child(this.#createFilterChips());
 
         // The cards. The outer section lets the menu keep track of what is in the scroll view.
         this.historySection = new PopupMenu.PopupMenuSection();
-        this.historySection.box.add_style_class_name('pastecards-cards');
+        this.historySection.box.add_style_class_name('clipboard-cards-cards');
         this.historyScrollView = new St.ScrollView({
-            style_class: 'pastecards-list vfade',
+            style_class: 'clipboard-cards-list vfade',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.EXTERNAL
         });
@@ -225,7 +225,7 @@ const PasteCardsButton = GObject.registerClass({
         this._listSection.actor.add_child(this.historyScrollView);
         this.menu.addMenuItem(this._listSection);
 
-        this._emptyState = new St.BoxLayout({ style_class: 'pastecards-empty', ...VERTICAL });
+        this._emptyState = new St.BoxLayout({ style_class: 'clipboard-cards-empty', ...VERTICAL });
         this._emptyState.add_child(new St.Icon({
             icon_name: INDICATOR_ICON,
             x_align: Clutter.ActorAlign.CENTER
@@ -285,11 +285,11 @@ const PasteCardsButton = GObject.registerClass({
 
     /* Search and the private mode toggle. In private mode a notice replaces the search. */
     #createHeader() {
-        const header = new St.BoxLayout({ style_class: 'pastecards-header' });
+        const header = new St.BoxLayout({ style_class: 'clipboard-cards-header' });
 
         this.searchEntry = new St.Entry({
             name: 'searchEntry',
-            style_class: 'pastecards-search',
+            style_class: 'clipboard-cards-search',
             can_focus: true,
             hint_text: _('Type here to search...'),
             track_hover: true,
@@ -303,12 +303,12 @@ const PasteCardsButton = GObject.registerClass({
         header.add_child(this.searchEntry);
 
         this._privateBanner = new St.BoxLayout({
-            style_class: 'pastecards-private-banner',
+            style_class: 'clipboard-cards-private-banner',
             ...VERTICAL,
             x_expand: true
         });
         this._privateBanner.add_child(new St.Label({
-            style_class: 'pastecards-private-banner-title',
+            style_class: 'clipboard-cards-private-banner-title',
             text: _('Not recording')
         }));
         this._privateBanner.add_child(new St.Label({
@@ -317,7 +317,7 @@ const PasteCardsButton = GObject.registerClass({
         header.add_child(this._privateBanner);
 
         this.privateModeButton = new St.Button({
-            style_class: 'pastecards-private-button',
+            style_class: 'clipboard-cards-private-button',
             can_focus: true,
             toggle_mode: true,
             checked: PRIVATEMODE,
@@ -340,10 +340,10 @@ const PasteCardsButton = GObject.registerClass({
             [ContentType.CODE]: _('Code')
         };
 
-        const box = new St.BoxLayout({ style_class: 'pastecards-chips' });
+        const box = new St.BoxLayout({ style_class: 'clipboard-cards-chips' });
         this.filterChips = {};
         for (const [filter, label] of Object.entries(names)) {
-            const chip = new St.Button({ style_class: 'pastecards-chip', can_focus: true, label });
+            const chip = new St.Button({ style_class: 'clipboard-cards-chip', can_focus: true, label });
             chip.connect('clicked', () => this.#setFilter(filter));
             this.filterChips[filter] = chip;
             box.add_child(chip);
@@ -368,7 +368,7 @@ const PasteCardsButton = GObject.registerClass({
     }
 
     #createFooter() {
-        const footer = new St.BoxLayout({ style_class: 'pastecards-footer' });
+        const footer = new St.BoxLayout({ style_class: 'clipboard-cards-footer' });
 
         const addButton = (iconName, name, showName, onClicked) => {
             const content = new St.BoxLayout();
@@ -380,7 +380,7 @@ const PasteCardsButton = GObject.registerClass({
                 content.add_child(new St.Label({ text: name, y_align: Clutter.ActorAlign.CENTER }));
             }
             const button = new St.Button({
-                style_class: 'pastecards-footer-button',
+                style_class: 'clipboard-cards-footer-button',
                 can_focus: true,
                 accessible_name: name,
                 child: content
@@ -696,7 +696,7 @@ const PasteCardsButton = GObject.registerClass({
      */
     _saveHistory(onlyAdded = false) {
         return this.store.write(this.clipItemsRadioGroup.map(card => card.entry), { onlyAdded }).catch(e => {
-            console.error('PasteCards: Failed to save the history');
+            console.error('Clipboard Cards: Failed to save the history');
             console.error(e);
         });
     }
@@ -740,7 +740,7 @@ const PasteCardsButton = GObject.registerClass({
                 await next.write(this.clipItemsRadioGroup.map(card => card.entry));
             }
             catch (e) {
-                console.error('PasteCards: Failed to save the history, so it also stays in the old folder', e);
+                console.error('Clipboard Cards: Failed to save the history, so it also stays in the old folder', e);
                 return;
             }
             await previous.finishSaving();
@@ -857,7 +857,7 @@ const PasteCardsButton = GObject.registerClass({
             }
         }
         catch (e) {
-            console.error(' PasteCards: Failed to refresh indicator');
+            console.error(' Clipboard Cards: Failed to refresh indicator');
             console.error(e);
         }
         finally {
@@ -982,7 +982,7 @@ const PasteCardsButton = GObject.registerClass({
     _initNotifSource() {
         if (!this._notifSource) {
             this._notifSource = new MessageTray.Source({
-                title: 'PasteCards',
+                title: 'Clipboard Cards',
                 'icon-name': INDICATOR_ICON
             });
 
@@ -1140,7 +1140,7 @@ const PasteCardsButton = GObject.registerClass({
             else
                 that._unbindShortcuts();
         } catch (e) {
-            console.error('PasteCards: Failed to update registry');
+            console.error('Clipboard Cards: Failed to update registry');
             console.error(e);
         }
     }

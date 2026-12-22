@@ -1,25 +1,21 @@
-# Slovak translation for gnome-shell-extension-clipboard-indicator
+# SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the gnome-shell-extension-clipboard-indicator package.
-# Jose Riha <jose1711 gmail com>, 2019
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
+#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: \n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 15:58+0530\n"
-"PO-Revision-Date: 2024-05-30 21:35+0200\n"
-"Last-Translator: Jose Riha <jose1711@gmail.com>\n"
-"Language-Team: \n"
-"Language: sk_SK\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.2.1\n"
-"X-Poedit-Basepath: .\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
-"X-Poedit-SearchPath-0: prefs.js\n"
-"X-Poedit-SearchPath-1: extension.js\n"
 
 #: clipCard.js:25
 msgid "Text"
@@ -106,7 +102,7 @@ msgstr ""
 
 #: confirmDialog.js:239 extension.js:881
 msgid "Copied to clipboard"
-msgstr "Skopírované do schránky"
+msgstr ""
 
 #: confirmDialog.js:243
 msgid "Receive another"
@@ -118,11 +114,11 @@ msgstr ""
 
 #: extension.js:144
 msgid "Text will be here"
-msgstr "Tu bude text"
+msgstr ""
 
 #: extension.js:294
 msgid "Type here to search..."
-msgstr "Kliknite sem pre vyhľadávanie..."
+msgstr ""
 
 #: extension.js:312
 msgid "Not recording"
@@ -134,7 +130,7 @@ msgstr ""
 
 #: extension.js:324 prefs.js:330
 msgid "Private mode"
-msgstr "Súkromný režim"
+msgstr ""
 
 #: extension.js:336
 msgid "All"
@@ -158,7 +154,7 @@ msgstr ""
 
 #: extension.js:396 prefs.js:329
 msgid "Clear history"
-msgstr "Vymazanie histórie"
+msgstr ""
 
 #: extension.js:407
 msgid "Restart timer"
@@ -166,7 +162,7 @@ msgstr ""
 
 #: extension.js:412
 msgid "Settings"
-msgstr "Nastavenia"
+msgstr ""
 
 #: extension.js:444
 msgid "Nothing found"
@@ -174,7 +170,7 @@ msgstr ""
 
 #: extension.js:444
 msgid "Clipboard is empty"
-msgstr "Schránka je prázdna"
+msgstr ""
 
 #: extension.js:557
 msgid "Scan to open the link on your phone"
@@ -186,32 +182,31 @@ msgstr ""
 
 #: extension.js:619
 msgid "Clear all?"
-msgstr "Vyčistiť všetko?"
+msgstr ""
 
 #: extension.js:620
 msgid "Are you sure you want to delete all clipboard items?"
-msgstr "Naozaj chcete odstrániť všetky položky schránky?"
+msgstr ""
 
 #: extension.js:621
 msgid "This operation cannot be undone."
-msgstr "Táto akcia sa nedá odvolať."
+msgstr ""
 
 #: extension.js:623
 msgid "Clear"
-msgstr "Vyčistiť"
+msgstr ""
 
 #: extension.js:623 extension.js:882
 msgid "Cancel"
-msgstr "Zrušiť"
+msgstr ""
 
 #: extension.js:640
 msgid "Clipboard history cleared"
-msgstr "História schránky vymazaná"
+msgstr ""
 
 #: extension.js:643
-#, fuzzy
 msgid "Clipboard history cleared automatically"
-msgstr "História schránky vymazaná"
+msgstr ""
 
 #: extension.js:715
 msgid "The storage folder cannot be used"
@@ -266,19 +261,19 @@ msgstr ""
 
 #: prefs.js:83
 msgid "What to show in top bar"
-msgstr "Čo zobraziť v hornom riadku"
+msgstr ""
 
 #: prefs.js:84
 msgid "Icon"
-msgstr "Ikona"
+msgstr ""
 
 #: prefs.js:84
 msgid "Clipboard Content"
-msgstr "Obsah schránky"
+msgstr ""
 
 #: prefs.js:84
 msgid "Both"
-msgstr "Obidve"
+msgstr ""
 
 #: prefs.js:84
 msgid "Neither"
@@ -286,11 +281,11 @@ msgstr ""
 
 #: prefs.js:86
 msgid "Number of characters in top bar"
-msgstr "Počet znakov v hornom riadku"
+msgstr ""
 
 #: prefs.js:87
 msgid "Remove down arrow in top bar"
-msgstr "Odstrániť šípku dole v hornom riadku"
+msgstr ""
 
 #: prefs.js:97
 msgid "General"
@@ -346,16 +341,15 @@ msgstr ""
 
 #: prefs.js:111
 msgid "Notifications"
-msgstr "Upozornenia"
+msgstr ""
 
 #: prefs.js:112
 msgid "Show notification on copy"
-msgstr "Zobraziť upozornenie pri kopírovaní"
+msgstr ""
 
 #: prefs.js:113
-#, fuzzy
 msgid "Show notification on cycle"
-msgstr "Zobraziť upozornenie pri kopírovaní"
+msgstr ""
 
 #: prefs.js:121
 msgid "Use custom storage location"
@@ -375,7 +369,7 @@ msgstr ""
 
 #: prefs.js:128
 msgid "History Size"
-msgstr "Veľkosť histórie"
+msgstr ""
 
 #: prefs.js:129
 msgid "Pinned items do not count"
@@ -387,7 +381,7 @@ msgstr ""
 
 #: prefs.js:131
 msgid "Remove whitespace around text"
-msgstr "Odstraňovať medzery pred a za textom"
+msgstr ""
 
 #: prefs.js:133
 msgid "“Clear history” button"
@@ -450,9 +444,8 @@ msgid "Choose a history file"
 msgstr ""
 
 #: prefs.js:206
-#, fuzzy
 msgid "Clear clipboard history on interval"
-msgstr "História schránky vymazaná"
+msgstr ""
 
 #: prefs.js:208
 msgid "History clear interval (in minutes)"
@@ -467,9 +460,8 @@ msgid "Automatic clearing"
 msgstr ""
 
 #: prefs.js:214
-#, fuzzy
 msgid "Clear clipboard history on system reboot"
-msgstr "História schránky vymazaná"
+msgstr ""
 
 #: prefs.js:215
 msgid "Pinned items are cleared too"
@@ -517,23 +509,23 @@ msgstr ""
 
 #: prefs.js:324
 msgid "Enable shortcuts"
-msgstr "Povoliť klávesové skratky"
+msgstr ""
 
 #: prefs.js:326
 msgid "Toggle the menu"
-msgstr "Prepnutie ponuky"
+msgstr ""
 
 #: prefs.js:327
 msgid "Previous entry"
-msgstr "Predchádzajúca položka"
+msgstr ""
 
 #: prefs.js:328
 msgid "Next entry"
-msgstr "Nasledujúca položka"
+msgstr ""
 
 #: prefs.js:334
 msgid "Shortcuts"
-msgstr "Skratky"
+msgstr ""
 
 #: prefs.js:337
 msgid ""
@@ -543,14 +535,14 @@ msgstr ""
 
 #: prefs.js:352
 msgid "Disabled"
-msgstr "Vypnuté"
+msgstr ""
 
 #: prefs.js:389
 msgid "Enter shortcut"
-msgstr "Zadajte klávesovú skratku"
+msgstr ""
 
 #: qrcode.js:186
-msgid "PasteCards"
+msgid "Clipboard Cards"
 msgstr ""
 
 #: qrcode.js:187
@@ -566,9 +558,8 @@ msgid "Send to Laptop"
 msgstr ""
 
 #: qrcode.js:190
-#, fuzzy
 msgid "Type or paste text here..."
-msgstr "Kliknite sem pre vyhľadávanie..."
+msgstr ""
 
 #: qrcode.js:191
 msgid "Connected to same WiFi network"
@@ -601,65 +592,3 @@ msgstr ""
 #: qrcode.js:200
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr ""
-
-#, fuzzy
-#~ msgid "Clipboard Indicator Plus"
-#~ msgstr "História schránky vymazaná"
-
-#, fuzzy
-#~ msgid "Failed to start clipboard sync"
-#~ msgstr "Skopírované do schránky"
-
-#~ msgid "Preview Size (characters)"
-#~ msgstr "Veľkosť náhľadu (v znakoch)"
-
-#~ msgid "Max cache file size (MB)"
-#~ msgstr "Max. veľkosť súboru vyrovnávacej pamäte (MB)"
-
-#~ msgid "Cache only pinned items"
-#~ msgstr "Kešovať iba obľúbené položky"
-
-#~ msgid "Show confirmation on Clear History"
-#~ msgstr "Zobraziť upozornenie pri čistení histórie"
-
-#~ msgid "Move item to the top after selection"
-#~ msgstr "Po výbere presunúť položku na začiatok zoznamu"
-
-#~ msgid "Keep selected entry after Clear History"
-#~ msgstr "Ponechať vybranú položku po vyčistení histórie"
-
-#~ msgid "Show paste buttons"
-#~ msgstr "Zobraziť tlačidlá na vloženie"
-
-#~ msgid "Adds a paste button to each entry that lets you paste it directly"
-#~ msgstr ""
-#~ "Pridá tlačidlo na vloženie vedľa každej položky, čo vám umožní vkladať "
-#~ "obsah priamo"
-
-#~ msgid "Place the pinned section on the bottom"
-#~ msgstr "Umiestňovat sekciu obľúbených na spodok"
-
-#~ msgid "Requires restarting the extension"
-#~ msgstr "Vyžaduje reštart rozšírenia"
-
-#~ msgid "UI"
-#~ msgstr "Rozhranie"
-
-#~ msgid "Limits"
-#~ msgstr "Limity"
-
-#~ msgid "Topbar"
-#~ msgstr "Vrchný riadok"
-
-#, fuzzy
-#~ msgid "Clipboard Sync"
-#~ msgstr "Obsah schránky"
-
-#~ msgid "Refresh Interval (ms)"
-#~ msgstr "Interval obnovovania (ms)"
-
-#~ msgid "Enable Deletion"
-#~ msgstr "Povoliť mazanie"
-
-#~ msgid "Disable cache file"
-#~ msgstr "Zakázať súbor vyrovnávacej pamäte"

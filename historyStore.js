@@ -94,7 +94,7 @@ export class HistoryStore {
 
         if (this.importReport) await this.#saveImported(entries);
         else if (needsSaving || entries.length < saved.length || this.newlyMissingPins > 0)
-            this.write(entries).catch(e => console.error('PasteCards: Failed to save the history', e));
+            this.write(entries).catch(e => console.error('Clipboard Cards: Failed to save the history', e));
         return entries;
     }
 
@@ -212,7 +212,7 @@ export class HistoryStore {
                 throw new Error(`${expected} items were saved, but ${total - unreadable} can be read`);
         }
         catch (e) {
-            console.error('PasteCards: The imported history was not saved', e);
+            console.error('Clipboard Cards: The imported history was not saved', e);
             this.importReport.failed = true;
         }
     }
@@ -355,7 +355,7 @@ export class HistoryStore {
                 GLib.FileSetContentsFlags.CONSISTENT, 0o600);
         }
         catch (e) {
-            console.error('PasteCards: Failed to clear the history', e);
+            console.error('Clipboard Cards: Failed to clear the history', e);
             return false;
         }
     }
