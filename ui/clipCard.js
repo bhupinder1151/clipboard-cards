@@ -14,8 +14,8 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import { setImageBytes, VERTICAL } from './compat.js';
-import { ContentType, detectContentType } from './contentType.js';
+import { setImageBytes, VERTICAL } from '../lib/compat.js';
+import { ContentType, detectContentType } from '../lib/contentType.js';
 
 const PREVIEW_LENGTH = 300;
 const THUMBNAIL_WIDTH = 340;

@@ -8,7 +8,7 @@ import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import { ExtensionPreferences, gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
-import { PrefsFields } from './constants.js';
+import { PrefsFields } from './lib/constants.js';
 
 export default class ClipboardCardsPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {

@@ -1,5 +1,5 @@
 """End-to-end tests: every test drives the installed extension in a real GNOME Shell."""
-import glob, html, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time, unittest, zlib
+import glob, html, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time, unittest, zipfile, zlib
 import urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -193,7 +193,7 @@ class Basics(Base):
 
     def test_every_icon_exists(self):
         names = set()
-        for path in glob.glob(f'{EXT_DIR}/*.js'):
+        for path in glob.glob(f'{EXT_DIR}/**/*.js', recursive=True):
             with open(path) as f:
                 names |= set(re.findall(r"'([a-z0-9-]+-symbolic)'", f.read()))
         self.assertGreater(len(names), 10)
@@ -1478,8 +1478,8 @@ class Store(unittest.TestCase):
     """The saved history when something goes wrong, without a GNOME Shell."""
     PRELUDE = '''
         import GLib from 'gi://GLib';
-        import { HistoryStore } from 'file://EXT/historyStore.js';
-        import { ClipboardEntry } from 'file://EXT/clipboardEntry.js';
+        import { HistoryStore } from 'file://EXT/lib/historyStore.js';
+        import { ClipboardEntry } from 'file://EXT/lib/clipboardEntry.js';
         const settings = { get_string: () => 'FOLDER', get_boolean: key => key === 'use-custom-storage',
                            get_int: key => key === 'history-size' ? 50 : 5 };
         const open = previous => new HistoryStore(settings, 'x', previous);
@@ -1595,8 +1595,8 @@ class Interrupted(unittest.TestCase):
         with open(script, 'w') as f:
             f.write(f'''
                 import GLib from 'gi://GLib';
-                import {{ HistoryStore }} from 'file://{EXT_DIR}/historyStore.js';
-                import {{ ClipboardEntry }} from 'file://{EXT_DIR}/clipboardEntry.js';
+                import {{ HistoryStore }} from 'file://{EXT_DIR}/lib/historyStore.js';
+                import {{ ClipboardEntry }} from 'file://{EXT_DIR}/lib/clipboardEntry.js';
                 const settings = {{ get_string: () => '{folder}/s', get_boolean: key => key === 'use-custom-storage',
                                     get_int: key => key === 'history-size' ? 50 : 5 }};
                 const text = string => new ClipboardEntry('text/plain', new TextEncoder().encode(string), false);
@@ -1688,6 +1688,75 @@ class Install(unittest.TestCase):
         self.assertIn('is a link', done.stderr)
 
 
+class Package(unittest.TestCase):
+    """What "make bundle" builds for the extension store."""
+    CODE = {'extension.js', 'prefs.js'} | {
+        os.path.relpath(path, '/src') for path in glob.glob('/src/ui/*.js') + glob.glob('/src/lib/*.js')}
+
+    def imported(self, path, found=None):
+        """The file itself and every file of the extension that it needs."""
+        found = set() if found is None else found
+        if path not in found:
+            found.add(path)
+            with open(f'/src/{path}') as f:
+                for name in re.findall(r"from '(\.[^']+)'", f.read()):
+                    self.imported(os.path.normpath(os.path.join(os.path.dirname(path), name)), found)
+        return found
+
+    def libraries(self, path):
+        names = set()
+        for file in self.imported(path):
+            with open(f'/src/{file}') as f:
+                names |= set(re.findall(r"from 'gi://(\w+)", f.read()))
+        return names
+
+    def test_contains_exactly_the_extension(self):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        source = shutil.copytree('/src', f'{root}/src', ignore=shutil.ignore_patterns('.git', '.scratch', 'output', '*.zip', '*.mo'))
+        # The image has no zip
+        os.makedirs(f'{root}/bin')
+        with open(f'{root}/bin/zip', 'w') as f:
+            f.write('#!/usr/bin/env python3\nimport sys, zipfile\nwith zipfile.ZipFile(sys.argv[2], "w") as z:\n'
+                    '    for name in sys.argv[3:]: z.write(name)\n')
+        os.chmod(f.name, 0o755)
+        subprocess.run(['make', '-C', source, 'bundle'], check=True, stdout=subprocess.DEVNULL,
+                       env={**os.environ, 'PATH': f'{root}/bin:{os.environ["PATH"]}'})
+        with zipfile.ZipFile(f'{source}/bundle.zip') as package:
+            packed = sorted(package.namelist())
+        translations = {os.path.relpath(path, '/src')[:-2] + 'mo' for path in glob.glob('/src/locale/*/LC_MESSAGES/*.po')}
+        self.assertGreater(len(translations), 20)
+        self.assertEqual(packed, sorted(self.CODE | translations | {
+            'metadata.json', 'stylesheet.css', 'LICENSE', f'schemas/{SCHEMA}.gschema.xml'}))
+
+    def test_follows_the_store_rules(self):
+        """https://gjs.guide/extensions/review-guidelines/review-guidelines.html"""
+        with open('/src/metadata.json') as f:
+            metadata = json.load(f)
+        self.assertEqual(metadata['uuid'], UUID)
+        self.assertNotIn('version', metadata)  # set by the store
+        self.assertIn('clipboard', metadata['description'])
+        self.assertIn('Yotam Bar-On', metadata['description'])
+        with open('/src/LICENSE') as f:
+            self.assertIn('Yotam Bar-On', f.read())
+
+        # The two processes: GNOME Shell must not load GTK, and the settings window must not load the shell
+        self.assertFalse(self.libraries('extension.js') & {'Gtk', 'Gdk', 'Adw'})
+        self.assertFalse(self.libraries('prefs.js') & {'Clutter', 'Meta', 'St', 'Shell'})
+        self.assertEqual(self.imported('extension.js') | self.imported('prefs.js'), self.CODE, 'unused files')
+
+        for path in self.CODE:
+            with open(f'/src/{path}') as f:
+                code = f.read()
+            self.assertNotRegex(code, r"\bimports\.|gi://(ByteArray|Lang|Mainloop)|\beval\(|_sync\(|run_dispose", path)
+
+        # Shortcuts that use the clipboard must not be set by default
+        with open(f'/src/schemas/{SCHEMA}.gschema.xml') as f:
+            shortcuts = re.findall(r'<key name="(clipboard-cards-[\w-]+)" type="as">\s*<default>(.*?)</default>', f.read())
+        self.assertEqual(len(shortcuts), 5)
+        self.assertEqual({default for _, default in shortcuts}, {'[]'})
+
+
 class Network(unittest.TestCase):
     """Which of the computer's addresses the phone is sent to."""
     HEADER = 'Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n'
@@ -1701,7 +1770,7 @@ class Network(unittest.TestCase):
     def run_js(self, code):
         path = f'{HOME}/network-test.js'
         with open(path, 'w') as f:
-            f.write(f'import * as Lan from "file://{EXT_DIR}/lanAddress.js";\nprint(JSON.stringify({code}));\n')
+            f.write(f'import * as Lan from "file://{EXT_DIR}/lib/lanAddress.js";\nprint(JSON.stringify({code}));\n')
         result = subprocess.run(['gjs', '-m', path], text=True, capture_output=True, timeout=10)
         self.assertEqual(result.stderr, '')
         return json.loads(result.stdout)

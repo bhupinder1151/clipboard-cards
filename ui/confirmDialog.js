@@ -6,8 +6,8 @@ import St from 'gi://St';
 import GObject from 'gi://GObject';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
-import { VERTICAL } from './compat.js';
-import { createQRCode } from './qrcode.js';
+import { VERTICAL } from '../lib/compat.js';
+import { createQRCode } from './qrCode.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 

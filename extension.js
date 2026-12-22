@@ -17,16 +17,17 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import { ClipboardEntry } from './clipboardEntry.js';
-import { limitEntries, mergeEntries, readHistoryFile } from './historyFile.js';
-import { HistoryStore, Problem } from './historyStore.js';
-import { DialogManager, QRDialogManager } from './confirmDialog.js';
-import { PrefsFields } from './constants.js';
-import { VERTICAL } from './compat.js';
-import { ClipCard } from './clipCard.js';
-import { ContentType } from './contentType.js';
-import { Keyboard } from './keyboard.js';
-import { TextServer, findLink, fitsInQRCode } from './qrcode.js';
+import { ClipboardEntry } from './lib/clipboardEntry.js';
+import { limitEntries, mergeEntries, readHistoryFile } from './lib/historyFile.js';
+import { HistoryStore, Problem } from './lib/historyStore.js';
+import { DialogManager, QRDialogManager } from './ui/confirmDialog.js';
+import { PrefsFields } from './lib/constants.js';
+import { VERTICAL } from './lib/compat.js';
+import { ClipCard } from './ui/clipCard.js';
+import { ContentType } from './lib/contentType.js';
+import { Keyboard } from './lib/keyboard.js';
+import { TextServer } from './lib/textServer.js';
+import { findLink, fitsInQRCode } from './ui/qrCode.js';
 
 const CLIPBOARD_TYPE = St.ClipboardType.CLIPBOARD;
 

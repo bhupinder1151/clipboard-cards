@@ -1,4 +1,4 @@
-MODULES = *.js lib/*.js locale/*/LC_MESSAGES/*.mo metadata.json stylesheet.css LICENSE schemas/*.xml
+MODULES = *.js ui/*.js lib/*.js locale/*/LC_MESSAGES/*.mo metadata.json stylesheet.css LICENSE schemas/*.xml
 INSTALLPATH = $(HOME)/.local/share/gnome-shell/extensions/clipboard-cards@bhupinder1151.github.io
 
 all: compile-locales compile-settings
@@ -11,7 +11,7 @@ compile-locales:
 		msgfmt $(file) -o $(subst .po,.mo,$(file));)
 
 update-po-files:
-	xgettext -L JavaScript --from-code=UTF-8 -k_ -o clipboard-cards.pot *.js
+	xgettext -L JavaScript --from-code=UTF-8 -k_ -o clipboard-cards.pot *.js ui/*.js lib/*.js
 	$(foreach file, $(wildcard locale/*/LC_MESSAGES/*.po), \
 		msgmerge --no-fuzzy-matching $(file) clipboard-cards.pot -o $(file);)
 
@@ -25,7 +25,7 @@ install: all
 	else \
 		rm -rf "$(INSTALLPATH)" && \
 		mkdir -p "$(INSTALLPATH)" && \
-		cp -r *.js metadata.json stylesheet.css LICENSE schemas lib locale "$(INSTALLPATH)/" && \
+		cp -r *.js metadata.json stylesheet.css LICENSE schemas ui lib locale "$(INSTALLPATH)/" && \
 		echo "Installed in $(INSTALLPATH)"; \
 	fi
 
