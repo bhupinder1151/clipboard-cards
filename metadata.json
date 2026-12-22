@@ -6,8 +6,8 @@
         "51"
     ],
     "uuid": "pastecards@bhupinder1151.github.io",
-    "name": "PasteCards",
-    "description": "Clipboard history as cards you can search, pin and paste. Send text and links to your phone and back with a QR code.\n\nBased on Clipboard Indicator by Yotam Bar-On.",
+    "name": "PasteCards - Clipboard Manager",
+    "description": "Clipboard manager that keeps a history of the text and images you copy, as cards you can search, pin and paste. Send text and links to your phone and back with a QR code.\n\nThis extension reads and writes your clipboard. The history is saved only on your computer.\n\nBased on Clipboard Indicator by Yotam Bar-On.",
     "url": "https://github.com/bhupinder1151/pastecards",
     "gettext-domain": "pastecards",
     "settings-schema": "org.gnome.shell.extensions.pastecards"

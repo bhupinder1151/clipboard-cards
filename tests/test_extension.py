@@ -747,7 +747,7 @@ class SettingsWindow:
             ['gjs', '-m', '/src/tests/settings_window.js', UUID], text=True,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors,
             env={**os.environ, 'GI_TYPELIB_PATH': f'{lib}/girepository-1.0:{lib}', 'LD_LIBRARY_PATH': lib})
-        wait(lambda: shell.js('global.display.focus_window?.title') == 'PasteCards', 'settings window', 15)
+        wait(lambda: shell.js('global.display.focus_window?.title') == 'PasteCards - Clipboard Manager', 'settings window', 15)
         time.sleep(0.5)
 
     def js(self, code):

@@ -1,121 +1,121 @@
-=============
-📋 PasteCards
-=============
+==============================
+PasteCards - Clipboard Manager
+==============================
 
-A clipboard manager for GNOME: everything you copy becomes a card that you can search, pin,
-paste, or send to your phone. It is based on the popular Clipboard Indicator extension, and was
-called Clipboard Indicator Plus before.
+Copied something, then copied something else, and lost the first one? PasteCards remembers what you
+copy on your GNOME desktop. Click its icon in the top bar, find what you need, and use it again.
 
-🔗 Original Extension
-----------------------
+.. image:: ./screenshot.png
+  :width: 466
+  :alt: The PasteCards menu with a search field, filters, and cards for a text, an image, code, a color and a link
 
-| **Original Repository:** https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator
-| **Original Author:** Yotam Bar-On (Tudmotu)
-| **GNOME Extensions:** https://extensions.gnome.org/extension/779/clipboard-indicator/
+What you can do
+---------------
 
-All credit for the original extension goes to Tudmotu and contributors.
+- **Get back what you copied.** Texts, images, links, code and colors each get a card with a preview.
+- **Find it quickly.** Type to search, or show only pinned items, links, images or code.
+- **Pin what you use often.** Pinned items stay when you clear the history.
+- **Send text to your phone.** Click the share button on a card and scan the QR code with your phone.
+- **Get text from your phone.** Click *Receive Text*, scan the QR code, and type or paste on your phone.
 
-Most of the code this fork adds was written with AI. Files with such code say so at the top.
+No app is needed on your phone. It only has to be on the same network, such as your home Wi-Fi.
 
-|Screenshot|
+Your privacy
+------------
 
-.. |Screenshot| image:: ./screenshot.png
-  :width: 400
-  :alt: A screenshot of the clipboard manager, showing clipboard history including images
+- Your history is saved only on your computer, and other users of the computer cannot read it. It is not encrypted.
+- *Private mode* stops recording until you turn it off again.
+- Passwords are skipped if your password manager marks them as such, like KeePassXC does. You can also
+  exclude apps in the settings.
+- Text sent to or from your phone is not encrypted on the way, so do not send passwords, and do not
+  use it on public Wi-Fi. The link stops working when you close the window with the QR code.
+- If a history file is ever damaged, it is kept for 30 days so that it can be rescued. It can still
+  hold texts that you deleted.
 
-✨ Fork Features
------------------
+Install
+-------
 
-This fork adds the following features on top of the original extension:
+You need GNOME 46, 49, 50 or 51. To see yours, open Settings, then *System* and *About*.
 
-**Custom Storage Location**
-  - Choose a custom folder for your history instead of ``~/.local/state/pastecards@bhupinder1151.github.io``
-  - Turn it on in the settings under "History". Your history moves along right away
-  - Useful for keeping clipboard data on encrypted drives or custom locations
+PasteCards is not in the GNOME extension store yet. Until then, install it with these commands.
 
-**Careful with your history**
-  - Only you can read the files. A second copy is used if the first one is ever damaged.
-    The damaged file is kept for 30 days, so it can still hold texts that you deleted
-  - Keeps up to 1000 items, and as many pinned ones as you like
-  - *Import history* in the settings adds the items of another history file
+1. Open a terminal and install the tools. On Ubuntu or Debian::
 
-**Card layout**
-  - Every entry is a card with a two-line preview, its type and its age
-  - Links, images, code and colors are recognised and previewed accordingly
-  - Filter by pinned items, links, images or code
-  - Actions appear when you point at a card or select it with the keyboard
+    sudo apt install git make gettext libglib2.0-bin
 
-**Sharing with your phone**
-  - Share button on a text entry: scan the QR code to open the text on your phone. A link opens directly.
-  - *Receive Text*: scan the QR code to send text from your phone to the clipboard. The dialog shows what arrived.
-  - Both devices must be on the same network. The address contains a random code and
-    stops working when the dialog is closed
+2. Download and install PasteCards::
 
-🧰 Original Features
----------------------
+    git clone https://github.com/bhupinder1151/pastecards.git
+    cd pastecards
+    make install
 
-- Highly customizable
-- Supports both text and images
-- Allows pinning items, which keeps them when the history is cleared
-- Includes a "private" mode
-- Does not record passwords that a password manager marks as such, like KeePassXC does
-- Has configurable shortcuts
-- Keyboard control
+3. Log out and in again, then turn it on::
 
-In-Menu Keyboard Controls
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+    gnome-extensions enable pastecards@bhupinder1151.github.io
 
-- Use up and down to move between cards, left and right to reach a card's buttons
-- :code:`v` to paste directly from menu
-- :code:`p` to pin item
-- :code:`<Delete>` to delete an item
+A clipboard icon appears in the top bar.
 
-📦 Install from source
------------------------
+Keyboard
+--------
 
-You need ``git``, ``make`` and ``gettext``. Clone it anywhere, but not into the extensions folder::
+You can set shortcuts in the settings, for example to open the menu. There are none at first.
 
-    $ git clone https://github.com/bhupinder1151/pastecards.git
-    $ cd pastecards
-    $ make install
+In the open menu:
 
-Log out and in again, then turn it on::
+============  ==================================
+Key           What it does
+============  ==================================
+Up, Down      Move between cards
+Left, Right   Move to the buttons of a card
+``v``         Paste the selected card
+``p``         Pin or unpin it
+``Delete``    Delete it
+============  ==================================
 
-    $ gnome-extensions enable pastecards@bhupinder1151.github.io
+Questions
+---------
 
-Shortcuts are empty at first. Set them in the settings.
+**How much does it remember?**
+  As many items as you choose in the settings, up to 1000. Pinned items do not count.
+
+**Where is my history?**
+  In the hidden folder ``~/.local/state/pastecards@bhupinder1151.github.io``. You can choose another folder in the settings.
+
+**Can I bring my history from Clipboard Indicator?**
+  Yes. Open the settings, choose *Import history*, and select ``registry.txt`` in the hidden folder
+  ``~/.cache/clipboard-indicator@tudmotu.com``.
+
+**Something does not work. What now?**
+  Please `report it <https://github.com/bhupinder1151/pastecards/issues>`_, with your GNOME version and what you did.
 
 Coming from Clipboard Indicator Plus
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+------------------------------------
 
-Copy your settings and shortcuts before you turn PasteCards on. This needs ``dconf`` (package ``dconf-cli``)::
+This is the old name of PasteCards. To keep your settings and shortcuts, run these commands instead of
+step 3 above. They need the package ``dconf-cli``::
 
-    $ gnome-extensions disable clipboard-indicator-plus
-    $ make install
-    $ make migrate-settings
+    gnome-extensions disable clipboard-indicator-plus
+    make migrate-settings
 
-Then log out and in again. Your history is imported at the first start: all pinned items, and the
-newest others up to the history size. The old files are only read, never changed. When you are happy
-with the result, delete them yourself, because they still hold what you copied: ``registry.txt`` and the
-files with only digits in their name, in ``~/.cache/clipboard-indicator-plus`` or in your own folder.
+Then log out and in again. Your pinned items and the newest others are imported at the first start.
 
-Coming from the original Clipboard Indicator, use *Import history* in the settings and choose its
-``registry.txt`` in ``~/.cache/clipboard-indicator@tudmotu.com``.
+The old files are never changed, so they still hold what you copied. When everything has arrived, delete
+``registry.txt`` and the files with only digits in their name yourself. They are in
+``~/.cache/clipboard-indicator-plus``, or in the folder you had chosen.
 
-🧪 Tests
----------
+Credits and licence
+-------------------
+
+PasteCards is based on `Clipboard Indicator <https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator>`_
+by Yotam Bar-On (Tudmotu) and contributors. Thank you! This is not the official Clipboard Indicator.
+
+Most of the code that PasteCards adds was written with AI. Files with such code say so at the top.
+
+It is free software under the MIT licence, see ``LICENSE``.
+
+For developers
+--------------
 
 ``make test`` installs the extension in a Docker container and tests it in a real
 GNOME Shell. Nothing is installed on your computer. Logs and screenshots are written
 to ``tests/output``. Use ``UBUNTU=25.10 make test`` to test on GNOME 49 (``26.04``: 50, ``26.10``: 51).
-
-📋 Requirements
-----------------
-
-- GNOME 46, 49, 50 or 51
-
-⚠️ Note
---------
-
-This is not the official Clipboard Indicator. For that one, please visit the
-`original repository <https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator>`_.
