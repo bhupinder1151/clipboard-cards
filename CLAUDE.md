@@ -34,6 +34,7 @@ GNOME Shell loads JavaScript once per session, so turning the extension off and 
 | `lib/storageManager.js` → `historyStore.js` → `historyFile.js` | Which folder, moves and imports → when to save → the file format |
 | `lib/preferences.js`, `lib/constants.js` | Settings by name, and their keys in the schema |
 | `lib/compat.js` | Everything that differs between GNOME versions |
+| `lib/pixbuf.js`, `ui/picture.js` | Load an image, and show it |
 | `lib/qrcodegen.js` | Library by Nayuki (MIT). Do not edit |
 
 A copy goes: `ClipboardWatcher` → `Clipboard.read` → `#recordCopy` in the indicator → `HistoryMenu.addCard` → `StorageManager.save`.

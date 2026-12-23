@@ -1,5 +1,5 @@
 """End-to-end tests: every test drives the installed extension in a real GNOME Shell."""
-import glob, html, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time, unittest, zipfile, zlib
+import glob, hashlib, html, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time, unittest, zipfile, zlib
 import urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -2120,6 +2120,74 @@ class Sharing(Base):
         text = 'y' * 1000000
         self.assertEqual(http(url, {'text': text})[0], 204)
         wait(lambda: self.clipboard() == text, 'text on the clipboard')
+
+    def send_image(self, url, data):
+        """The status of sending it like the page on the phone does"""
+        request = urllib.request.Request(url, data, {'Content-Type': 'image/png'})
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    def test_phone_can_get_an_image(self):
+        self.copy_image(300, 200)
+        self.open_menu()
+        self.point_at('T.items()[0]')
+        self.point_at('T.items()[0].qrBtn', click=True)
+        url = self.scan()
+        with open(f'{OUTPUT}/page-image.html', 'w') as f:
+            f.write(http(url)[1])
+        address = re.search(r'<img [^>]*src="([^"]+)"', http(url)[1])[1]
+        with urllib.request.urlopen(urllib.parse.urljoin(url, address), timeout=3) as response:
+            self.assertEqual(response.read(), make_png(300, 200))
+            self.assertEqual(response.headers['Content-Type'], 'image/png')
+            self.assertEqual(response.headers['Cache-Control'], 'no-store')
+            self.assertIn('sandbox', response.headers['Content-Security-Policy'])
+        # Only with the scanned address, and only while sharing
+        self.assertEqual(http(urllib.parse.urljoin(url, '/image'))[0], 404)
+        self.assertEqual(self.send_image(url, make_png()), 405)
+        self.press('Close')
+        wait(lambda: not server_up(url), 'server to stop', 3)
+        self.copy('text')
+        self.click('text', 'qrBtn')
+        self.assertEqual(http(self.scan() + '/image')[0], 404)
+
+    def test_phone_can_send_an_image(self):
+        shell.js('T.ind._sharing.receive(); 0')
+        url = self.scan()
+        self.assertEqual(self.send_image(url, make_png(640, 480)), 204)
+        self.assertEqual(self.send_image(url, make_png()), 409)
+        self.assertEqual(http(url, {'text': 'planted'})[0], 409)
+        wait(lambda: 'Image received from phone' in self.dialog_text(), 'image in the dialog')
+        time.sleep(0.3)
+        shell.screenshot('received-image')
+        wait(lambda: len(self.history()) == 1, 'image to be recorded')
+        self.assertEqual(shell.js('T.items()[0].entry.checksum'), hashlib.sha256(make_png(640, 480)).hexdigest())
+        self.press('Receive another')
+        self.assertEqual(http(self.scan(), {'text': 'and a text'})[0], 204)
+        wait(lambda: self.clipboard() == 'and a text', 'text on the clipboard')
+
+    def test_only_complete_images_of_a_normal_size_are_accepted(self):
+        self.copy('before')
+        shell.js('T.ind._sharing.receive(); 0')
+        url = self.scan()
+        good = make_png(200, 200)
+        bomb = good[:16] + struct.pack('>II', 60000, 60000) + good[24:]
+        for bad in (b'', b'x', b'<svg xmlns="http://www.w3.org/2000/svg"/>', good[:len(good) // 2], bomb):
+            self.assertEqual(self.send_image(url, bad), 400, bad[:30])
+        self.assertEqual(self.upload(url, ['Content-Type: image/png', f'Content-Length: {21 * 1024 * 1024}'],
+                                     [b'x' * 1024 * 1024] * 21), 413)
+        time.sleep(0.3)
+        self.assertEqual(self.clipboard(), 'before')
+        # Images may be larger than texts
+        noise = os.urandom(3 * 1024 * 1024)
+        rows = b''.join(b'\0' + noise[i:i + 3072] for i in range(0, len(noise), 3072))
+        chunk = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+        large = (good[:8] + chunk(b'IHDR', struct.pack('>IIBBBBB', 1024, 1024, 8, 2, 0, 0, 0))
+                 + chunk(b'IDAT', zlib.compress(rows, 0)) + chunk(b'IEND', b''))
+        self.assertEqual(self.send_image(url, large), 204)
+        wait(lambda: len(self.history()) == 2, 'image to be recorded')
 
     def test_other_requests_are_refused(self):
         url = self.share('x')

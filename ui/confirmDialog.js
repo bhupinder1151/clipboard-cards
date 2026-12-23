@@ -7,6 +7,7 @@ import GObject from 'gi://GObject';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import { VERTICAL } from '../lib/compat.js';
+import { createPicture } from './picture.js';
 import { createQRCode } from './qrCode.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -40,8 +41,8 @@ export class DialogManager {
 export class QRDialogManager {
   #openDialog;
 
-  showReceived(text) {
-    this.#openDialog?.showReceived(text);
+  showReceived(received) {
+    this.#openDialog?.showReceived(received);
   }
 
   /**
@@ -230,12 +231,19 @@ const QRDialog = GObject.registerClass(
     }
 
     /** Show what the phone sent, so that nobody can put something on the clipboard unseen */
-    showReceived(text) {
+    showReceived({ text, pixbuf }) {
       this._box.destroy_all_children();
-      this._addLabel(_('Text received from phone'), 'font-weight: bold; font-size: 14px;');
+      this._addLabel(pixbuf ? _('Image received from phone') : _('Text received from phone'),
+        'font-weight: bold; font-size: 14px;');
 
-      const shown = text.length > MAX_SHOWN_LENGTH ? `${text.slice(0, MAX_SHOWN_LENGTH)}…` : text;
-      this._addScrolledText(shown, 260);
+      if (pixbuf) {
+        const picture = createPicture(pixbuf, 400, 260);
+        picture.x_align = Clutter.ActorAlign.CENTER;
+        this._box.add_child(picture);
+      }
+      else {
+        this._addScrolledText(text.length > MAX_SHOWN_LENGTH ? `${text.slice(0, MAX_SHOWN_LENGTH)}…` : text, 260);
+      }
       this._addLabel(_('Copied to clipboard'), 'font-size: 12px; color: #888;');
 
       this._replaceButtons([

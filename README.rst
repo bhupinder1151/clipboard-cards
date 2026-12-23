@@ -15,8 +15,9 @@ What you can do
 - **Get back what you copied.** Texts, images, links, code and colors each get a card with a preview.
 - **Find it quickly.** Type to search, or show only pinned items, links, images or code.
 - **Pin what you use often.** Pinned items stay when you clear the history.
-- **Send text to your phone.** Click the share button on a card and scan the QR code with your phone.
-- **Get text from your phone.** Click *Receive Text*, scan the QR code, and type or paste on your phone.
+- **Send text and images to your phone.** Click the share button on a card and scan the QR code with your phone.
+- **Get text and images from your phone.** Click *Receive*, scan the QR code, and type, paste or choose a photo
+  on your phone.
 
 No app is needed on your phone. It only has to be on the same network, such as your home Wi-Fi.
 
@@ -27,7 +28,7 @@ Your privacy
 - *Private mode* stops recording until you turn it off again.
 - Passwords are skipped if your password manager marks them as such, like KeePassXC does. You can also
   exclude apps in the settings.
-- Text sent to or from your phone is not encrypted on the way, so do not send passwords, and do not
+- Text and images sent to or from your phone are not encrypted on the way, so do not send passwords, and do not
   use it on public Wi-Fi. The link stops working when you close the window with the QR code.
 - If a history file is ever damaged, it is kept for 30 days so that it can be rescued. It can still
   hold texts that you deleted.

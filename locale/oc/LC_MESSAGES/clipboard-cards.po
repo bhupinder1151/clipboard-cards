@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:42+0530\n"
+"POT-Creation-Date: 2026-12-23 11:28+0530\n"
 "PO-Revision-Date: 2021-11-20 14:03+0100\n"
 "Last-Translator: Quentin PAGÈS\n"
 "Language-Team: \n"
@@ -285,11 +285,11 @@ msgstr "Entrada precedenta"
 msgid "Next entry"
 msgstr "Entrada seguenta"
 
-#: prefs.js:329 ui/historyMenu.js:340
+#: prefs.js:329 ui/historyMenu.js:364
 msgid "Clear history"
 msgstr "Escafar l’istoric"
 
-#: prefs.js:330 ui/historyMenu.js:248
+#: prefs.js:330 ui/historyMenu.js:271
 msgid "Private mode"
 msgstr "Mòde privat"
 
@@ -312,147 +312,151 @@ msgstr ""
 msgid "Enter shortcut"
 msgstr "Acorchis de clavièr"
 
-#: ui/clipCard.js:25
+#: ui/clipCard.js:24
 msgid "Text"
 msgstr ""
 
-#: ui/clipCard.js:26
+#: ui/clipCard.js:25
 msgid "Link"
 msgstr ""
 
-#: ui/clipCard.js:27
+#: ui/clipCard.js:26
 msgid "Image"
 msgstr ""
 
-#: ui/clipCard.js:28 ui/historyMenu.js:265
+#: ui/clipCard.js:27 ui/historyMenu.js:288
 msgid "Code"
 msgstr ""
 
-#: ui/clipCard.js:29
+#: ui/clipCard.js:28
 msgid "Color"
 msgstr ""
 
-#: ui/clipCard.js:34
+#: ui/clipCard.js:33
 msgid "just now"
 msgstr ""
 
-#: ui/clipCard.js:35
+#: ui/clipCard.js:34
 #, javascript-format
 msgid "%d min"
 msgstr ""
 
-#: ui/clipCard.js:36
+#: ui/clipCard.js:35
 #, javascript-format
 msgid "%d h"
 msgstr ""
 
-#: ui/clipCard.js:37
+#: ui/clipCard.js:36
 #, javascript-format
 msgid "%d d"
 msgstr ""
 
-#: ui/clipCard.js:150 ui/clipCard.js:288
+#: ui/clipCard.js:126 ui/clipCard.js:260
 msgid "Pin"
 msgstr ""
 
-#: ui/clipCard.js:151
+#: ui/clipCard.js:127
 msgid "Paste"
 msgstr ""
 
-#: ui/clipCard.js:154
+#: ui/clipCard.js:128
 msgid "Share"
 msgstr ""
 
-#: ui/clipCard.js:157
+#: ui/clipCard.js:129
 msgid "Delete"
 msgstr ""
 
-#: ui/clipCard.js:288
+#: ui/clipCard.js:260
 msgid "Unpin"
 msgstr ""
 
-#: ui/confirmDialog.js:131 ui/confirmDialog.js:224
+#: ui/confirmDialog.js:132 ui/confirmDialog.js:225
 msgid "Scan QR or type URL on same WiFi network"
 msgstr ""
 
-#: ui/confirmDialog.js:188
+#: ui/confirmDialog.js:189
 msgid "Close"
 msgstr ""
 
-#: ui/confirmDialog.js:199 ui/qrCode.js:50
+#: ui/confirmDialog.js:200 ui/qrCode.js:50
 msgid "QR code"
 msgstr ""
 
-#: ui/confirmDialog.js:207
+#: ui/confirmDialog.js:208
 msgid "Show as text page"
 msgstr ""
 
-#: ui/confirmDialog.js:227 ui/sharing.js:67
+#: ui/confirmDialog.js:228 ui/sharing.js:69
 msgid "Cannot connect to a phone. Are you connected to a network?"
 msgstr ""
 
-#: ui/confirmDialog.js:235
+#: ui/confirmDialog.js:236
+msgid "Image received from phone"
+msgstr ""
+
+#: ui/confirmDialog.js:236
 msgid "Text received from phone"
 msgstr ""
 
-#: ui/confirmDialog.js:239 ui/indicator.js:325
+#: ui/confirmDialog.js:247 ui/indicator.js:325
 msgid "Copied to clipboard"
 msgstr "Copiat dins lo quichapapièrs"
 
-#: ui/confirmDialog.js:243
+#: ui/confirmDialog.js:251
 msgid "Receive another"
 msgstr ""
 
-#: ui/confirmDialog.js:249
+#: ui/confirmDialog.js:257
 msgid "Done"
 msgstr ""
 
-#: ui/historyMenu.js:162
+#: ui/historyMenu.js:175
 msgid "Nothing found"
 msgstr ""
 
-#: ui/historyMenu.js:162
+#: ui/historyMenu.js:175
 #, fuzzy
 msgid "Clipboard is empty"
 msgstr "Contengut del quichapapièrs"
 
-#: ui/historyMenu.js:221
+#: ui/historyMenu.js:244
 msgid "Type here to search..."
 msgstr "Picatz aquí per recercar..."
 
-#: ui/historyMenu.js:236
+#: ui/historyMenu.js:259
 msgid "Not recording"
 msgstr ""
 
-#: ui/historyMenu.js:239
+#: ui/historyMenu.js:262
 msgid "What you copy is not being saved"
 msgstr ""
 
-#: ui/historyMenu.js:261
+#: ui/historyMenu.js:284
 msgid "All"
 msgstr ""
 
-#: ui/historyMenu.js:262
+#: ui/historyMenu.js:285
 msgid "Pinned"
 msgstr ""
 
-#: ui/historyMenu.js:263
+#: ui/historyMenu.js:286
 msgid "Links"
 msgstr ""
 
-#: ui/historyMenu.js:264
+#: ui/historyMenu.js:287
 msgid "Images"
 msgstr ""
 
-#: ui/historyMenu.js:338
-msgid "Receive Text"
+#: ui/historyMenu.js:362
+msgid "Receive"
 msgstr ""
 
-#: ui/historyMenu.js:350
+#: ui/historyMenu.js:374
 msgid "Restart timer"
 msgstr ""
 
-#: ui/historyMenu.js:354
+#: ui/historyMenu.js:378
 msgid "Settings"
 msgstr "Preferéncias"
 
@@ -489,11 +493,11 @@ msgstr "Istoric del quichapapièrs escafat"
 msgid "Clipboard history cleared"
 msgstr "Istoric del quichapapièrs escafat"
 
-#: ui/sharing.js:41
+#: ui/sharing.js:42
 msgid "Scan to open the link on your phone"
 msgstr ""
 
-#: ui/sharing.js:63
+#: ui/sharing.js:65
 msgid "No network. The QR code holds the text itself."
 msgstr ""
 
@@ -544,57 +548,73 @@ msgstr ""
 msgid "Missing or damaged: %d"
 msgstr ""
 
-#: lib/textServer.js:177
+#: lib/textServer.js:234
 msgid "Clipboard Cards"
 msgstr ""
 
-#: lib/textServer.js:178
+#: lib/textServer.js:235
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: lib/textServer.js:179
+#: lib/textServer.js:236
 msgid "From Laptop"
 msgstr ""
 
-#: lib/textServer.js:180 lib/textServer.js:186
+#: lib/textServer.js:237 lib/textServer.js:243
 msgid "Send to Laptop"
 msgstr ""
 
-#: lib/textServer.js:181
+#: lib/textServer.js:238
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Picatz aquí per recercar..."
 
-#: lib/textServer.js:182
+#: lib/textServer.js:239
 msgid "Connected to same WiFi network"
 msgstr ""
 
-#: lib/textServer.js:184
+#: lib/textServer.js:241
 msgid "Copy Text"
 msgstr ""
 
-#: lib/textServer.js:185
+#: lib/textServer.js:242
 msgid "Copied!"
 msgstr ""
 
-#: lib/textServer.js:187
+#: lib/textServer.js:244
 msgid "Sending..."
 msgstr ""
 
-#: lib/textServer.js:188
+#: lib/textServer.js:245
 msgid "Sent!"
 msgstr ""
 
-#: lib/textServer.js:189
+#: lib/textServer.js:246
+msgid "Choose a photo"
+msgstr ""
+
+#: lib/textServer.js:247
+msgid "Download"
+msgstr ""
+
+#: lib/textServer.js:248
 msgid "Press “Receive another” on your computer first"
 msgstr ""
 
-#: lib/textServer.js:190
+#: lib/textServer.js:249
 msgid "The text is too long"
 msgstr ""
 
-#: lib/textServer.js:191
+#: lib/textServer.js:250
+msgid "This image cannot be read"
+msgstr ""
+
+#: lib/textServer.js:251
 msgid "Sending failed. Is the QR code still shown on your computer?"
+msgstr ""
+
+#: lib/textServer.js:255
+msgid "You can also touch and hold the image to copy it"
 msgstr ""
 
 #~ msgid "Text will be here"

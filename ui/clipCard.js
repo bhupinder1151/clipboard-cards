@@ -3,9 +3,6 @@
 // and can maintain this code.
 
 import Clutter from 'gi://Clutter';
-import Cogl from 'gi://Cogl';
-import GdkPixbuf from 'gi://GdkPixbuf';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
@@ -14,8 +11,10 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import { setImageBytes, VERTICAL } from '../lib/compat.js';
+import { VERTICAL } from '../lib/compat.js';
 import { ContentType, detectContentType } from '../lib/contentType.js';
+import { loadPixbuf } from '../lib/pixbuf.js';
+import { createPicture } from './picture.js';
 
 const PREVIEW_LENGTH = 300;
 const THUMBNAIL_WIDTH = 340;
@@ -35,44 +34,6 @@ function formatAge(timestamp) {
     if (minutes < 60) return _('%d min').replace('%d', minutes);
     if (minutes < 24 * 60) return _('%d h').replace('%d', Math.floor(minutes / 60));
     return _('%d d').replace('%d', Math.floor(minutes / (24 * 60)));
-}
-
-function loadPixbuf(bytes) {
-    return new Promise((resolve, reject) => {
-        const stream = Gio.MemoryInputStream.new_from_bytes(bytes);
-        GdkPixbuf.Pixbuf.new_from_stream_async(stream, null, (_source, result) => {
-            try {
-                resolve(GdkPixbuf.Pixbuf.new_from_stream_finish(result));
-            }
-            catch (e) {
-                reject(e);
-            }
-        });
-    });
-}
-
-/* Shrink to the card's width and cut what is too tall. Small images keep their size. */
-function createThumbnail(pixbuf) {
-    const { scaleFactor } = St.ThemeContext.get_for_stage(global.stage);
-    const maxWidth = THUMBNAIL_WIDTH * scaleFactor;
-    const maxHeight = THUMBNAIL_HEIGHT * scaleFactor;
-
-    const scale = Math.min(1, maxWidth / pixbuf.width);
-    const width = Math.max(1, Math.round(pixbuf.width * scale));
-    const fullHeight = Math.max(1, Math.round(pixbuf.height * scale));
-    const height = Math.min(fullHeight, maxHeight);
-
-    const thumbnail = pixbuf
-        .scale_simple(width, fullHeight, GdkPixbuf.InterpType.BILINEAR)
-        .new_subpixbuf(0, Math.floor((fullHeight - height) / 2), width, height)
-        .copy();
-
-    const content = St.ImageContent.new_with_preferred_size(width, height);
-    setImageBytes(content, thumbnail.read_pixel_bytes(),
-        thumbnail.has_alpha ? Cogl.PixelFormat.RGBA_8888 : Cogl.PixelFormat.RGB_888,
-        width, height, thumbnail.rowstride);
-
-    return new St.Widget({ content, width, height, x_align: Clutter.ActorAlign.START });
 }
 
 /* As high as its text, up to maxLines. A plain label would shrink to one line in a scroll view. */
@@ -164,13 +125,9 @@ export const ClipCard = GObject.registerClass({
 
         this.pinBtn = this._createButton('view-pin-symbolic', _('Pin'), onPin);
         this.pasteBtn = this._createButton('edit-paste-symbolic', _('Paste'), onPaste);
-        this._actions = [this.pinBtn, this.pasteBtn];
-        if (this.entry.isText()) {
-            this.qrBtn = this._createButton('send-to-symbolic', _('Share'), onShare);
-            this._actions.push(this.qrBtn);
-        }
+        this.qrBtn = this._createButton('send-to-symbolic', _('Share'), onShare);
         this.deleteBtn = this._createButton('user-trash-symbolic', _('Delete'), onDelete);
-        this._actions.push(this.deleteBtn);
+        this._actions = [this.pinBtn, this.pasteBtn, this.qrBtn, this.deleteBtn];
         this._actions.forEach(button => footer.add_child(button));
 
         this._updateActions();
@@ -249,7 +206,7 @@ export const ClipCard = GObject.registerClass({
         if (this._destroyed) return;
 
         this._imageSize = `${pixbuf.width}×${pixbuf.height}`;
-        this._thumbnailBin.child = createThumbnail(pixbuf);
+        this._thumbnailBin.child = createPicture(pixbuf, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, true);
         this.updateDetails();
     }
 

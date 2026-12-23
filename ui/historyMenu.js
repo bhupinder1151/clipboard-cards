@@ -359,7 +359,7 @@ export class HistoryMenu {
             return button;
         };
 
-        addButton('folder-download-symbolic', _('Receive Text'), true, onReceive);
+        addButton('folder-download-symbolic', _('Receive'), true, onReceive);
 
         this._clearButton = addButton('edit-clear-all-symbolic', _('Clear history'), true, () => {
             this.#menu.close();

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:42+0530\n"
+"POT-Creation-Date: 2026-12-23 11:28+0530\n"
 "PO-Revision-Date: 2024-04-23 18:10+0200\n"
 "Last-Translator: Norman Henges <normanhenges@gmail.com>\n"
 "Language-Team: Deutsch <openweather@jenslody.de>\n"
@@ -289,11 +289,11 @@ msgstr "Vorheriger Eintrag"
 msgid "Next entry"
 msgstr "Nächster Eintrag"
 
-#: prefs.js:329 ui/historyMenu.js:340
+#: prefs.js:329 ui/historyMenu.js:364
 msgid "Clear history"
 msgstr "Verlauf löschen"
 
-#: prefs.js:330 ui/historyMenu.js:248
+#: prefs.js:330 ui/historyMenu.js:271
 msgid "Private mode"
 msgstr "Privater Modus"
 
@@ -317,147 +317,151 @@ msgstr "Deaktiviert"
 msgid "Enter shortcut"
 msgstr "Tastenkombination eingeben"
 
-#: ui/clipCard.js:25
+#: ui/clipCard.js:24
 msgid "Text"
 msgstr "Text"
 
-#: ui/clipCard.js:26
+#: ui/clipCard.js:25
 msgid "Link"
 msgstr "Link"
 
-#: ui/clipCard.js:27
+#: ui/clipCard.js:26
 msgid "Image"
 msgstr "Bild"
 
-#: ui/clipCard.js:28 ui/historyMenu.js:265
+#: ui/clipCard.js:27 ui/historyMenu.js:288
 msgid "Code"
 msgstr "Code"
 
-#: ui/clipCard.js:29
+#: ui/clipCard.js:28
 msgid "Color"
 msgstr "Farbe"
 
-#: ui/clipCard.js:34
+#: ui/clipCard.js:33
 msgid "just now"
 msgstr "gerade eben"
 
-#: ui/clipCard.js:35
+#: ui/clipCard.js:34
 #, javascript-format
 msgid "%d min"
 msgstr "%d Min."
 
-#: ui/clipCard.js:36
+#: ui/clipCard.js:35
 #, javascript-format
 msgid "%d h"
 msgstr "%d Std."
 
-#: ui/clipCard.js:37
+#: ui/clipCard.js:36
 #, javascript-format
 msgid "%d d"
 msgstr "%d T."
 
-#: ui/clipCard.js:150 ui/clipCard.js:288
+#: ui/clipCard.js:126 ui/clipCard.js:260
 msgid "Pin"
 msgstr "Anheften"
 
-#: ui/clipCard.js:151
+#: ui/clipCard.js:127
 msgid "Paste"
 msgstr "Einfügen"
 
-#: ui/clipCard.js:154
+#: ui/clipCard.js:128
 msgid "Share"
 msgstr "Teilen"
 
-#: ui/clipCard.js:157
+#: ui/clipCard.js:129
 msgid "Delete"
 msgstr "Löschen"
 
-#: ui/clipCard.js:288
+#: ui/clipCard.js:260
 msgid "Unpin"
 msgstr "Lösen"
 
-#: ui/confirmDialog.js:131 ui/confirmDialog.js:224
+#: ui/confirmDialog.js:132 ui/confirmDialog.js:225
 msgid "Scan QR or type URL on same WiFi network"
 msgstr "QR scannen oder URL im selben WLAN eingeben"
 
-#: ui/confirmDialog.js:188
+#: ui/confirmDialog.js:189
 msgid "Close"
 msgstr "Schließen"
 
-#: ui/confirmDialog.js:199 ui/qrCode.js:50
+#: ui/confirmDialog.js:200 ui/qrCode.js:50
 msgid "QR code"
 msgstr "QR-Code"
 
-#: ui/confirmDialog.js:207
+#: ui/confirmDialog.js:208
 msgid "Show as text page"
 msgstr "Als Textseite zeigen"
 
-#: ui/confirmDialog.js:227 ui/sharing.js:67
+#: ui/confirmDialog.js:228 ui/sharing.js:69
 msgid "Cannot connect to a phone. Are you connected to a network?"
 msgstr ""
 "Keine Verbindung zu einem Telefon möglich. Besteht eine Netzwerkverbindung?"
 
-#: ui/confirmDialog.js:235
+#: ui/confirmDialog.js:236
+msgid "Image received from phone"
+msgstr "Bild vom Handy empfangen"
+
+#: ui/confirmDialog.js:236
 msgid "Text received from phone"
 msgstr ""
 
-#: ui/confirmDialog.js:239 ui/indicator.js:325
+#: ui/confirmDialog.js:247 ui/indicator.js:325
 msgid "Copied to clipboard"
 msgstr "In Zwischenablage kopiert"
 
-#: ui/confirmDialog.js:243
+#: ui/confirmDialog.js:251
 msgid "Receive another"
 msgstr "Weiteren Text empfangen"
 
-#: ui/confirmDialog.js:249
+#: ui/confirmDialog.js:257
 msgid "Done"
 msgstr "Fertig"
 
-#: ui/historyMenu.js:162
+#: ui/historyMenu.js:175
 msgid "Nothing found"
 msgstr "Nichts gefunden"
 
-#: ui/historyMenu.js:162
+#: ui/historyMenu.js:175
 msgid "Clipboard is empty"
 msgstr "Zwischenablage ist leer"
 
-#: ui/historyMenu.js:221
+#: ui/historyMenu.js:244
 msgid "Type here to search..."
 msgstr "Text eingeben, um zu suchen…"
 
-#: ui/historyMenu.js:236
+#: ui/historyMenu.js:259
 msgid "Not recording"
 msgstr "Keine Aufzeichnung"
 
-#: ui/historyMenu.js:239
+#: ui/historyMenu.js:262
 msgid "What you copy is not being saved"
 msgstr "Kopierte Inhalte werden nicht gespeichert"
 
-#: ui/historyMenu.js:261
+#: ui/historyMenu.js:284
 msgid "All"
 msgstr "Alle"
 
-#: ui/historyMenu.js:262
+#: ui/historyMenu.js:285
 msgid "Pinned"
 msgstr "Angeheftet"
 
-#: ui/historyMenu.js:263
+#: ui/historyMenu.js:286
 msgid "Links"
 msgstr "Links"
 
-#: ui/historyMenu.js:264
+#: ui/historyMenu.js:287
 msgid "Images"
 msgstr "Bilder"
 
-#: ui/historyMenu.js:338
-msgid "Receive Text"
-msgstr "Text empfangen"
+#: ui/historyMenu.js:362
+msgid "Receive"
+msgstr "Empfangen"
 
-#: ui/historyMenu.js:350
+#: ui/historyMenu.js:374
 msgid "Restart timer"
 msgstr "Timer neu starten"
 
-#: ui/historyMenu.js:354
+#: ui/historyMenu.js:378
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -494,11 +498,11 @@ msgstr "Verlauf der Zwischenablage gelöscht"
 msgid "Clipboard history cleared"
 msgstr "Verlauf der Zwischenablage gelöscht"
 
-#: ui/sharing.js:41
+#: ui/sharing.js:42
 msgid "Scan to open the link on your phone"
 msgstr "Scannen, um den Link auf dem Handy zu öffnen"
 
-#: ui/sharing.js:63
+#: ui/sharing.js:65
 msgid "No network. The QR code holds the text itself."
 msgstr "Kein Netzwerk. Der QR-Code enthält den Text selbst."
 
@@ -558,60 +562,79 @@ msgstr "Über der Verlaufsgröße: %d"
 msgid "Missing or damaged: %d"
 msgstr "Fehlend oder beschädigt: %d"
 
-#: lib/textServer.js:177
+#: lib/textServer.js:234
 msgid "Clipboard Cards"
 msgstr ""
 
-#: lib/textServer.js:178
+#: lib/textServer.js:235
 msgid "Share clipboard between devices"
 msgstr ""
 
-#: lib/textServer.js:179
+#: lib/textServer.js:236
 msgid "From Laptop"
 msgstr ""
 
-#: lib/textServer.js:180 lib/textServer.js:186
+#: lib/textServer.js:237 lib/textServer.js:243
 msgid "Send to Laptop"
 msgstr ""
 
-#: lib/textServer.js:181
+#: lib/textServer.js:238
 #, fuzzy
 msgid "Type or paste text here..."
 msgstr "Text eingeben, um zu suchen…"
 
-#: lib/textServer.js:182
+#: lib/textServer.js:239
 #, fuzzy
 msgid "Connected to same WiFi network"
 msgstr "QR scannen oder URL im selben WLAN eingeben"
 
-#: lib/textServer.js:184
+#: lib/textServer.js:241
 msgid "Copy Text"
 msgstr "Text kopieren"
 
-#: lib/textServer.js:185
+#: lib/textServer.js:242
 msgid "Copied!"
 msgstr "Kopiert!"
 
-#: lib/textServer.js:187
+#: lib/textServer.js:244
 msgid "Sending..."
 msgstr ""
 
-#: lib/textServer.js:188
+#: lib/textServer.js:245
 msgid "Sent!"
 msgstr ""
 
-#: lib/textServer.js:189
+#: lib/textServer.js:246
+msgid "Choose a photo"
+msgstr "Foto auswählen"
+
+#: lib/textServer.js:247
+msgid "Download"
+msgstr "Herunterladen"
+
+#: lib/textServer.js:248
 msgid "Press “Receive another” on your computer first"
 msgstr "Klicken Sie zuerst auf dem Computer auf „Weiteren Text empfangen“"
 
-#: lib/textServer.js:190
+#: lib/textServer.js:249
 msgid "The text is too long"
 msgstr "Der Text ist zu lang"
 
-#: lib/textServer.js:191
+#: lib/textServer.js:250
+msgid "This image cannot be read"
+msgstr "Dieses Bild kann nicht gelesen werden"
+
+#: lib/textServer.js:251
 msgid "Sending failed. Is the QR code still shown on your computer?"
 msgstr ""
 "Senden fehlgeschlagen. Wird der QR-Code noch auf dem Computer angezeigt?"
+
+#: lib/textServer.js:255
+msgid "You can also touch and hold the image to copy it"
+msgstr "Sie können das Bild auch gedrückt halten, um es zu kopieren"
+
+#~ msgid "Receive Text"
+#~ msgstr "Text empfangen"
 
 #~ msgid "Text will be here"
 #~ msgstr "Text wird hier angezeigt"

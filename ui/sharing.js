@@ -8,7 +8,7 @@ import { TextServer } from '../lib/textServer.js';
 import { QRDialogManager } from './confirmDialog.js';
 import { findLink, fitsInQRCode } from './qrCode.js';
 
-/** Sends texts to a phone and back, with a QR code and a small web page. */
+/** Sends texts and images to a phone and back, with a QR code and a small web page. */
 export class Sharing {
     #clipboard;
     #beforeDialog;
@@ -17,7 +17,7 @@ export class Sharing {
     #isDestroyed = false;
 
     /**
-     * @param {Clipboard} clipboard - Gets the texts from the phone
+     * @param {Clipboard} clipboard - Gets what the phone sends
      * @param {() => void} beforeDialog - Runs before a dialog opens
      */
     constructor(clipboard, beforeDialog) {
@@ -32,30 +32,32 @@ export class Sharing {
         this.textServer.stop();
     }
 
-    send(text) {
-        const link = findLink(text);
-        if (!link) return this.#open(text, false);
+    /** @param {ClipboardEntry} entry */
+    send(entry) {
+        const link = entry.isText() ? findLink(entry.getStringValue()) : null;
+        if (!link) return this.#open(entry);
 
         // The phone opens it without needing this computer
         this.#showDialog(link, {
             hint: _('Scan to open the link on your phone'),
-            startTextPage: () => this.#startServer(text, false)
+            startTextPage: () => this.#startServer(entry)
         });
     }
 
     receive() {
-        return this.#open('', true);
+        return this.#open(null);
     }
 
-    /* Show a QR code with the address of a page that shows the text, or that sends some to this computer */
-    async #open(text, receiveOnly) {
+    /* Show a QR code with the address of a page that shows the entry, or without one that sends something to this computer */
+    async #open(entry) {
         // A second click would replace the server of the first
         if (this.#isStarting) return;
         this.#isStarting = true;
-        const url = await this.#startServer(text, receiveOnly);
+        const url = await this.#startServer(entry);
         this.#isStarting = false;
         if (this.#isDestroyed) return;
 
+        const text = entry?.isText() ? entry.getStringValue() : '';
         if (url) {
             this.#showDialog(url);
         }
@@ -69,10 +71,10 @@ export class Sharing {
     }
 
     /* Start the server. Resolves to its address, or null without a network. */
-    async #startServer(text, receiveOnly) {
+    async #startServer(entry) {
         let url = null;
         try {
-            url = await this.textServer.start(text, received => this.#onReceived(received), receiveOnly);
+            url = await this.textServer.start(entry, received => this.#onReceived(received));
         }
         catch (e) {
             console.error('Failed to share with the phone:', e);
@@ -88,9 +90,10 @@ export class Sharing {
         this.#dialogs.open(content, this.textServer, options);
     }
 
-    #onReceived(text) {
-        this.#clipboard.copyText(text);
+    #onReceived(received) {
+        if (received.image) this.#clipboard.copyImage(received.image);
+        else this.#clipboard.copyText(received.text);
         // Not a notification: those are off in private mode
-        this.#dialogs.showReceived(text);
+        this.#dialogs.showReceived(received);
     }
 }
