@@ -101,13 +101,16 @@ const PreviewLabel = GObject.registerClass({
 
 /**
  * One clipboard entry in the menu. Emits 'activate' like any menu item, and
- * calls the matching callback when one of its buttons is clicked.
+ * calls the matching callback when one of its buttons is clicked. Hidden and empty until
+ * setShown(), because building hundreds of cards at once would freeze GNOME Shell.
  */
 export const ClipCard = GObject.registerClass({
     GTypeName: 'ClipboardCardsCard'
 }, class ClipCard extends PopupMenu.PopupBaseMenuItem {
-    _init(entry, { previewLines, alwaysShowActions }, { onPin, onPaste, onShare, onDelete }) {
+    _init(entry, { previewLines, alwaysShowActions }, callbacks) {
         super._init();
+        this.visible = false;
+        this._callbacks = callbacks;
         this._previewLines = previewLines;
         this._alwaysShowActions = alwaysShowActions;
         this.entry = entry;
@@ -122,6 +125,18 @@ export const ClipCard = GObject.registerClass({
 
         // Not vfunc_key_press_event, which menu items no longer have in GNOME 51
         this.connect('key-press-event', (_card, event) => this._onKeyPress(event));
+        this.connect('notify::active', () => this._updateActions());
+        this.connect('notify::hover', () => this._updateActions());
+    }
+
+    setShown(shown) {
+        if (shown && !this._isBuilt) this._build();
+        this.visible = shown;
+    }
+
+    _build() {
+        const { onPin, onPaste, onShare, onDelete } = this._callbacks;
+        this._isBuilt = true;
 
         this._currentBar = new St.Widget({ style_class: 'clipboard-cards-card-bar', y_expand: true });
         this.add_child(this._currentBar);
@@ -150,7 +165,7 @@ export const ClipCard = GObject.registerClass({
         this.pinBtn = this._createButton('view-pin-symbolic', _('Pin'), onPin);
         this.pasteBtn = this._createButton('edit-paste-symbolic', _('Paste'), onPaste);
         this._actions = [this.pinBtn, this.pasteBtn];
-        if (entry.isText()) {
+        if (this.entry.isText()) {
             this.qrBtn = this._createButton('send-to-symbolic', _('Share'), onShare);
             this._actions.push(this.qrBtn);
         }
@@ -158,11 +173,9 @@ export const ClipCard = GObject.registerClass({
         this._actions.push(this.deleteBtn);
         this._actions.forEach(button => footer.add_child(button));
 
-        this.connect('notify::active', () => this._updateActions());
-        this.connect('notify::hover', () => this._updateActions());
         this._updateActions();
         this.updateDetails();
-        this.setCurrent(false);
+        this.setCurrent(this.currentlySelected);
 
         if (this.contentType === ContentType.IMAGE)
             this._showThumbnail().catch(e => console.warn(`Clipboard image cannot be shown: ${e.message}`));
@@ -225,7 +238,7 @@ export const ClipCard = GObject.registerClass({
 
         if (this._previewLines === previewLines) return;
         this._previewLines = previewLines;
-        if (this.contentType === ContentType.IMAGE) return;
+        if (!this._isBuilt || this.contentType === ContentType.IMAGE) return;
         const preview = this._body.get_first_child();
         this._body.replace_child(preview, this._createPreview());
         preview.destroy();
@@ -255,6 +268,7 @@ export const ClipCard = GObject.registerClass({
 
     /* Faded rather than hidden, so that they keep their place and can be reached with the keyboard */
     _updateActions() {
+        if (!this._isBuilt) return;
         const highlighted = this.active || this.hover || this._actions.some(button => button.has_key_focus());
         const shown = highlighted || this._alwaysShowActions;
         for (const button of this._actions) {
@@ -278,6 +292,7 @@ export const ClipCard = GObject.registerClass({
     }
 
     updateDetails() {
+        if (!this._isBuilt) return;
         const details = [TYPES[this.contentType].name()];
         if (this._imageSize) details.push(this._imageSize);
         if (this.entry.timestamp) details.push(formatAge(this.entry.timestamp));
@@ -292,7 +307,7 @@ export const ClipCard = GObject.registerClass({
 
     setCurrent(current) {
         this.currentlySelected = current;
-        this._currentBar.opacity = current ? 255 : 0;
+        if (this._isBuilt) this._currentBar.opacity = current ? 255 : 0;
     }
 
     destroy() {

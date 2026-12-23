@@ -430,6 +430,78 @@ class Cards(Base):
         time.sleep(0.4)
         self.assertGreater(shell.js('T.ind._history.scrollView.vadjustment.value'), 0)
 
+    def fill(self, count):
+        """Add many cards at once, 'item 0' being the oldest."""
+        shell.js_async(f'''import("file://{EXT_DIR}/lib/clipboardEntry.js").then(({{ ClipboardEntry }}) =>
+            T.ind._history.replaceCards(Array.from({{ length: {count} }}, (_, i) =>
+                new ClipboardEntry("text/plain", new TextEncoder().encode(`item ${{i}}`), false))))''')
+
+    def shown(self):
+        return shell.js('T.items().filter(i => i.visible).map(i => i.entry.getStringValue()).reverse()')
+
+    def scroll_to_end(self):
+        shell.js('(() => { const a = T.ind._history.scrollView.vadjustment; a.value = a.upper - a.page_size; })()')
+
+    def test_long_history_is_shown_in_parts(self):
+        # GNOME Shell lays out every visible card when the menu opens, which takes long for hundreds
+        self.fill(100)
+        self.open_menu()
+        first = self.shown()
+        self.assertLess(len(first), 40)
+        self.assertEqual(first[0], 'item 99')
+        self.scroll_to_end()
+        wait(lambda: len(self.shown()) > len(first), 'more cards')
+        for _ in range(10):
+            self.scroll_to_end()
+            time.sleep(0.1)
+        self.assertEqual(self.shown(), [f'item {i}' for i in reversed(range(100))])
+        # Search looks at all of them, and the next time the menu opens fast again
+        self.search('item 3')
+        self.assertEqual(len(self.shown()), 11)
+        shell.js('T.ind.menu.close(); 0')
+        time.sleep(0.4)
+        self.open_menu()
+        self.assertEqual(self.shown(), first)
+        self.assertEqual(shell.js('T.ind._history.scrollView.vadjustment.value'), 0)
+
+    def test_keyboard_reaches_cards_that_are_not_shown_yet(self):
+        self.fill(60)
+        self.open_menu()
+        last = self.shown()[-1]
+        shell.js(f'T.item("{last}").grab_key_focus(); 0')
+        wait(lambda: len(self.shown()) > 20, 'more cards')
+        self.key('Down')
+        following = f'item {int(last.split()[1]) - 1}'
+        self.assertTrue(shell.js(f'T.item("{following}").has_key_focus()'))
+
+    def test_extension_can_be_turned_off_while_the_menu_is_open(self):
+        self.fill(30)
+        self.open_menu()
+        self.search('item 2')
+        shell.disable()
+        shell.enable()  # tearDown looks for errors in the log
+
+    def test_scrollbar_is_only_there_when_needed(self):
+        self.fill(2)
+        self.open_menu()
+        self.assertTrue(shell.js('T.ind._history.filterChips.all.has_style_pseudo_class("checked")'))
+        self.assertFalse(shell.js('T.ind._history.scrollView.vscrollbar_visible'))
+        self.fill(30)
+        wait(lambda: shell.js('T.ind._history.scrollView.vscrollbar_visible'), 'scrollbar')
+        time.sleep(0.3)
+        shell.screenshot('scrollbar')
+
+    def test_pointing_at_a_card_does_not_scroll(self):
+        self.fill(30)
+        self.open_menu()
+        # The bottom edge of the list, where a card is cut off
+        x, y, height = shell.js('(() => { const v = T.ind._history.scrollView; return [...v.get_transformed_position(), v.height]; })()')
+        for offset in (height - 5, 5, height - 5):
+            shell.js(f'T.move({x + 150}, {y + offset}); 0')
+            time.sleep(0.4)
+            self.assertTrue(shell.js('T.items().some(i => i.hover)'))
+            self.assertEqual(shell.js('T.ind._history.scrollView.vadjustment.value'), 0)
+
     def test_preview_height_follows_the_text(self):
         long_text = 'many words that need several lines to fit ' * 20
         self.copy('short', long_text)

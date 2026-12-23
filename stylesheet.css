@@ -102,8 +102,16 @@
 
 /* Cards ------------------------------------------------------------------- */
 .clipboard-cards-list {
-    -st-vfade-offset: 24px;
     max-height: 460px;
+}
+
+.clipboard-cards-list StScrollBar {
+    padding-left: 6px;
+}
+
+.clipboard-cards-list StScrollBar:rtl {
+    padding-left: 0;
+    padding-right: 6px;
 }
 
 .clipboard-cards-cards {

@@ -15,6 +15,9 @@ import { ContentType } from '../lib/contentType.js';
 import { createMatcher } from '../lib/search.js';
 import { ClipCard } from './clipCard.js';
 
+// Laying out hundreds of cards takes GNOME Shell half a second, so show more only when scrolling down
+const CARDS_PER_PART = 20;
+
 function formatTimeLeft(seconds) {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
@@ -32,6 +35,8 @@ export class HistoryMenu {
     #callbacks;
     #filter = 'all';
     #focusTimeout = null;
+    #limit = CARDS_PER_PART;
+    #hasMore = false;
 
     /** The cards, oldest first */
     cards = [];
@@ -65,6 +70,12 @@ export class HistoryMenu {
         menu.box.add_child(this.#createEmptyState());
         menu.box.add_child(this.#createFooter());
         menu.connect('open-state-changed', (_menu, isOpen) => this.#onOpenStateChanged(isOpen));
+        // Start over after closing, not when opening, so that the menu opens with few cards
+        menu.actor.connect('hide', () => {
+            this.searchEntry.set_text('');
+            this.#setFilter('all');
+        });
+        this.#setFilter('all');
     }
 
     destroy() {
@@ -79,7 +90,8 @@ export class HistoryMenu {
         const card = new ClipCard(entry, this.#getCardPreferences(), { onPin, onPaste, onShare, onDelete });
         card.connect('activate', () => onChoose(card));
         card.connect('key-focus-in', () => {
-            AnimationUtils.ensureActorVisibleInScrollView(this.scrollView, card);
+            // Pointing at a card focuses it too, but must not move the list
+            if (!card.hover) AnimationUtils.ensureActorVisibleInScrollView(this.scrollView, card);
         });
         card.connect('key-press-event', (_card, event) => this.#onCardKeyPress(card, event.get_key_symbol()));
 
@@ -98,6 +110,7 @@ export class HistoryMenu {
         this.cards.push(...this.cards.splice(this.cards.indexOf(card), 1));
         this._cardSection.moveMenuItem(card, 0);
         card.updateDetails();
+        this.update();
     }
 
     replaceCards(entries) {
@@ -145,11 +158,11 @@ export class HistoryMenu {
     /** Show what fits the current state: the cards that match, or why there are none */
     update() {
         const matchesSearch = createMatcher(this.searchEntry.get_text(), this.#preferences);
-        let anyVisible = false;
-        for (const card of this.cards) {
-            card.visible = this.#matchesFilter(card) && matchesSearch(card.clipContents);
-            anyVisible ||= card.visible;
-        }
+        const matching = this.cards.filter(card => this.#matchesFilter(card) && matchesSearch(card.clipContents));
+        const shown = new Set(matching.slice(-this.#limit));
+        this.cards.forEach(card => card.setShown(shown.has(card)));
+        this.#hasMore = matching.length > shown.size;
+        const anyVisible = shown.size > 0;
 
         const { isPrivate } = this.#session;
         const hasHistory = this.cards.length > 0;
@@ -193,6 +206,18 @@ export class HistoryMenu {
             if (name === filter) chip.add_style_pseudo_class('checked');
             else chip.remove_style_pseudo_class('checked');
         }
+        this.#showFromTop();
+    }
+
+    #showFromTop() {
+        this.#limit = CARDS_PER_PART;
+        this.scrollView.vadjustment.value = 0;
+        this.update();
+    }
+
+    #onScrolled({ value, upper, page_size: pageSize }) {
+        if (!this.#hasMore || value + 2 * pageSize < upper) return;
+        this.#limit += CARDS_PER_PART;
         this.update();
     }
 
@@ -201,8 +226,6 @@ export class HistoryMenu {
         if (!isOpen) return;
 
         this.cards.forEach(card => card.updateDetails());
-        this.searchEntry.set_text('');
-        this.#setFilter('all');
         this.#focusTimeout = setTimeout(() => {
             global.stage.set_key_focus(this.searchEntry.visible ? this.searchEntry : this.privateModeButton);
         }, 50);
@@ -223,7 +246,7 @@ export class HistoryMenu {
             x_expand: true,
             primary_icon: new St.Icon({ icon_name: 'edit-find-symbolic' })
         });
-        this.searchEntry.get_clutter_text().connect('text-changed', () => this.update());
+        this.searchEntry.get_clutter_text().connect('text-changed', () => this.#showFromTop());
         header.add_child(this.searchEntry);
 
         this.privateBanner = new St.BoxLayout({
@@ -288,11 +311,12 @@ export class HistoryMenu {
         this._cardSection = new PopupMenu.PopupMenuSection();
         this._cardSection.box.add_style_class_name('clipboard-cards-cards');
         this.scrollView = new St.ScrollView({
-            style_class: 'clipboard-cards-list vfade',
+            style_class: 'clipboard-cards-list',
             hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.EXTERNAL
+            vscrollbar_policy: St.PolicyType.AUTOMATIC
         });
         this.scrollView.add_child(this._cardSection.actor);
+        this.scrollView.vadjustment.connect('notify::value', adjustment => this.#onScrolled(adjustment));
 
         const outerSection = new PopupMenu.PopupMenuSection();
         outerSection.actor.add_child(this.scrollView);
