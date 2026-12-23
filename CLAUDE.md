@@ -46,6 +46,9 @@ A copy goes: `ClipboardWatcher` → `Clipboard.read` → `#recordCopy` in the in
 - **Never lose the history.** Never write before it has loaded, and never overwrite a file that cannot be read. A failed save must not remove a pinned item. Files of the old version (`registry.txt`) are only read.
 - **Privacy.** Passwords, private mode and excluded apps are never recorded, shown or replaced; `clipboard.hasOther` says that the clipboard holds such a thing. Only the user may read the files.
 - **Never block GNOME Shell.** Read and write files asynchronously, and start no other programs.
+- **Three things freeze GNOME Shell or fill its memory** (bugs of GNOME, found with `gdb`): contents of files in `Uint8Array`
+  instead of `GLib.Bytes`, freeing a `Gio.Settings` (so `extension.js` keeps one), and menus that stay connected after
+  `destroy()`. The tests `test_locking_*` check these.
 - **Store rules** ([list](https://gjs.guide/extensions/review-guidelines/review-guidelines.html)): no default shortcuts, clipboard use is in the description, no `version` in `metadata.json`, no unused code. The `Package` tests check these.
 - **Keep the notices**: the copyright in `LICENSE`, and the AI notice at the top of files.
 - **Bugs**: write a test that fails first. Check new code on all four GNOME versions.

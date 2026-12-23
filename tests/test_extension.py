@@ -246,6 +246,36 @@ class History(Base):
         self.copy('a', 'b', 'a')
         self.assertEqual(self.history(), ['a', 'b'])
 
+    def test_locking_the_screen_frees_the_memory(self):
+        self.copy('text')
+        shell.js('T.settings = new WeakRef(T.ind._settings); T.old = []; 0')
+        for _ in range(8):
+            shell.js('T.old.push(new WeakRef(T.items()[0].entry)); 0')
+            shell.reload()
+        for _ in range(4):
+            shell.js('imports.system.gc(); 0')
+            time.sleep(0.3)
+        # Caches of the JavaScript engine may hold the last one or two for a while, but it must not add up
+        self.assertLessEqual(shell.js('T.old.filter(ref => ref.deref()).length'), 2)
+        # GNOME Shell can freeze when a settings object is freed, so there is only one
+        self.assertTrue(shell.js('T.settings.deref() === T.ind._settings'))
+
+    def test_locking_often_with_images_does_not_freeze(self):
+        # Images in the memory of JavaScript made GJS drop callbacks, after about ten times
+        for i in range(4):
+            with open(f'{HOME}/image-{i}', 'wb') as f:
+                f.write(bytes([i]) * 1000000)
+        shell.js_async(f'''import("file://{EXT_DIR}/lib/clipboardEntry.js").then(({{ ClipboardEntry }}) => {{
+            const load = i => T.Gio.File.new_for_path(`{HOME}/image-${{i}}`).load_bytes(null)[0];
+            for (let i = 0; i < 4; i++) T.ind._history.addCard(new ClipboardEntry("image/png", load(i), true));
+            const text = i => new TextEncoder().encode(`item ${{i}} ${{"some words ".repeat(40)}}`);
+            for (let i = 0; i < 300; i++) T.ind._history.addCard(new ClipboardEntry("text/plain", text(i), true));
+            return T.ind._storage.save(); }})''')
+        for _ in range(25):
+            shell.js(f'T.Main.extensionManager.disableExtension("{UUID}"); 0')
+            shell.enable()
+        self.assertEqual(len(self.history()), 304)
+
     def test_copied_image_is_recorded_and_survives_reload(self):
         self.copy_image()
         wait(lambda: len(self.history()) == 1, 'image')
@@ -1097,7 +1127,7 @@ class Storage(StorageHelpers):
         self.make_folder(self.folder)
         # Large enough that moving takes a while
         shell.js('(() => { const Entry = T.item("pinned").entry.constructor;'
-                 'for (let i = 0; i < 3; i++) T.ind._history.addCard(new Entry("image/png", new Uint8Array(2e7).fill(65 + i), true)); })(); 0')
+                 'for (let i = 0; i < 3; i++) T.ind._history.addCard(new Entry("image/png", new Uint8Array(4e6).fill(65 + i), true)); })(); 0')
         history = self.history()
         # Lock and unlock as soon as the first file is there, but not the list
         shell.js(f'''(() => {{ const s = T.ind._settings, m = T.Main.extensionManager;

@@ -37,6 +37,7 @@ export class HistoryMenu {
     #focusTimeout = null;
     #limit = CARDS_PER_PART;
     #hasMore = false;
+    #outerSection;
 
     /** The cards, oldest first */
     cards = [];
@@ -80,6 +81,9 @@ export class HistoryMenu {
 
     destroy() {
         clearTimeout(this.#focusTimeout);
+        // Before GNOME 51 these two keep each other, and with them all cards, in memory forever
+        this.#menu.disconnectObject(this.#outerSection);
+        this.#outerSection.disconnectObject(this.#menu);
     }
 
     // Cards -----------------------------------------------------------------
@@ -318,10 +322,10 @@ export class HistoryMenu {
         this.scrollView.add_child(this._cardSection.actor);
         this.scrollView.vadjustment.connect('notify::value', adjustment => this.#onScrolled(adjustment));
 
-        const outerSection = new PopupMenu.PopupMenuSection();
-        outerSection.actor.add_child(this.scrollView);
-        this.#menu.addMenuItem(outerSection);
-        this.cardList = outerSection.actor;
+        this.#outerSection = new PopupMenu.PopupMenuSection();
+        this.#outerSection.actor.add_child(this.scrollView);
+        this.#menu.addMenuItem(this.#outerSection);
+        this.cardList = this.#outerSection.actor;
     }
 
     #createEmptyState() {

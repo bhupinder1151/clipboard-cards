@@ -11,9 +11,13 @@ export default class ClipboardCardsExtension extends Extension {
     // Outlives a screen lock, during which GNOME disables extensions. Kept in memory only.
     _session = { isPrivate: false, lastSave: undefined };
 
+    // Kept as well, because GNOME Shell freezes if a setting changes at the moment that its object is freed
+    _settings = null;
+
     enable() {
+        this._settings ??= this.getSettings();
         this._button = new ClipboardCardsButton({
-            settings: this.getSettings(),
+            settings: this._settings,
             uuid: this.uuid,
             openSettings: () => this.openPreferences(),
             session: this._session
@@ -22,7 +26,10 @@ export default class ClipboardCardsExtension extends Extension {
     }
 
     disable() {
+        const { menu } = this._button;
         this._button.destroy();
         this._button = null;
+        // GNOME's top bar keeps a menu forever, which would keep the whole history in memory after every screen lock
+        menu.disconnectObject(Main.panel);
     }
 }
