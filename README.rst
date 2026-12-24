@@ -68,8 +68,9 @@ Key           What it does
 ============  ==================================
 Up, Down      Move between cards
 Left, Right   Move to the buttons of a card
-``v``         Paste the selected card
-``p``         Pin or unpin it
+Letters       Search, wherever you are in the menu
+``Ctrl+V``    Paste the selected card
+``Ctrl+P``    Pin or unpin it
 ``Delete``    Delete it
 ============  ==================================
 

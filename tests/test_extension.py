@@ -98,8 +98,10 @@ class Base(unittest.TestCase):
         wait(lambda: shell.js('global.stage.key_focus === T.ind._history.searchEntry.clutter_text'), 'search to have focus')
         time.sleep(0.3)  # opening animation
 
-    def key(self, name):
-        shell.js(f'T.key(T.Clutter.KEY_{name}); 0')
+    def key(self, name, ctrl=False):
+        control = 'T.kbd.notify_keyval(T.GLib.get_monotonic_time(), T.Clutter.KEY_Control_L, {}); '
+        press = f'T.key(T.Clutter.KEY_{name}); '
+        shell.js((control.format(1) + press + control.format(0) if ctrl else press) + '0')
         time.sleep(0.15)
 
     def point_at(self, actor, click=False):
@@ -566,7 +568,7 @@ class Cards(Base):
             self.key('Down')
         self.assertTrue(shell.js('T.item("c").has_key_focus()'), 'the arrow keys do not reach the cards')
         self.assertEqual(set(self.actions_shown('c')), {255})
-        self.key('p')
+        self.key('p', ctrl=True)
         self.assertTrue(shell.js('T.item("c").entry.isFavorite()'))
         for button in ('pinBtn', 'pasteBtn', 'qrBtn', 'deleteBtn'):
             self.key('Right')
@@ -588,7 +590,7 @@ class Cards(Base):
         for count, key in enumerate(('Return', 'KP_Enter', 'space', 'v'), 1):
             self.open_menu()
             shell.js('T.item("x").grab_key_focus(); 0')
-            self.key(key)
+            self.key(key, ctrl=key == 'v')
             wait(lambda: len(typed()) >= count, f'{key} to paste')
             time.sleep(0.8)
             self.assertEqual(typed(), 'x' * count, key)
@@ -677,6 +679,56 @@ class Search(Base):
         shell.setting('regex-search', 'true')
         self.copy('call(me)')
         self.search('call(')  # tearDown fails the test if an error is logged
+
+    def search_text(self):
+        return shell.js('T.ind._history.searchEntry.get_text()')
+
+    def test_typing_while_a_card_has_focus_searches(self):
+        self.copy('vip pass', 'banana')
+        self.open_menu()
+        self.point_at('T.item("banana")')
+        self.assertTrue(shell.js('T.item("banana").has_key_focus()'))
+        for key in 'vip':  # v and p must not paste or pin
+            self.key(key)
+        self.assertEqual(self.search_text(), 'vip')
+        self.assertEqual(self.visible(), ['vip pass'])
+        self.assertFalse(shell.js('T.items().some(i => i.entry.isFavorite())'))
+
+    def test_typing_while_a_button_has_focus_searches(self):
+        self.copy('apple', 'banana')
+        self.open_menu()
+        for button in ('filterChips.all', 'privateModeButton', '_clearButton'):
+            shell.js(f'T.ind._history.searchEntry.set_text(""); T.ind._history.{button}.grab_key_focus(); 0')
+            self.key('a')
+            self.key('p')
+            self.assertEqual(self.search_text(), 'ap', button)
+            self.assertEqual(self.visible(), ['apple'], button)
+
+    def test_typing_right_after_opening_searches(self):
+        self.copy('apple', 'banana')
+        shell.js('T.ind.menu.open(); for (const k of "app") T.key(T.Clutter[`KEY_${k}`]); 0')
+        wait(lambda: self.search_text() == 'app', 'the text in the search')
+        self.assertEqual(self.visible(), ['apple'])
+
+    def test_space_and_backspace_continue_a_search(self):
+        self.copy('ab cd', 'abc')
+        self.open_menu()
+        self.search('ab')
+        shell.js('T.item("abc").grab_key_focus(); 0')
+        self.key('space')
+        self.assertEqual(self.search_text(), 'ab ')
+        self.assertTrue(shell.js('T.ind.menu.isOpen'))
+        shell.js('T.item("ab cd").grab_key_focus(); 0')
+        self.key('BackSpace')
+        self.assertEqual(self.search_text(), 'ab')
+
+    def test_typing_in_private_mode_does_nothing(self):
+        self.copy('apple')
+        self.open_menu()
+        self.point_at('T.ind._history.privateModeButton', click=True)
+        shell.js('T.ind._history.privateModeButton.grab_key_focus(); 0')
+        self.key('a')
+        self.assertEqual(self.search_text(), '')
 
 
 class Privacy(Base):

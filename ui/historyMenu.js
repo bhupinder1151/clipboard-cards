@@ -9,7 +9,7 @@ import * as AnimationUtils from 'resource:///org/gnome/shell/misc/animationUtils
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import { VERTICAL } from '../lib/compat.js';
+import { typeInto, VERTICAL } from '../lib/compat.js';
 import { EXTENSION_ICON } from '../lib/constants.js';
 import { ContentType } from '../lib/contentType.js';
 import { createMatcher } from '../lib/search.js';
@@ -17,6 +17,9 @@ import { ClipCard } from './clipCard.js';
 
 // Laying out hundreds of cards takes GNOME Shell half a second, so show more only when scrolling down
 const CARDS_PER_PART = 20;
+
+const SHORTCUT_MODIFIERS = Clutter.ModifierType.CONTROL_MASK | Clutter.ModifierType.MOD1_MASK |
+    Clutter.ModifierType.MOD4_MASK | Clutter.ModifierType.SUPER_MASK;
 
 function formatTimeLeft(seconds) {
     const hours = Math.floor(seconds / 3600);
@@ -71,6 +74,8 @@ export class HistoryMenu {
         menu.box.add_child(this.#createEmptyState());
         menu.box.add_child(this.#createFooter());
         menu.connect('open-state-changed', (_menu, isOpen) => this.#onOpenStateChanged(isOpen));
+        // Before the cards and buttons get the key
+        menu.actor.connect('captured-event', (_actor, event) => this.#onCapturedEvent(event));
         // Start over after closing, not when opening, so that the menu opens with few cards
         menu.actor.connect('hide', () => {
             this.searchEntry.set_text('');
@@ -97,7 +102,7 @@ export class HistoryMenu {
             // Pointing at a card focuses it too, but must not move the list
             if (!card.hover) AnimationUtils.ensureActorVisibleInScrollView(this.scrollView, card);
         });
-        card.connect('key-press-event', (_card, event) => this.#onCardKeyPress(card, event.get_key_symbol()));
+        card.connect('key-press-event', (_card, event) => this.#onCardKeyPress(card, event));
 
         this.cards.push(card);
         this._cardSection.addMenuItem(card, 0);
@@ -128,18 +133,19 @@ export class HistoryMenu {
         return { previewLines, alwaysShowActions };
     }
 
-    #onCardKeyPress(card, key) {
+    #onCardKeyPress(card, event) {
         const { onChoose, onPin, onPaste, onDelete } = this.#callbacks;
+        const key = event.get_key_symbol();
+        if (event.get_state() & Clutter.ModifierType.CONTROL_MASK) {
+            if (key === Clutter.KEY_p || key === Clutter.KEY_P) onPin(card);
+            else if (key === Clutter.KEY_v || key === Clutter.KEY_V) onPaste(card);
+            else return Clutter.EVENT_PROPAGATE;
+            return Clutter.EVENT_STOP;
+        }
         switch (key) {
             case Clutter.KEY_Delete:
                 this.#focusNeighbour(card);
                 onDelete(card);
-                return Clutter.EVENT_STOP;
-            case Clutter.KEY_p:
-                onPin(card);
-                return Clutter.EVENT_STOP;
-            case Clutter.KEY_v:
-                onPaste(card);
                 return Clutter.EVENT_STOP;
             case Clutter.KEY_KP_Enter:
             case Clutter.KEY_Return:
@@ -155,6 +161,27 @@ export class HistoryMenu {
         const index = visible.indexOf(card);
         const neighbour = visible[index - 1] ?? visible[index + 1] ?? this.privateModeButton;
         neighbour.grab_key_focus();
+    }
+
+    /* Typing goes to the search, whatever has the focus */
+    #onCapturedEvent(event) {
+        const text = this.searchEntry.get_clutter_text();
+        if (event.type() !== Clutter.EventType.KEY_PRESS || !this.searchEntry.visible ||
+            text.has_key_focus() || !this.#isTyping(event)) return Clutter.EVENT_PROPAGATE;
+
+        typeInto(text, event);
+        return Clutter.EVENT_STOP;
+    }
+
+    #isTyping(event) {
+        if (event.get_state() & SHORTCUT_MODIFIERS) return false;
+        const key = event.get_key_symbol();
+        const isSearching = this.searchEntry.get_text() !== '';
+        if (key === Clutter.KEY_BackSpace) return isSearching;
+        // Space presses a button, and chooses a card unless a search was started
+        if (key === Clutter.KEY_space) return isSearching && !(global.stage.key_focus instanceof St.Button);
+        const character = Clutter.keysym_to_unicode(key);
+        return key === Clutter.KEY_Multi_key || (character > 0x20 && character !== 0x7f);
     }
 
     // State -----------------------------------------------------------------
